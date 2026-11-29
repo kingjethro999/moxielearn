@@ -553,6 +553,16 @@ html[data-navigating] .reading-progress {
   font-size: 10px;
   margin-left: 4px;
 }
+.uncited-reply {
+  margin-top: 8px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.uncited-reply a {
+  color: var(--brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 .chat-error,
 .definition-detail p {
   padding-block: 8px;

@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   ArrowRight,
   ArrowUp,
@@ -222,7 +223,49 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
       false,
     );
   }
-  const pending = sending && !list.some((m) => m.id === sending.requestId);
+  // Keep each reply in the same keyed article as it streams and after it is
+  // saved. An open activity disclosure keeps its DOM node and keyboard focus.
+  const turns = list
+    .filter((m) => !sending || m.replyTo !== sending.requestId)
+    .map((m) =>
+      m.role === "user" ? (
+        <div className="user-turn" key={m.id}>
+          <b>You</b>
+          <p>{m.content}</p>
+          <SentFiles files={m.attachments ?? []} workspaceId={workspace.id} />
+        </div>
+      ) : (
+        <article className="model-turn" key={"reply-" + (m.replyTo ?? m.id)}>
+          {(m.activity?.length > 0 || m.runStatus) && (
+            <ResearchActivity steps={m.activity ?? []} status={m.runStatus} />
+          )}
+          <ReplyBody
+            m={m}
+            user={list.find((u) => u.id === m.replyTo)}
+            base={base}
+            workspaceId={workspace.id}
+            retry={retry}
+            busy={busy}
+          />
+        </article>
+      ),
+    );
+  if (sending) {
+    if (!list.some((m) => m.id === sending.requestId)) {
+      turns.push(
+        <div className="user-turn" key={sending.requestId}>
+          <b>You</b>
+          <p>{sending.content}</p>
+        </div>,
+      );
+    }
+    turns.push(
+      <article className="model-turn" key={"reply-" + sending.requestId}>
+        <ResearchActivity steps={steps} status="running" />
+        {draft && <Markdown>{draft}</Markdown>}
+      </article>,
+    );
+  }
   return (
     <div className="chat-layout">
       <div
@@ -267,40 +310,7 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
             </div>
           )
         )}
-        {list.map((m) =>
-          m.role === "user" ? (
-            <div className="user-turn" key={m.id}>
-              <b>You</b>
-              <p>{m.content}</p>
-              <SentFiles
-                files={m.attachments ?? []}
-                workspaceId={workspace.id}
-              />
-            </div>
-          ) : sending && m.replyTo === sending.requestId ? null : (
-            <Reply
-              key={m.id}
-              m={m}
-              user={list.find((u) => u.id === m.replyTo)}
-              base={base}
-              workspaceId={workspace.id}
-              retry={retry}
-              busy={busy}
-            />
-          ),
-        )}
-        {pending && (
-          <div className="user-turn">
-            <b>You</b>
-            <p>{sending.content}</p>
-          </div>
-        )}
-        {sending && (
-          <div className="model-turn">
-            <ResearchActivity steps={steps} status="running" />
-            {draft && <Markdown>{draft}</Markdown>}
-          </div>
-        )}
+        {turns}
       </div>
       {error && (
         <p className="error chat-error" role="alert">
@@ -407,7 +417,7 @@ const kindLabel: Record<NonNullable<CitationRef["evidenceKind"]>, string> = {
   dataset: "Dataset",
   note: "Field note",
 };
-function Reply({
+function ReplyBody({
   m,
   user,
   base,
@@ -445,10 +455,7 @@ function Reply({
       : match;
   });
   return (
-    <article className="model-turn">
-      {(m.activity?.length > 0 || m.runStatus) && (
-        <ResearchActivity steps={m.activity ?? []} status={m.runStatus} />
-      )}
+    <>
       {m.provider && (
         <div className="turn-meta">
           <small>
@@ -479,6 +486,14 @@ function Reply({
             </a>
           ))}
         </details>
+      )}
+      {m.runStatus === "complete" && !m.citations.length && (
+        <p className="uncited-reply">
+          This reply has no linked citations.{" "}
+          <Link href={"/workspace/" + workspaceId + "?tab=sources"}>
+            Check the source library
+          </Link>
+        </p>
       )}
       {m.runStatus === "failed" && user && (
         <button
@@ -523,6 +538,6 @@ function Reply({
               : "Save to notes"}
         </button>
       )}
-    </article>
+    </>
   );
 }
