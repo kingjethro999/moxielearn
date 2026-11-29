@@ -14,7 +14,12 @@ import {
   Search,
   Trash2,
 } from "lucide-react";
-import { categories, collections, collectionFor } from "@/lib/collections";
+import {
+  categories,
+  collections,
+  collectionFor,
+  type ObservationSelection,
+} from "@/lib/collections";
 import { message, request } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
 import { Dialog } from "./dialog";
@@ -23,7 +28,12 @@ import { watchProjects } from "@/lib/project-updates";
 import { Plate } from "./brand";
 
 import { pathFor, paths, type ProjectPath } from "@/lib/paths";
-type FormSpec = { file?: string; existing?: Workspace; purpose?: ProjectPath };
+type FormSpec = {
+  file?: string;
+  existing?: Workspace;
+  purpose?: ProjectPath;
+  observation?: ObservationSelection;
+};
 export function Dashboard() {
   const params = useSearchParams(),
     router = useRouter();
@@ -104,7 +114,9 @@ export function Dashboard() {
                 </p>
               </div>
             </div>
-            <Explorer onStart={(file) => setForm({ file })} />
+            <Explorer
+              onStart={(file, observation) => setForm({ file, observation })}
+            />
           </>
         ) : (
           <>
@@ -326,6 +338,8 @@ function ProjectForm({
     [file, setFile] = useState(existing?.activeDataset ?? starter?.file ?? "");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
+  const observation =
+    spec.observation?.file === file ? spec.observation : undefined;
   return (
     <Dialog
       title={existing ? "Edit project" : "New project"}
@@ -349,6 +363,7 @@ function ProjectForm({
                 description,
                 category,
                 activeDataset: file || null,
+                observation,
               },
             );
             onDone(result.workspace, !existing);
@@ -409,6 +424,13 @@ function ProjectForm({
             </select>
           </label>
         </div>
+        {observation && (
+          <p className="form-observation">
+            Your first field note will record the {observation.year} value for “
+            {observation.indicator}” in {observation.entity}, with its source
+            CSV.
+          </p>
+        )}
         {error && (
           <p className="error" role="alert">
             {error}

@@ -2,12 +2,15 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import Papa from "papaparse";
-import { collectionFor, collections } from "./collections";
+import { z } from "zod";
+import {
+  collectionDirectory,
+  collectionFor,
+  collectionUrl,
+  collections,
+} from "./collections";
 
-const directory = path.join(
-  process.cwd(),
-  "public/datasets/Education Track-20261129T001924Z-1-001/Education Track",
-);
+const directory = path.join(process.cwd(), "public", collectionDirectory);
 type Row = Record<string, string>;
 const cache = new Map<string, Promise<{ columns: string[]; rows: Row[] }>>();
 async function read(file: string) {
@@ -33,6 +36,48 @@ async function read(file: string) {
 function number(value?: string) {
   return value?.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
 }
+export const observationSchema = z.object({
+  file: z.string().refine((file) => Boolean(collectionFor(file))),
+  entity: z.string().min(1).max(200),
+  indicator: z.string().min(1).max(300),
+  year: z.number().int(),
+});
+
+export async function observationNote(
+  selection: z.infer<typeof observationSchema>,
+) {
+  const { file, entity, indicator, year } = selection;
+  const collection = collectionFor(file);
+  if (!collection) return null;
+  const { columns, rows } = await read(file);
+  if (!columns.slice(3).includes(indicator)) return null;
+  const sourceRow = rows.find(
+    (row) => row.Entity === entity && Number(row.Year) === year,
+  );
+  const raw = sourceRow?.[indicator]?.trim();
+  if (!raw || number(raw) === null) return null;
+  const measured =
+    collection.unit === "%"
+      ? raw + "%"
+      : raw + " " + collection.unit.toLowerCase();
+  return {
+    title: entity + " · " + collection.field + " · " + year,
+    content:
+      entity +
+      " reported " +
+      measured +
+      " in " +
+      year +
+      " for “" +
+      indicator +
+      "”.\n\nSource: [10alytics Education Track · " +
+      file +
+      "](" +
+      collectionUrl(file) +
+      ")",
+    tags: ["dataset"],
+  };
+}
 export async function listDatasets() {
   return Promise.all(
     collections.map(async ({ file }) => {
@@ -41,7 +86,7 @@ export async function listDatasets() {
     }),
   );
 }
-export async function loadDataset(file: string) {
+export async function loadDataset(file: string, question = "") {
   if (!collectionFor(file)) return null;
   const { columns, rows } = await read(file);
   const stats: Record<
@@ -60,7 +105,37 @@ export async function loadDataset(file: string) {
         observed: nums.length,
       };
   }
-  return { file, columns, rows: rows.length, sample: rows.slice(0, 8), stats };
+  const namedObservations: Record<string, (number | null)[][]> = {};
+  if (question) {
+    const places = [...new Set(rows.map((row) => row.Entity))];
+    const names = places
+      .sort((a, b) => b.length - a.length)
+      .map((place) => place.replace(/[.*+?^$(){}|[\]\\]/g, "\\$&"));
+    const pattern = new RegExp(
+      "(?<![\\p{L}\\p{N}])(?:" + names.join("|") + ")(?![\\p{L}\\p{N}])",
+      "giu",
+    );
+    const matches = new Set(
+      (question.match(pattern) ?? []).map((name) => name.toLowerCase()),
+    );
+    for (const name of [...matches].slice(0, 3)) {
+      const place = places.find((p) => p.toLowerCase() === name)!;
+      namedObservations[place] = rows
+        .filter((row) => row.Entity === place)
+        .map((row) => [
+          Number(row.Year),
+          ...columns.slice(3).map((col) => number(row[col])),
+        ]);
+    }
+  }
+  return {
+    file,
+    columns,
+    rows: rows.length,
+    sample: rows.slice(0, 8),
+    stats,
+    namedObservations,
+  };
 }
 export async function datasetSlice(file: string, requestedEntity?: string) {
   const { columns, rows } = await read(file);

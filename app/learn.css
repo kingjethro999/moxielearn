@@ -1046,23 +1046,44 @@ textarea {
   font-size: 11px;
 }
 .data-bars {
-  display: flex;
+  display: grid;
   align-items: flex-end;
   height: 110px;
   border-bottom: 1px solid #9babbe;
-  gap: clamp(1px, 0.5vw, 8px);
   margin: 16px 0;
 }
 .data-bars div {
-  flex: 1;
-  max-width: 70px;
-  background: #7397e5;
-  min-width: 1px;
+  width: 80%;
+  max-width: 56px;
+  background: #839ecb;
+  min-width: 0;
   border-radius: 2px 2px 0 0;
 }
-.data-bars div:last-child {
+.data-bars div[data-selected="true"] {
   background: var(--brand);
 }
+.observation-reading {
+  display: flex;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+}
+.observation-reading label {
+  font-size: 12px;
+  color: var(--secondary);
+}
+.observation-reading select {
+  min-height: 36px;
+  margin-inline-start: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.observation-reading p { flex: 1 1 260px; }
+.table-detail tr[aria-current="true"] { background: var(--tint); }
+.form-observation { color: var(--secondary); font-size: 14px; }
 .data-figure p,
 .table-detail,
 .source-panel > p {

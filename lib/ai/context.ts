@@ -9,17 +9,20 @@ import {
 } from "@/lib/db";
 import { and, desc, eq, ne } from "drizzle-orm";
 import { loadDataset } from "@/lib/datasets";
+import { collectionUrl } from "@/lib/collections";
 import type { ChatMessage } from "./router";
 
-export async function datasetEvidence(file: string | null) {
+export async function datasetEvidence(file: string | null, question = "") {
   if (!file) return "";
-  const data = await loadDataset(file);
+  const data = await loadDataset(file, question);
   if (!data) return "";
   return JSON.stringify({
     file,
     rows: data.rows,
     columns: data.columns,
     sample: data.sample.slice(0, 5),
+    observationColumns: ["Year", ...data.columns.slice(3)],
+    namedObservations: data.namedObservations,
     summaries: data.stats,
     scope:
       "Samples cover only the rows shown. Each mean is an unweighted mean of reported observations across places and years, not a country estimate. Blank values are missing. Counts are not rates. Resource proposals are hypotheses.",
@@ -78,16 +81,17 @@ export async function buildContextMessages(
     title: s.title,
     content: (s.content || s.excerpt).slice(0, 4500),
   }));
-  const ds = await datasetEvidence(ws.activeDataset);
+  const ds = await datasetEvidence(
+    ws.activeDataset,
+    [userText, ws.description, ...notes.map((n) => n.title)].join("\n"),
+  );
   if (ds && ws.activeDataset) {
     const index = citations.length + 1;
     citations.push({
       index,
       title: ws.activeDataset,
       provider: "10alytics",
-      url:
-        "/datasets/Education%20Track-20261129T001924Z-1-001/Education%20Track/" +
-        ws.activeDataset,
+      url: collectionUrl(ws.activeDataset),
     });
     evidence.push({ ref: "S" + index, title: ws.activeDataset, content: ds });
   }
@@ -148,7 +152,10 @@ export async function gatherStudyContext(id: string) {
       .limit(12),
   ]);
   const parts = [
-    await datasetEvidence(ws.activeDataset),
+    await datasetEvidence(
+      ws.activeDataset,
+      [ws.title, ws.description, ...notes.map((n) => n.title)].join("\n"),
+    ),
     ...notes.map((n) => n.title + "\n" + n.content.slice(0, 2500)),
     ...sources.map(
       (s) => s.title + "\n" + (s.content || s.excerpt).slice(0, 3500),

@@ -35,21 +35,64 @@ assert.equal(data.rows.find((row) => row.year === 2017).values[0], 4.25);
 const missing = await api(
   "/api/datasets?file=gender_edu_gap.csv&entity=Afghanistan",
 );
-assert.ok(
-  (await missing.json()).rows.some((row) => row.values.includes(null)),
-  "Missing measurements remain null",
-);
+const gender = await missing.json();
+const blank = gender.rows.find((row) => row.values.includes(null));
+assert.ok(blank, "Missing measurements remain null");
 assert.equal((await api("/api/workspaces")).status, 401);
 let path;
+const observation = {
+  file: data.file,
+  entity: "Nigeria",
+  year: 2018,
+  indicator: data.metrics[0],
+};
 try {
+  const invalid = await api("/api/workspaces", {
+    method: "POST",
+    cookie,
+    body: {
+      title: "Unavailable observation",
+      activeDataset: gender.file,
+      observation: {
+        file: gender.file,
+        entity: gender.entity,
+        year: blank.year,
+        indicator: gender.metrics[blank.values.indexOf(null)],
+      },
+    },
+  });
+  assert.equal(invalid.status, 400);
+  assert.equal(
+    (await (await api("/api/workspaces", { cookie })).json()).workspaces.length,
+    0,
+  );
   const created = await api("/api/workspaces", {
     method: "POST",
     cookie,
-    body: { title: "Disposable Moxie smoke test", activeDataset: data.file },
+    body: {
+      title: "Disposable Moxie smoke test",
+      activeDataset: data.file,
+      observation,
+    },
   });
   assert.equal(created.status, 201);
   path = "/api/workspaces/" + (await created.json()).workspace.id;
   assert.equal((await api(path, { cookie: otherGuest })).status, 404);
+  const [evidence] = (await (await api(path + "/notes", { cookie })).json())
+    .notes;
+  assert.match(evidence.content, /5\.0383425 years in 2018/);
+  const download = evidence.content.match(/\]\((\/datasets\/[^)]+)\)/)?.[1];
+  assert.ok(download, "Saved note contains a download link");
+  const csv = await api(download);
+  assert.equal(csv.status, 200);
+  assert.match(await csv.text(), /Nigeria,NGA,2018,5\.0383425/);
+  const prior = await api(path + "/notes", {
+    method: "POST",
+    cookie,
+    body: { observation: { ...observation, year: 2017 } },
+  });
+  assert.equal(prior.status, 201);
+  assert.match((await prior.json()).note.content, /4\.25 years in 2017/);
   const saved = await api(path + "/notes", {
     method: "POST",
     cookie,
@@ -73,7 +116,7 @@ try {
     404,
   );
   console.log(
-    "Passed dataset, ownership, project persistence and note checks.",
+    "Passed dataset, source precision, missing-data, ownership and notebook persistence checks.",
   );
 } finally {
   if (path)

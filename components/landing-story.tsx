@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { datasetSlice } from "@/lib/datasets";
+import { collectionUrl } from "@/lib/collections";
 
 export async function Challenge() {
   "use cache";
@@ -59,7 +60,7 @@ export async function Challenge() {
           cannot tell us whether sharing books improved learning.
         </p>
         <a
-          href="/datasets/Education%20Track-20261129T001924Z-1-001/Education%20Track/learning_adjusted_years.csv"
+          href={collectionUrl(data.file)}
           download
         >
           Inspect the source CSV <ArrowUpRight size={13} />
@@ -122,8 +123,8 @@ export function Comparison() {
           </h3>
           <p>
             Collects references and creates bibliographies. Moxie’s focus is the
-            step after collecting a source: use it in a project conversation,
-            keep the finding and test your understanding.
+            step after collecting a source. Discuss the evidence, keep the
+            finding and test your understanding in the same project.
           </p>
         </article>
       </div>
@@ -154,8 +155,8 @@ export function Roadmap() {
             <small>In development</small>Moxie 0.2 · 14B
           </dt>
           <dd>
-            We’re developing the Qwen3-14B research model and evaluating its
-            responses. The app currently uses hosted providers. Our earlier
+            We’re training Moxie 0.2 on Qwen3-14B. Evaluation and hosting
+            come next. The app currently uses hosted providers. Our earlier
             Moxie 0.1 weights are available on Hugging Face.
           </dd>
         </div>

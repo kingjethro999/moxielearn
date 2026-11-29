@@ -1,7 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ArrowRight, BookmarkPlus, Check, Download } from "lucide-react";
-import { collections, collectionFor } from "@/lib/collections";
+import {
+  collections,
+  collectionFor,
+  collectionUrl,
+  type ObservationSelection,
+} from "@/lib/collections";
 import { message, request } from "@/lib/client";
 
 type Slice = {
@@ -13,6 +18,7 @@ type Slice = {
   total: number;
 };
 const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
+const fullValue = new Intl.NumberFormat("en", { maximumSignificantDigits: 18 });
 export function Explorer({
   file: fixed,
   workspaceId,
@@ -20,11 +26,12 @@ export function Explorer({
 }: {
   file?: string;
   workspaceId?: string;
-  onStart?: (file: string) => void;
+  onStart?: (file: string, observation?: ObservationSelection) => void;
 }) {
   const [file, setFile] = useState<string>(fixed || collections[0].file),
     [entity, setEntity] = useState("Nigeria"),
-    [metric, setMetric] = useState(0);
+    [metric, setMetric] = useState(0),
+    [year, setYear] = useState<number | null>(null);
   const [data, setData] = useState<Slice | null>(null),
     [error, setError] = useState(""),
     [refresh, setRefresh] = useState(0),
@@ -54,17 +61,21 @@ export function Explorer({
     );
   const last = points.at(-1),
     first = points[0],
-    max = Math.max(...points.map((x) => x.value), 1);
+    max = Math.max(...points.map((x) => x.value), 1),
+    selected = points.find((p) => p.year === year) ?? last;
   const label = data?.metrics[metric] ?? "";
+  const selection =
+    selected && data
+      ? { file, entity: data.entity, indicator: label, year: selected.year }
+      : undefined;
   const observation =
-    last && data
+    selected && data
       ? data.entity +
         " reported " +
-        fmt.format(last.value) +
-        " " +
-        item.unit.toLowerCase() +
+        fmt.format(selected.value) +
+        (item.unit === "%" ? "%" : " " + item.unit.toLowerCase()) +
         " in " +
-        last.year +
+        selected.year +
         " for “" +
         label +
         "”."
@@ -86,6 +97,7 @@ export function Explorer({
                 setFile(c.file);
                 setEntity("Nigeria");
                 setMetric(0);
+                setYear(null);
                 setData(null);
                 setError("");
                 reset();
@@ -119,8 +131,12 @@ export function Explorer({
               <select
                 aria-label="Country or region"
                 value={data.entity}
+                disabled={save === "busy"}
                 onChange={(e) => {
                   setEntity(e.target.value);
+                  setData(null);
+                  setYear(null);
+                  setError("");
                   reset();
                 }}
               >
@@ -134,8 +150,10 @@ export function Explorer({
               <select
                 aria-label="Indicator"
                 value={metric}
+                disabled={save === "busy"}
                 onChange={(e) => {
                   setMetric(Number(e.target.value));
+                  setYear(null);
                   reset();
                 }}
               >
@@ -154,20 +172,49 @@ export function Explorer({
                 {first ? first.year + " – " + last!.year : "No observations"}
               </span>
             </figcaption>
-            {last ? (
+            {selected && first && last ? (
               <>
-                <div className="data-bars" aria-hidden>
+                <div
+                  className="data-bars"
+                  aria-hidden
+                  style={{
+                    gridTemplateColumns:
+                      "repeat(" +
+                      (last.year - first.year + 1) +
+                      ", minmax(0, 1fr))",
+                  }}
+                >
                   {points.map((p) => (
                     <div
                       key={p.year}
+                      data-selected={selected.year === p.year}
                       title={p.year + " · " + fmt.format(p.value)}
                       style={{
+                        gridColumn: p.year - first.year + 1,
+                        gridRow: 1,
                         height: Math.max((p.value / max) * 100, 1) + "%",
                       }}
                     />
                   ))}
                 </div>
-                <p>{observation}</p>
+                <div className="observation-reading">
+                  <label>
+                    Observation year
+                    <select
+                      value={selected.year}
+                      disabled={save === "busy"}
+                      onChange={(e) => {
+                        setYear(Number(e.target.value));
+                        reset();
+                      }}
+                    >
+                      {points.map((p) => (
+                        <option key={p.year}>{p.year}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <p aria-live="polite">{observation}</p>
+                </div>
               </>
             ) : (
               <p>
@@ -177,7 +224,7 @@ export function Explorer({
             )}
           </figure>
           <details className="table-detail">
-            <summary>View reported values ({points.length})</summary>
+            <summary>View source rows ({data.rows.length})</summary>
             <div>
               <table>
                 <caption>
@@ -190,10 +237,19 @@ export function Explorer({
                   </tr>
                 </thead>
                 <tbody>
-                  {points.map((p) => (
-                    <tr key={p.year}>
-                      <td>{p.year}</td>
-                      <td>{fmt.format(p.value)}</td>
+                  {data.rows.map((row) => (
+                    <tr
+                      key={row.year}
+                      aria-current={
+                        row.year === selected?.year ? "true" : undefined
+                      }
+                    >
+                      <th scope="row">{row.year}</th>
+                      <td>
+                        {row.values[metric] === null
+                          ? "Not reported"
+                          : fullValue.format(row.values[metric]!)}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -201,18 +257,11 @@ export function Explorer({
             </div>
           </details>
           <div className="evidence-actions">
-            <a
-              href={
-                "/datasets/Education%20Track-20261129T001924Z-1-001/Education%20Track/" +
-                file
-              }
-              download
-              className="small-action"
-            >
+            <a href={collectionUrl(file)} download className="small-action">
               <Download size={15} />
               Source CSV
             </a>
-            {workspaceId && last && (
+            {workspaceId && selection && (
               <button
                 disabled={save !== "idle"}
                 className="small-action"
@@ -223,15 +272,7 @@ export function Explorer({
                     await request(
                       "/api/workspaces/" + workspaceId + "/notes",
                       "POST",
-                      {
-                        title: data.entity + " · " + item.field,
-                        content:
-                          observation +
-                          "\n\nSource: 10alytics Education Track, " +
-                          file +
-                          ". Blanks are missing observations.",
-                        tags: ["dataset"],
-                      },
+                      { observation: selection },
                     );
                     setSave("saved");
                   } catch (e) {
@@ -253,7 +294,10 @@ export function Explorer({
               </button>
             )}
             {onStart && (
-              <button className="action primary" onClick={() => onStart(file)}>
+              <button
+                className="action primary"
+                onClick={() => onStart(file, selection)}
+              >
                 Start a project <ArrowRight size={15} />
               </button>
             )}
@@ -265,7 +309,8 @@ export function Explorer({
           )}
           <p className="data-foot">
             10alytics Education Track · {data.total.toLocaleString()} rows in
-            the source file. Blank cells are omitted.
+            the source file. Gaps in the chart mark years without a reported
+            value.
           </p>
         </>
       )}

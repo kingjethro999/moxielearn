@@ -28,8 +28,8 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 ## Demo in two minutes
 
 1. Open the landing page and select **Try as a guest**. On **My research desk**, open **Data collection**.
-2. Open **Learning quality** and choose **Nigeria**. Inspect the reported values. The CSV records 4.25 learning-adjusted years in 2017 and 5.0383425 in both 2018 and 2020. The display rounds to two decimal places.
-3. Select **Start a project**, give it a title and create it. In the **Data explorer**, save an observation. Open **Field notes** to edit it or add the source and year to your thesis notes.
+2. Open **Learning quality**, choose **Nigeria** and select **2018** under **Observation year**. The chart reads 5.04 learning-adjusted years. Open **View source rows** to see the full value of 5.0383425. The CSV records the same value in 2020.
+3. Select **Start a project**, give it a title and create it. Open **Field notes** to find the 2018 observation with its original precision and a link to the CSV. In the **Data explorer**, select **2017** and save the 4.25-year observation for comparison.
 4. In **Conversation**, ask “What can I conclude from the two identical observations, and what would I need to test a shared-textbook pilot?” Turn on **Web research** to search. Open a numbered source reference and save a useful answer to notes.
 5. Generate **Flashcards**, a **Practice quiz** or a **Study guide** in the **Study room**. Try revealing a card, answering a question or downloading Markdown. Return to **My desk** to rename or delete the project.
 
@@ -44,7 +44,7 @@ Sign in from the same guest browser to keep its projects under your account. Acc
 | `learning_adjusted_years.csv` | How schooling translates into learning-adjusted years |
 | `out_of_school_children.csv` | Reported male and female counts of people of primary and secondary school age who are out of school |
 
-Country and indicator selectors, the chart, the accessible table and the downloadable CSV use the same bundled observations. Blanks stay missing. Counts need denominators before they can be compared as rates. The files can help an educator choose where to investigate reusable books or sustainability curricula. Measuring the impact of that choice would require a baseline, a follow-up and evidence of which resources learners received. [Datasets](public/datasets)
+Country, indicator and year selectors, the chart, the accessible table and the downloadable CSV use the same bundled observations. Saving a measurement reads the value from the source row on the server. When a question names a country in the active dataset, chat can reference its reported series. Blanks stay missing. Counts need denominators before they can be compared as rates. The files can help an educator choose where to investigate reusable books or sustainability curricula. Measuring the impact of that choice would require a baseline, a follow-up and evidence of which resources learners received. [Datasets](public/datasets)
 
 ## Application and services
 

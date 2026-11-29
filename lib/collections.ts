@@ -49,3 +49,20 @@ export const categories = [
 export function collectionFor(file?: string | null) {
   return collections.find((item) => item.file === file);
 }
+
+export const collectionDirectory =
+  "datasets/Education Track-20261129T001924Z-1-001/Education Track";
+
+export function collectionUrl(file: string) {
+  return (
+    "/" +
+    [...collectionDirectory.split("/"), file].map(encodeURIComponent).join("/")
+  );
+}
+
+export interface ObservationSelection {
+  file: string;
+  entity: string;
+  indicator: string;
+  year: number;
+}

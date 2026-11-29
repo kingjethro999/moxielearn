@@ -257,7 +257,7 @@ function Reply({
   const linked = m.content.replace(/\[S(\d+)\](?!\()/g, (match, n) => {
     const c = m.citations.find((x) => x.index === Number(n));
     return c
-      ? "[S" + n + "](" + encodeURI(href(c)).replace(/\)/g, "%29") + ")"
+      ? "[S" + n + "](<" + href(c).replace(/[<>\s]/g, encodeURIComponent) + ">)"
       : match;
   });
   return (

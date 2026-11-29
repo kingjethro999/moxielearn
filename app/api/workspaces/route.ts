@@ -1,7 +1,9 @@
 import { publicWorkspace } from "@/lib/workspaces";
+import { randomUUID } from "node:crypto";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { db, workspaces } from "@/lib/db";
+import { db, workspaceNotes, workspaces } from "@/lib/db";
+import { observationNote, observationSchema } from "@/lib/datasets";
 import { identity } from "@/lib/session";
 import { collectionFor } from "@/lib/collections";
 
@@ -20,6 +22,7 @@ const schema = z.object({
     .refine((v) => Boolean(collectionFor(v)))
     .nullable()
     .optional(),
+  observation: observationSchema.optional(),
 });
 export async function GET() {
   const viewer = await identity();
@@ -34,15 +37,33 @@ export async function GET() {
 export async function POST(req: Request) {
   const viewer = await identity();
   if (!viewer) return signedOut();
-  const data = schema.safeParse(await req.json());
+  const data = schema.safeParse(await req.json().catch(() => null));
   if (!data.success)
     return Response.json(
       { error: "Check the title, project type and dataset." },
       { status: 400 },
     );
-  const [row] = await db
+  const { observation, ...fields } = data.data;
+  const id = randomUUID();
+  const insert = db
     .insert(workspaces)
-    .values({ ...data.data, ownerId: viewer.owner })
+    .values({ ...fields, id, ownerId: viewer.owner })
     .returning();
+  if (observation) {
+    const note =
+      observation.file === fields.activeDataset &&
+      (await observationNote(observation));
+    if (!note)
+      return Response.json(
+        { error: "The selected observation is missing from this dataset." },
+        { status: 400 },
+      );
+    const [[row]] = await db.batch([
+      insert,
+      db.insert(workspaceNotes).values({ ...note, workspaceId: id }),
+    ]);
+    return Response.json({ workspace: publicWorkspace(row) }, { status: 201 });
+  }
+  const [row] = await insert;
   return Response.json({ workspace: publicWorkspace(row) }, { status: 201 });
 }
