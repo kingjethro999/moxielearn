@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="public/banner.jpeg" alt="Moxie Learn" width="100%">
+</p>
+
 # Moxie Learn
 
 Moxie Learn is a research notebook for students. Start with a question, inspect a public dataset or bring your own table. Keep the source, discuss the evidence and turn your findings into study material. Researchers can keep a thesis brief, methodology and reading notes together.
