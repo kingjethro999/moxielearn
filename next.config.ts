@@ -6,6 +6,7 @@ const nextConfig: NextConfig = {
     proxyClientMaxBodySize: "21mb",
   },
   devIndicators: false,
+  serverExternalPackages: ["pdfkit", "pptxgenjs"],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

@@ -38,6 +38,8 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 
 ## Demo in two minutes
 
+With the app running, open `/pitch-deck` for the classroom book-lending story. Choose a slide from Contents, use the arrow keys, or select **Present** and press Escape to return. **Download PDF** saves one widescreen page per slide. **Download PPTX** saves an editable PowerPoint with presenter notes. Both downloads work for guests and use the same slide content and repository images as the web viewer.
+
 1. On the landing page, find **Who gets the next classroom set?** Inspect Nigeria’s latest reported lower secondary completion rates and choose **Explore the completion data**.
 2. Pick a year or country. The tooltip and **View source rows** show the World Bank’s published value. **Start a project** saves your selection and its source in the first field note.
 3. In **Conversation**, ask “How could I compare youth literacy and secondary school completion?” After the reply, use **Add** beside a relevant public dataset. Open **Data explorer** to inspect it. The same dataset is saved in **Source library**.

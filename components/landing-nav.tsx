@@ -15,6 +15,7 @@ export function LandingNav() {
           {label}
         </a>
       ))}
+      <Link href="/pitch-deck">Pitch deck</Link>
       <MobileNavMenu
         className="mobile-index"
         label="Page sections"
@@ -27,6 +28,7 @@ export function LandingNav() {
             </a>
           ),
         )}
+        <Link href="/pitch-deck">Pitch deck</Link>
       </MobileNavMenu>
       <Link href="/auth" className="sign-link">
         Sign in <ArrowUpRight size={15} />

@@ -136,10 +136,11 @@ export default function Landing() {
       </main>
       <footer className="site-foot">
         <Brand />
-        <span>An academic workspace by King Jethro</span>
+        <span>An academic workspace</span>
         <Link href="/model">
           Our research model <ArrowUpRight size={14} />
         </Link>
+        <Link href="/pitch-deck">Pitch deck</Link>
         <Link href="/privacy">Privacy</Link>
         <Link href="/terms">Terms</Link>
         <a href="#challenge">Our approach</a>
