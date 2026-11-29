@@ -42,12 +42,20 @@ export async function* finalAnswer(chunks: AsyncIterable<string>) {
 export function citedAnswer(text: string, candidates: CitationRef[]) {
   const available = new Set(candidates.map((ref) => ref.index));
   const used = new Set<number>();
+  // Hosted providers emit both Markdown brackets and corner brackets. Keep
+  // the IDs the provider actually cited, including grouped references.
+  const markers =
+    /(?:\[\s*(S\d+(?:\s*[,;]\s*S\d+)*)\s*\]|【\s*(S\d+(?:\s*[,;]\s*S\d+)*)\s*】)(?:\([^)\n]*\))?/gi;
   const content = text
-    .replace(/\[S(\d+)\](?:\([^)\n]*\))?/g, (_match, digits: string) => {
-      const index = Number(digits);
-      if (!available.has(index)) return "";
-      used.add(index);
-      return "[S" + index + "]";
+    .replace(markers, (_match, square: string, corner: string) => {
+      const ids = (square || corner).match(/\d+/g)!.map(Number);
+      return [...new Set(ids)]
+        .filter((id) => available.has(id))
+        .map((id) => {
+          used.add(id);
+          return "[S" + id + "]";
+        })
+        .join(" ");
     })
     .replaceAll("\u0000", "");
   return {

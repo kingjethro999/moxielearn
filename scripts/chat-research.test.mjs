@@ -66,3 +66,28 @@ test("only supplied references used by the answer are saved and linked", () => {
   assert.equal(answer.content, "Verified [S2]. Unsupported .");
   assert.deepEqual(answer.citations, [source]);
 });
+
+test("corner brackets and grouped citations link back to the referenced files", () => {
+  const refs = [
+    { index: 1, title: "pilot.txt" },
+    { index: 2, title: "Publisher" },
+  ];
+  const reply = citedAnswer(
+    "37 atlases【S1】. Context 【s1, S2, S99】. Again [S2; S1].",
+    refs,
+  );
+  assert.equal(
+    reply.content,
+    "37 atlases[S1]. Context [S1] [S2]. Again [S2] [S1].",
+  );
+  assert.deepEqual(reply.citations, refs);
+});
+
+test("reading an attachment or a page does not by itself credit either as a citation", () => {
+  const content = "The pilot recorded 37 atlases.";
+  const result = citedAnswer(content, [
+    { index: 1, title: "Pilot notes", evidenceKind: "attachment" },
+    { index: 2, title: "Library statistics", evidenceKind: "page" },
+  ]);
+  assert.deepEqual(result, { content, citations: [] });
+});
