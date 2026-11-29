@@ -3,6 +3,15 @@ import OpenAI from "openai";
 import { db, workspaceSources } from "@/lib/db";
 import { ownedWorkspace } from "@/lib/workspaces";
 import { readObject } from "@/lib/storage";
+import { z } from "zod";
+
+function savedAnalysis(source: typeof workspaceSources.$inferSelect) {
+  return Response.json({
+    analysis: source.content,
+    model: source.metadata.analysisModel,
+    provider: source.metadata.analysisProvider,
+  });
+}
 
 export async function POST(
   req: Request,
@@ -11,21 +20,30 @@ export async function POST(
   const { id } = await params;
   if (!(await ownedWorkspace(id)))
     return Response.json({ error: "Project not found." }, { status: 404 });
-  const { sourceId } = await req.json();
+  const body = z
+    .object({ sourceId: z.uuid() })
+    .safeParse(await req.json().catch(() => null));
+  if (!body.success)
+    return Response.json(
+      { error: "Choose an uploaded image." },
+      { status: 400 },
+    );
+  const { sourceId } = body.data;
+  const scope = and(
+    eq(workspaceSources.id, sourceId),
+    eq(workspaceSources.workspaceId, id),
+  );
   const [source] = await db
     .select()
     .from(workspaceSources)
-    .where(
-      and(
-        eq(workspaceSources.id, sourceId),
-        eq(workspaceSources.workspaceId, id),
-      ),
-    );
+    .where(scope);
   if (!source?.storageKey || source.sourceType !== "image")
     return Response.json(
       { error: "Choose an uploaded image." },
       { status: 400 },
     );
+  if (source.content.trim() && source.metadata.analysisModel)
+    return savedAnalysis(source);
   const bytes = await readObject(source.storageKey).catch(() => null);
   if (!bytes)
     return Response.json(
@@ -74,18 +92,26 @@ export async function POST(
             ],
           },
         ],
-      });
+      }, { signal: req.signal });
       const analysis = r.choices[0]?.message.content?.trim();
       if (!analysis) continue;
-      await db
+      const [updated] = await db
         .update(workspaceSources)
         .set({
           content: analysis,
           excerpt: analysis.slice(0, 500),
-          metadata: { ...source.metadata, analysisModel: p.model },
+          metadata: {
+            ...source.metadata,
+            analysisModel: p.model,
+            analysisProvider: p.name,
+          },
         })
-        .where(eq(workspaceSources.id, source.id));
-      return Response.json({ analysis, provider: p.name, model: p.model });
+        .where(and(scope, eq(workspaceSources.content, source.content)))
+        .returning();
+      if (updated) return savedAnalysis(updated);
+      const [winner] = await db.select().from(workspaceSources).where(scope);
+      return winner ? savedAnalysis(winner)
+        : Response.json({ error: "Source removed." }, { status: 404 });
     } catch {
       /* Try the next configured vision model. */
     }

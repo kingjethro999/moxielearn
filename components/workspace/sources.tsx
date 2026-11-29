@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -11,65 +11,30 @@ import {
 } from "lucide-react";
 import { Dialog } from "../dialog";
 import { Markdown } from "../markdown";
+import { notify } from "@/components/feedback";
+import { ListSkeleton } from "@/components/skeletons";
 import { request, message } from "@/lib/client";
 import type { Workspace, WorkspaceSource } from "@/lib/types";
+import {
+  AttachmentPicker,
+  AttachmentPreviews,
+  useSourceUploads,
+} from "./chat-attachments";
 
-async function readText(file: File): Promise<string | null> {
-  if (/\.pdf$/i.test(file.name)) {
-    const pdf = await import("pdfjs-dist");
-    pdf.GlobalWorkerOptions.workerSrc = new URL(
-      "pdfjs-dist/build/pdf.worker.min.mjs",
-      import.meta.url,
-    ).toString();
-    const task = pdf.getDocument({ data: await file.arrayBuffer() });
-    const document = await task.promise;
-    try {
-      let text = "";
-      for (
-        let i = 1;
-        i <= Math.min(document.numPages, 60) && text.length < 60000;
-        i++
-      ) {
-        const page = await document.getPage(i);
-        const layer = await page.getTextContent();
-        text +=
-          layer.items.map((item) => ("str" in item ? item.str : "")).join(" ") +
-          "\n";
-      }
-      return text.trim().slice(0, 60000);
-    } finally {
-      await task.destroy();
-    }
-  }
-  if (/\.(csv|tsv)$/i.test(file.name)) {
-    const Papa = (await import("papaparse")).default;
-    const csv = Papa.parse<Record<string, string>>(await file.text(), {
-      header: true,
-      skipEmptyLines: "greedy",
-    });
-    return [
-      csv.data.length + " rows",
-      "Columns: " + (csv.meta.fields ?? []).join(", "),
-      JSON.stringify(csv.data.slice(0, 200)),
-    ]
-      .join("\n")
-      .slice(0, 60000);
-  }
-  return /\.(txt|md|json)$/i.test(file.name)
-    ? (await file.text()).slice(0, 60000)
-    : null;
-}
 export default function SourcesTab({ workspace }: { workspace: Workspace }) {
-  const base = "/api/workspaces/" + workspace.id,
-    input = useRef<HTMLInputElement>(null);
+  const base = "/api/workspaces/" + workspace.id;
   const [rows, setRows] = useState<WorkspaceSource[]>([]),
     [loading, setLoading] = useState(true),
     [url, setUrl] = useState(""),
     [busy, setBusy] = useState(""),
     [error, setError] = useState(""),
     [read, setRead] = useState<WorkspaceSource | null>(null),
-    [remove, setRemove] = useState<WorkspaceSource | null>(null),
-    [status, setStatus] = useState("");
+    [remove, setRemove] = useState<WorkspaceSource | null>(null);
+  const uploads = useSourceUploads(workspace.id, {
+    purpose: "library",
+    onSaved: (source) =>
+      setRows((v) => [source, ...v.filter((row) => row.id !== source.id)]),
+  });
   const load = useCallback(async () => {
     try {
       const d = await request<{ sources: WorkspaceSource[] }>(
@@ -89,30 +54,15 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
   }, [load]);
   async function action(name: string, fn: () => Promise<void>) {
     setError("");
-    setStatus("");
     setBusy(name);
     try {
       await fn();
     } catch (e) {
       setError(message(e));
+      notify(message(e), "error");
     } finally {
       setBusy("");
     }
-  }
-  async function upload(file: File) {
-    await action("upload", async () => {
-      if (file.size > 20 * 1024 * 1024)
-        throw Error("Choose a file under 20 MB.");
-      const extracted = await readText(file);
-      const form = new FormData();
-      form.set("file", file);
-      if (extracted !== null) form.set("content", extracted);
-      const r = await fetch(base + "/upload", { method: "POST", body: form });
-      const data = await r.json().catch(() => ({}));
-      if (!r.ok) throw Error(data.error || "File upload failed.");
-      setRows((v) => [data.source, ...v]);
-      setStatus(data.notice || "Added to the source library.");
-    });
   }
   return (
     <section className="source-panel">
@@ -133,7 +83,7 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
             );
             setRows((v) => [r.source, ...v]);
             setUrl("");
-            setStatus("Page added to your sources.");
+            notify("Page added to your sources.");
           });
         }}
       >
@@ -158,35 +108,18 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
         <FileUp size={23} />
         <div>
           <strong>Upload research material</strong>
-          <small>PDF, CSV, text, image or audio · up to 20 MB</small>
+          <small>PDF, CSV, text, image or audio · up to 20 MB each</small>
         </div>
-        <button
-          className="small-action"
-          disabled={!!busy}
-          onClick={() => input.current?.click()}
-        >
-          {busy === "upload" ? "Importing…" : "Choose file"}
-        </button>
-        <input
-          ref={input}
-          aria-label="Upload research material"
-          type="file"
-          accept=".pdf,.csv,.tsv,.txt,.md,.json,image/png,image/jpeg,image/gif,image/webp,audio/*"
-          hidden
-          onChange={(e) => {
-            if (e.target.files?.[0]) void upload(e.target.files[0]);
-            e.target.value = "";
-          }}
+        <AttachmentPicker
+          queue={uploads}
+          label="Choose files"
+          disabled={!!busy || loading}
         />
       </div>
+      <AttachmentPreviews queue={uploads} />
       {error && (
         <p role="alert" className="error">
           {error}
-        </p>
-      )}
-      {status && (
-        <p role="status" className="success">
-          {status}
         </p>
       )}
       <div className="section-head">
@@ -195,15 +128,13 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
         </h2>
       </div>
       {loading ? (
-        <p>Reading library…</p>
+        <ListSkeleton label="Reading your source library…" />
       ) : rows.length === 0 ? (
         <div className="empty-row">
           <BookOpen />
           <div>
             <h3>No sources collected yet</h3>
-            <p>
-              Add a reading above, or turn on web research in the conversation.
-            </p>
+            <p>Add a reading above or attach files in the conversation.</p>
           </div>
         </div>
       ) : (
@@ -289,7 +220,7 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
                     );
                     setRead(null);
                     await load();
-                    setStatus(
+                    notify(
                       read.sourceType === "image"
                         ? "Analysis saved to the source."
                         : "Transcript saved to field notes.",
@@ -338,6 +269,7 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
                     "DELETE",
                   );
                   setRows((v) => v.filter((s) => s.id !== remove.id));
+                  notify("Source removed from this project.");
                   setRemove(null);
                 })
               }

@@ -3,6 +3,7 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   experimental: {
     agentFeedback: true,
+    proxyClientMaxBodySize: "21mb",
   },
   devIndicators: false,
   cacheComponents: true,

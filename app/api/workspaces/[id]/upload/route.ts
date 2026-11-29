@@ -1,18 +1,29 @@
+import { createHash } from "node:crypto";
+import { and, eq } from "drizzle-orm";
+import { z } from "zod";
 import { db, workspaceSources } from "@/lib/db";
+import {
+  MAX_SOURCE_TEXT,
+  sourceFileError,
+  sourceFileFormat,
+} from "@/lib/source-files";
 import { ownedWorkspace } from "@/lib/workspaces";
 import { putObject, removeObject } from "@/lib/storage";
-const images = ["image/png", "image/jpeg", "image/webp", "image/gif"],
-  audio = [
-    "audio/mpeg",
-    "audio/mp3",
-    "audio/wav",
-    "audio/x-wav",
-    "audio/mp4",
-    "audio/webm",
-    "audio/ogg",
-    "audio/flac",
-    "audio/x-m4a",
-  ];
+
+type Source = typeof workspaceSources.$inferSelect;
+
+function saved(source: Source, status = 200) {
+  return Response.json(
+    {
+      source,
+      notice: source.storageKey
+        ? null
+        : "Text imported. Original file storage is unavailable.",
+    },
+    { status },
+  );
+}
+
 export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
@@ -20,30 +31,76 @@ export async function POST(
   const { id } = await params;
   if (!(await ownedWorkspace(id)))
     return Response.json({ error: "Project not found." }, { status: 404 });
-  const form = await req.formData(),
-    file = form.get("file");
-  if (!(file instanceof File) || !file.size || file.size > 20 * 1024 * 1024)
+  const form = await req.formData().catch(() => null);
+  const file = form?.get("file");
+  if (!form || !(file instanceof File))
     return Response.json(
-      { error: "Choose a nonempty file up to 20 MB." },
+      { error: "Choose a file to upload." },
       { status: 400 },
     );
-  const kind = images.includes(file.type)
-    ? "image"
-    : audio.includes(file.type)
-      ? "audio"
-      : /\.pdf$/i.test(file.name)
-        ? "pdf"
-        : /\.(csv|tsv)$/i.test(file.name)
-          ? "csv"
-          : /\.(txt|md|json)$/i.test(file.name)
-            ? "note"
-            : null;
-  if (!kind)
+  const format = sourceFileFormat(file);
+  const problem = sourceFileError(file);
+  if (problem || !format)
     return Response.json(
-      { error: "This file type is unsupported." },
-      { status: 415 },
+      { error: problem || "Unsupported file type." },
+      { status: format ? 400 : 415 },
     );
-  const content = String(form.get("content") || "").slice(0, 60000);
+  const token = z.uuid().safeParse(form.get("uploadId") ?? crypto.randomUUID());
+  if (!token.success)
+    return Response.json(
+      { error: "Invalid upload reference." },
+      { status: 400 },
+    );
+  const sourceId = token.data;
+  const fileName = file.name;
+  const bytes = Buffer.from(await file.arrayBuffer());
+  const digest = createHash("sha256").update(bytes).digest("hex");
+  const conflict = () =>
+    Response.json(
+      { error: "This upload reference belongs to another file." },
+      { status: 409 },
+    );
+  const unavailable = () =>
+    Response.json(
+      { error: "Could not save the source. Retry the upload." },
+      { status: 503 },
+    );
+  async function existing() {
+    const [row] = await db
+      .select()
+      .from(workspaceSources)
+      .where(
+        and(
+          eq(workspaceSources.id, sourceId),
+          eq(workspaceSources.workspaceId, id),
+        ),
+      );
+    return row ?? null;
+  }
+  function replay(row: Source) {
+    return row.provider === "upload" &&
+      row.title === fileName &&
+      row.metadata.sha256 === digest
+      ? saved(row)
+      : conflict();
+  }
+
+  if (form.has("uploadId")) {
+    const previous = await existing().catch(() => undefined);
+    if (previous === undefined) return unavailable();
+    if (previous) return replay(previous);
+  }
+
+  const extracted = form.get("content");
+  const text = typeof extracted === "string" ? extracted : "";
+  const content =
+    format.kind === "image" || format.kind === "audio"
+      ? ""
+      : (text || (format.kind === "note" ? bytes.toString("utf8") : "")).slice(
+          0,
+          MAX_SOURCE_TEXT,
+        );
+  // Concurrent attempts own different objects. Only the winning row keeps its object.
   const key =
     "workspaces/" +
     id +
@@ -53,46 +110,46 @@ export async function POST(
     file.name.replace(/[^\w.\-]+/g, "_").slice(0, 100);
   let stored: string | null = null;
   try {
-    stored = await putObject(
-      key,
-      Buffer.from(await file.arrayBuffer()),
-      file.type || "application/octet-stream",
-    );
+    stored = await putObject(key, bytes, format.mime);
   } catch {
-    if (!content)
+    if (!content.trim())
       return Response.json(
         { error: "Original file storage is unavailable. Try again later." },
         { status: 503 },
       );
   }
+
+  let writeFailed = false;
   try {
-    const [source] = await db
+    const [inserted] = await db
       .insert(workspaceSources)
       .values({
+        id: sourceId,
         workspaceId: id,
         title: file.name,
-        sourceType: kind,
+        sourceType: format.kind,
         provider: "upload",
         content,
-        excerpt: content.slice(0, 500) || file.type,
+        excerpt: content.slice(0, 500) || format.mime,
         storageKey: stored,
-        metadata: { mime: file.type, size: file.size, fileName: file.name },
+        metadata: {
+          mime: format.mime,
+          size: file.size,
+          fileName: file.name,
+          sha256: digest,
+        },
       })
+      .onConflictDoNothing({ target: workspaceSources.id })
       .returning();
-    return Response.json(
-      {
-        source,
-        notice: stored
-          ? null
-          : "Text imported. Original file storage is unavailable.",
-      },
-      { status: 201 },
-    );
+    if (inserted) return saved(inserted, 201);
   } catch {
-    if (stored) await removeObject(stored).catch(() => {});
-    return Response.json(
-      { error: "Could not save the source. Try again." },
-      { status: 503 },
-    );
+    writeFailed = true;
   }
+  // A connection can drop after COMMIT. Confirm which object is referenced before cleanup.
+  const previous = await existing().catch(() => undefined);
+  if (previous === undefined) return unavailable();
+  if (stored && stored !== previous?.storageKey)
+    await removeObject(stored).catch(() => {});
+  if (previous) return replay(previous);
+  return writeFailed ? unavailable() : conflict();
 }
