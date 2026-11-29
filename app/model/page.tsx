@@ -50,9 +50,9 @@ export default function ModelPage() {
             Our research <em>model.</em>
           </h1>
           <p>
-            King Jethro fine-tuned Qwen2.5-Coder-7B-Instruct for research and
-            development and released Moxie 0.1 as a Q4_K_M GGUF. You can
-            download the weights and run them with Ollama.
+            Moxie 0.1 is a fine-tune of Qwen2.5-Coder-7B-Instruct for research
+            and development, released as a Q4_K_M GGUF. You can download the
+            weights and run them with Ollama.
           </p>
           <p>
             Moxie Learn uses hosted providers for the hackathon. Each
