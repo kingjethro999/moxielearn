@@ -1,17 +1,13 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { ObservationChart } from "./observation-chart";
-import { GuestEntry } from "./entry";
 import { datasetSlice } from "@/lib/datasets";
 import { collectionUrl } from "@/lib/collections";
 
 export async function Challenge() {
   "use cache";
-  const data = await datasetSlice("learning_adjusted_years.csv", "Nigeria");
-  if (!data)
-    throw new Error(
-      "The supplied learning-adjusted schooling dataset is missing.",
-    );
+  const file = "wb-lower-secondary-completion.csv";
+  const data = await datasetSlice(file, "Nigeria").catch(() => null);
   return (
     <section id="challenge" className="challenge">
       <div className="story-copy">
@@ -24,8 +20,9 @@ export async function Challenge() {
           <dt>Our inspiration</dt>
           <dd>
             A district planner deciding where to send a shared set of books
-            faces the same question as a student reading the 10alytics Education
-            Track data. What evidence would justify that choice?
+            needs to know where pupils struggle to finish school. A student with
+            a national completion figure can start asking which classrooms need
+            a closer look.
           </dd>
           <dt>The problem</dt>
           <dd>
@@ -45,30 +42,37 @@ export async function Challenge() {
       </div>
       <figure className="evidence-plate">
         <figcaption>
-          Learning-adjusted years of school{" "}
-          <span>Nigeria · Education Track</span>
+          Lower secondary school completion
+          <span>Nigeria · World Bank</span>
         </figcaption>
-        <ObservationChart
-          horizontal
-          points={data.rows.flatMap((row) =>
-            row.values[0] == null
-              ? []
-              : [{ year: row.year, value: row.values[0] }],
-          )}
-          entity={data.entity}
-          metric="Learning-adjusted years of schooling"
-          unit="Years"
-        />
+        {data && data.rows.length > 0 ? (
+          <ObservationChart
+            horizontal
+            points={data.rows.slice(-5).map((row) => ({
+              year: row.year,
+              value: row.values[0],
+              raw: row.rawValues[0],
+            }))}
+            entity={data.entity}
+            metric={data.metrics[0]}
+            unit={data.unit}
+          />
+        ) : (
+          <p>The chart is temporarily unavailable.</p>
+        )}
         <p>
-          The file reports the same value in 2018 and 2020. These figures alone
-          cannot tell us whether sharing books improved learning.
+          These national figures can guide a closer look at school retention. A
+          district still needs local attendance and book-use records to plan a
+          lending programme.
         </p>
         <div className="evidence-plate-actions">
-          <GuestEntry
-            href="/dashboard?view=collection&year=2018"
-            label="Investigate the 2018 result"
-          />
-          <a href={collectionUrl(data.file)} download>
+          <Link
+            className="action text-action"
+            href={{ pathname: "/datasets", query: { file } }}
+          >
+            Explore the completion data <ArrowUpRight size={14} />
+          </Link>
+          <a href={collectionUrl(file)} download>
             Inspect the source CSV <ArrowUpRight size={13} />
           </a>
         </div>
@@ -101,8 +105,8 @@ export function Comparison() {
           </h3>
           <p>
             Useful for asking questions across your own sources and making study
-            aids. In Moxie, a student can also inspect the supplied country-year
-            data and save a measured observation beside the discussion.
+            aids. In Moxie, a student can also inspect public country-year data
+            and save a measured observation beside the discussion.
           </p>
         </article>
         <article>
@@ -117,7 +121,7 @@ export function Comparison() {
           </h3>
           <p>
             Runs Python notebooks on hosted compute and offers accelerator
-            runtimes. Our MVP lets a learner explore the education CSVs without
+            runtimes. Our MVP lets a learner explore public datasets without
             writing code. Running a student’s own analysis jobs is on our
             roadmap.
           </p>

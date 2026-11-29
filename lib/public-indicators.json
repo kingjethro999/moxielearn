@@ -214,5 +214,428 @@
     "unit": "%",
     "question": "How quickly have consumer prices changed from year to year?",
     "description": "Compare the annual percentage change in consumer prices."
+  },
+  {
+    "file": "wb-trade-share.csv",
+    "indicator": "NE.TRD.GNFS.ZS",
+    "title": "Trade in goods and services",
+    "category": "Trade",
+    "unit": "% of GDP",
+    "question": "How large are imports and exports relative to the economy?",
+    "description": "Compare the sum of exports and imports with gross domestic product."
+  },
+  {
+    "file": "wb-export-share.csv",
+    "indicator": "NE.EXP.GNFS.ZS",
+    "title": "Exports of goods and services",
+    "category": "Trade",
+    "unit": "% of GDP",
+    "question": "How much output is sold abroad?",
+    "description": "Inspect exports of goods and services as a share of GDP."
+  },
+  {
+    "file": "wb-tax-revenue.csv",
+    "indicator": "GC.TAX.TOTL.GD.ZS",
+    "title": "Tax revenue",
+    "category": "Public finance",
+    "unit": "% of GDP",
+    "question": "How much tax revenue do governments collect relative to GDP?",
+    "description": "Compare recorded tax receipts with the size of the economy."
+  },
+  {
+    "file": "wb-gross-savings.csv",
+    "indicator": "NY.GNS.ICTR.ZS",
+    "title": "Gross savings",
+    "category": "Economy",
+    "unit": "% of GDP",
+    "question": "How much national income is saved?",
+    "description": "Trace gross national savings as a percentage of GDP."
+  },
+  {
+    "file": "wb-clean-cooking.csv",
+    "indicator": "EG.CFT.ACCS.ZS",
+    "title": "Access to clean cooking",
+    "category": "Energy",
+    "unit": "%",
+    "question": "How many people have access to clean cooking fuels and technologies?",
+    "description": "Compare the population share with access to clean cooking."
+  },
+  {
+    "file": "wb-basic-sanitation.csv",
+    "indicator": "SH.STA.BASS.ZS",
+    "title": "Basic sanitation services",
+    "category": "Water",
+    "unit": "%",
+    "question": "Where has access to basic sanitation increased?",
+    "description": "Track the share of people using at least basic sanitation services."
+  },
+  {
+    "file": "wb-under-five-mortality.csv",
+    "indicator": "SH.DYN.MORT",
+    "title": "Under-five mortality",
+    "category": "Health",
+    "unit": "deaths per 1,000 live births",
+    "question": "How has the probability of dying before age five changed?",
+    "description": "Compare under-five mortality per 1,000 live births."
+  },
+  {
+    "file": "wb-current-health-expenditure.csv",
+    "indicator": "SH.XPD.CHEX.GD.ZS",
+    "title": "Current health expenditure",
+    "category": "Health",
+    "unit": "% of GDP",
+    "question": "What share of GDP goes to current health expenditure?",
+    "description": "Compare current spending on health goods and services."
+  },
+  {
+    "file": "wb-physicians.csv",
+    "indicator": "SH.MED.PHYS.ZS",
+    "title": "Physicians per thousand people",
+    "category": "Health",
+    "unit": "physicians per 1,000 people",
+    "question": "Where has physician availability changed?",
+    "description": "Inspect the number of physicians relative to the population."
+  },
+  {
+    "file": "wb-hospital-beds.csv",
+    "indicator": "SH.MED.BEDS.ZS",
+    "title": "Hospital beds",
+    "category": "Health",
+    "unit": "beds per 1,000 people",
+    "question": "How has hospital bed availability changed?",
+    "description": "Compare reported inpatient beds per thousand residents."
+  },
+  {
+    "file": "wb-fertility.csv",
+    "indicator": "SP.DYN.TFRT.IN",
+    "title": "Total fertility rate",
+    "category": "Demography",
+    "unit": "births per woman",
+    "question": "How have age-specific fertility patterns changed the total fertility rate?",
+    "description": "Compare the births a woman would have under the period’s observed age-specific rates."
+  },
+  {
+    "file": "wb-population-growth.csv",
+    "indicator": "SP.POP.GROW",
+    "title": "Population growth",
+    "category": "Demography",
+    "unit": "%",
+    "question": "Where has annual population growth accelerated or declined?",
+    "description": "Compare annual population growth rates, including declines."
+  },
+  {
+    "file": "wb-older-population.csv",
+    "indicator": "SP.POP.65UP.TO.ZS",
+    "title": "Population aged 65 and over",
+    "category": "Demography",
+    "unit": "%",
+    "question": "How quickly is the share of older residents changing?",
+    "description": "Track the share of each population aged at least 65."
+  },
+  {
+    "file": "wb-population-density.csv",
+    "indicator": "EN.POP.DNST",
+    "title": "Population density",
+    "category": "Demography",
+    "unit": "people per km²",
+    "question": "How has population density changed?",
+    "description": "Compare residents per square kilometre of land area."
+  },
+  {
+    "file": "wb-arable-land.csv",
+    "indicator": "AG.LND.ARBL.ZS",
+    "title": "Arable land share",
+    "category": "Agriculture",
+    "unit": "%",
+    "question": "What share of land is classified as arable?",
+    "description": "Track arable land as a percentage of total land area."
+  },
+  {
+    "file": "wb-fertilizer-use.csv",
+    "indicator": "AG.CON.FERT.ZS",
+    "title": "Fertilizer consumption",
+    "category": "Agriculture",
+    "unit": "kg per hectare of arable land",
+    "question": "How has fertilizer use per hectare changed?",
+    "description": "Compare plant nutrients consumed per hectare of arable land."
+  },
+  {
+    "file": "wb-renewable-freshwater.csv",
+    "indicator": "ER.H2O.INTR.PC",
+    "title": "Internal freshwater resources",
+    "category": "Water",
+    "unit": "m³ per person",
+    "question": "How much renewable internal freshwater is available per person?",
+    "description": "Compare renewable freshwater resources originating within each economy, per resident."
+  },
+  {
+    "file": "wb-energy-intensity.csv",
+    "indicator": "EG.EGY.PRIM.PP.KD",
+    "title": "Primary energy intensity",
+    "category": "Energy",
+    "unit": "MJ per 2021 PPP dollar of GDP",
+    "question": "How much primary energy is used for each unit of economic output?",
+    "description": "Compare energy use with GDP measured at 2021 purchasing power parity."
+  },
+  {
+    "file": "wb-renewable-electricity.csv",
+    "indicator": "EG.ELC.RNEW.ZS",
+    "title": "Renewable electricity output",
+    "category": "Energy",
+    "unit": "%",
+    "question": "How much electricity is generated from renewable sources?",
+    "description": "Track renewable generation as a share of total electricity output."
+  },
+  {
+    "file": "wb-mobile-subscriptions.csv",
+    "indicator": "IT.CEL.SETS.P2",
+    "title": "Mobile cellular subscriptions",
+    "category": "Technology",
+    "unit": "subscriptions per 100 people",
+    "question": "How has mobile subscription density changed?",
+    "description": "Compare mobile cellular subscriptions per hundred residents. A person can have several subscriptions."
+  },
+  {
+    "file": "wb-rail-lines.csv",
+    "indicator": "IS.RRS.TOTL.KM",
+    "title": "Rail network length",
+    "category": "Transport",
+    "unit": "route-km",
+    "question": "Where has the railway network expanded or contracted?",
+    "description": "Compare total rail route length in kilometres."
+  },
+  {
+    "file": "wb-primary-completion.csv",
+    "indicator": "SE.PRM.CMPT.ZS",
+    "title": "Primary school completion",
+    "category": "Education",
+    "unit": "%",
+    "question": "How has primary completion changed across school systems?",
+    "description": "Compare new entrants to the last grade with the population at the official entry age for that grade."
+  },
+  {
+    "file": "wb-tertiary-enrolment.csv",
+    "indicator": "SE.TER.ENRR",
+    "title": "Tertiary education enrolment",
+    "category": "Education",
+    "unit": "%",
+    "question": "How has participation in higher education changed?",
+    "description": "Compare students enrolled at any age with the population in the five-year age group following secondary education."
+  },
+  {
+    "file": "wb-women-in-parliament.csv",
+    "indicator": "SG.GEN.PARL.ZS",
+    "title": "Women in national parliaments",
+    "category": "Governance",
+    "unit": "%",
+    "question": "How has women’s representation in national parliaments changed?",
+    "description": "Track the share of seats held by women in a single or lower parliamentary chamber."
+  },
+  {
+    "file": "wb-women-in-labor-force.csv",
+    "indicator": "SL.TLF.CACT.FE.ZS",
+    "title": "Women’s labor force participation",
+    "category": "Employment",
+    "unit": "%",
+    "question": "What share of women aged 15 and over participate in the labor force?",
+    "description": "Compare modeled ILO participation estimates across years and economies."
+  },
+  {
+    "file": "wb-services-employment.csv",
+    "indicator": "SL.SRV.EMPL.ZS",
+    "title": "Employment in services",
+    "category": "Employment",
+    "unit": "%",
+    "question": "Where has employment shifted toward services?",
+    "description": "Track the ILO modeled share of total employment in the service sector."
+  },
+  {
+    "file": "wb-agriculture-employment.csv",
+    "indicator": "SL.AGR.EMPL.ZS",
+    "title": "Employment in agriculture",
+    "category": "Employment",
+    "unit": "%",
+    "question": "Where do agricultural jobs account for the largest share of work?",
+    "description": "Compare the ILO modeled share of total employment in agriculture."
+  },
+  {
+    "file": "wb-atm-availability.csv",
+    "indicator": "FB.ATM.TOTL.P5",
+    "title": "ATM availability",
+    "category": "Finance",
+    "unit": "ATMs per 100,000 adults",
+    "question": "How accessible is cash withdrawal infrastructure?",
+    "description": "Compare the number of automated teller machines per hundred thousand adults."
+  },
+  {
+    "file": "wb-private-sector-credit.csv",
+    "indicator": "FS.AST.PRVT.GD.ZS",
+    "title": "Domestic credit to the private sector",
+    "category": "Finance",
+    "unit": "% of GDP",
+    "question": "How large is domestic private-sector credit relative to GDP?",
+    "description": "Track financial resources provided to the private sector as a share of national output."
+  },
+  {
+    "file": "wb-gini-index.csv",
+    "indicator": "SI.POV.GINI",
+    "title": "Gini inequality index",
+    "category": "Inequality",
+    "unit": "index points",
+    "question": "How unequal is household income or consumption in the available surveys?",
+    "description": "Compare the published Gini index on a scale from 0 to 100, paying attention to survey coverage and methodology."
+  },
+  {
+    "file": "wb-agricultural-value-added.csv",
+    "indicator": "NV.AGR.TOTL.ZS",
+    "title": "Agriculture, forestry and fishing share of GDP",
+    "category": "Industry",
+    "unit": "% of GDP",
+    "question": "What share of economic output comes from agriculture, forestry and fishing?",
+    "description": "Trace the value added by these activities relative to GDP."
+  },
+  {
+    "file": "wb-primary-enrolment.csv",
+    "indicator": "SE.PRM.ENRR",
+    "title": "Primary school enrolment",
+    "category": "Education",
+    "unit": "%",
+    "question": "How does primary enrolment compare with the school-age population?",
+    "description": "Compare gross enrolment ratios. Pupils of any age count in the numerator, so the ratio can exceed 100%."
+  },
+  {
+    "file": "wb-secondary-enrolment.csv",
+    "indicator": "SE.SEC.ENRR",
+    "title": "Secondary school enrolment",
+    "category": "Education",
+    "unit": "%",
+    "question": "How widely do learners participate in secondary education?",
+    "description": "Trace the gross enrolment ratio for secondary school over time."
+  },
+  {
+    "file": "wb-youth-literacy.csv",
+    "indicator": "SE.ADT.1524.LT.ZS",
+    "title": "Youth literacy",
+    "category": "Education",
+    "unit": "%",
+    "question": "How has literacy changed among young people?",
+    "description": "Compare literacy among people aged 15 to 24."
+  },
+  {
+    "file": "wb-trained-primary-teachers.csv",
+    "indicator": "SE.PRM.TCAQ.ZS",
+    "title": "Trained primary teachers",
+    "category": "Education",
+    "unit": "%",
+    "question": "What proportion of primary teachers have received training?",
+    "description": "Inspect the share of primary teachers who meet national teacher training requirements."
+  },
+  {
+    "file": "wb-women-primary-teachers.csv",
+    "indicator": "SE.PRM.TCHR.FE.ZS",
+    "title": "Women in primary teaching",
+    "category": "Education",
+    "unit": "%",
+    "question": "How has the representation of women in teaching changed?",
+    "description": "Compare the share of primary education teachers who are women."
+  },
+  {
+    "file": "wb-infant-mortality.csv",
+    "indicator": "SP.DYN.IMRT.IN",
+    "title": "Infant mortality",
+    "category": "Health",
+    "unit": "deaths per 1,000 live births",
+    "question": "How has infant survival changed across economies?",
+    "description": "Trace the probability of dying before age one, expressed per 1,000 live births."
+  },
+  {
+    "file": "wb-women-internet-use.csv",
+    "indicator": "IT.NET.USER.FE.ZS",
+    "title": "Internet use among women",
+    "category": "Technology",
+    "unit": "%",
+    "question": "Where has internet use among women expanded?",
+    "description": "Compare the share of the female population that uses the internet."
+  },
+  {
+    "file": "wb-protected-areas.csv",
+    "indicator": "ER.PTD.TOTL.ZS",
+    "title": "Protected land and marine areas",
+    "category": "Conservation",
+    "unit": "%",
+    "question": "How much territory is covered by protected areas?",
+    "description": "Compare protected terrestrial and marine areas as a share of total territorial area."
+  },
+  {
+    "file": "wb-power-grid-losses.csv",
+    "indicator": "EG.ELC.LOSS.ZS",
+    "title": "Electric power transmission losses",
+    "category": "Energy",
+    "unit": "%",
+    "question": "How much electricity is lost in transmission and distribution?",
+    "description": "Trace transmission and distribution losses as a share of electricity output."
+  },
+  {
+    "file": "wb-energy-use-per-person.csv",
+    "indicator": "EG.USE.PCAP.KG.OE",
+    "title": "Energy use per person",
+    "category": "Energy",
+    "unit": "kg of oil equivalent per person",
+    "question": "How has per-capita energy use changed?",
+    "description": "Compare primary energy use per person in kilograms of oil equivalent."
+  },
+  {
+    "file": "wb-youth-unemployment.csv",
+    "indicator": "SL.UEM.1524.ZS",
+    "title": "Youth unemployment",
+    "category": "Employment",
+    "unit": "%",
+    "question": "How common is unemployment among young people in the labour force?",
+    "description": "Compare modeled ILO estimates for people aged 15 to 24 participating in the labour force."
+  },
+  {
+    "file": "wb-basic-handwashing.csv",
+    "indicator": "SH.STA.HYGN.ZS",
+    "title": "Access to handwashing facilities",
+    "category": "Water",
+    "unit": "%",
+    "question": "Who has access to soap and water at home?",
+    "description": "Inspect the population share with basic handwashing facilities, soap and water."
+  },
+  {
+    "file": "wb-safe-drinking-water.csv",
+    "indicator": "SH.H2O.SMDW.ZS",
+    "title": "Safely managed drinking water",
+    "category": "Water",
+    "unit": "%",
+    "question": "Where has access to safely managed water improved?",
+    "description": "Compare access to an improved source on the premises, available when needed and free from contamination."
+  },
+  {
+    "file": "wb-aircraft-departures.csv",
+    "indicator": "IS.AIR.DPRT",
+    "title": "Air carrier departures",
+    "category": "Transport",
+    "unit": "departures",
+    "question": "How has air service changed over time?",
+    "description": "Count annual departures by airlines registered in each economy."
+  },
+  {
+    "file": "wb-services-value-added.csv",
+    "indicator": "NV.SRV.TOTL.ZS",
+    "title": "Services share of GDP",
+    "category": "Industry",
+    "unit": "% of GDP",
+    "question": "What share of economic activity comes from services?",
+    "description": "Track the value added by the service sector as a percentage of GDP."
+  },
+  {
+    "file": "wb-land-surface-area.csv",
+    "indicator": "AG.SRF.TOTL.K2",
+    "title": "Country surface area",
+    "category": "Geography",
+    "unit": "km²",
+    "question": "How much surface area does each economy cover?",
+    "description": "Compare total surface area including inland waters."
   }
 ]

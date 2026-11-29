@@ -92,14 +92,14 @@ export default function Landing() {
         <section id="collection" className="collection-section">
           <div>
             <h2>
-              The education
+              The public data
               <br />
               <em>collection.</em>
             </h2>
             <p>
-              Start with the four 10alytics Education Track files. Explore
-              school completion, youth employment and research spending in the
-              public dataset library.
+              Trace school completion, compare access to safe water or follow
+              global temperatures. Each series links to the publisher and comes
+              with a CSV you can use in your own work.
             </p>
             <Link className="action text-action" href="/datasets">
               Browse public datasets <ArrowRight size={16} />
@@ -107,7 +107,14 @@ export default function Landing() {
           </div>
           <div className="collection-index">
             {collections
-              .filter((item) => item.kind === "education")
+              .filter((item) =>
+                [
+                  "wb-lower-secondary-completion.csv",
+                  "wb-safe-drinking-water.csv",
+                  "wb-research-spending.csv",
+                  "nasa-surface-temperature.csv",
+                ].includes(item.file),
+              )
               .map((c) => (
                 <Link
                   key={c.file}

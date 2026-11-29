@@ -111,8 +111,9 @@ export function Dashboard() {
           </Link>
         </nav>
         <div className="rail-bottom">
-          <span className="mono">10alytics</span>
-          <small>Education Track · SDG 12</small>
+          <Link className="link" href="/datasets">
+            Browse public datasets
+          </Link>
         </div>
       </aside>
       <main id="main" className="desk-main">
@@ -122,8 +123,8 @@ export function Dashboard() {
               <div>
                 <h1>Data collection</h1>
                 <p>
-                  Explore education and public indicators. Choose a country and
-                  year to carry a finding into a project.
+                  Choose a place and year, inspect a published measurement and
+                  carry it into a project.
                 </p>
               </div>
             </div>
@@ -154,12 +155,12 @@ export function Dashboard() {
               <div>
                 <small className="mono">
                   <FileSpreadsheet size={14} />
-                  Education Track
+                  Public data library
                 </small>
                 <h2>
-                  Where does schooling
+                  Which question will you
                   <br />
-                  translate into <em>learning?</em>
+                  <em>investigate?</em>
                 </h2>
                 <Link href="/dashboard?view=collection" className="action pale">
                   Open the data collection <ArrowRight size={16} />
@@ -377,7 +378,9 @@ function ProjectForm({
                 title: title.trim(),
                 description,
                 category,
-                activeDataset: file || null,
+                ...(!existing || file !== existing.activeDataset
+                  ? { activeDataset: file || null }
+                  : {}),
                 observation,
               },
             );
@@ -428,6 +431,14 @@ function ProjectForm({
             onChange={setFile}
             options={[
               { value: "", label: "No dataset" },
+              ...(existing?.activeDataset?.startsWith("source:")
+                ? [
+                    {
+                      value: existing.activeDataset,
+                      label: "Current project dataset",
+                    },
+                  ]
+                : []),
               ...collections.map((c) => ({
                 value: c.file,
                 label: c.title,

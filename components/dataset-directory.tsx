@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Download, Search } from "lucide-react";
 import { collectionUrl } from "@/lib/collections";
 import { notify } from "./feedback";
+import { SearchSelect } from "./search-select";
 
 type DatasetEntry = {
   file: string;
@@ -12,6 +13,7 @@ type DatasetEntry = {
   category: string;
   publisher: string;
   organization: string;
+  indicator: string;
   firstYear: number;
   lastYear: number;
   rows: number;
@@ -20,9 +22,18 @@ const count = new Intl.NumberFormat("en");
 
 export function DatasetDirectory({ items }: { items: DatasetEntry[] }) {
   const [query, setQuery] = useState("");
+  const [subject, setSubject] = useState("");
+  const subjects = [...new Set(items.map((item) => item.category))].sort();
   const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   const visible = items.filter((d) => {
-    const fields = [d.title, d.category, d.publisher, d.organization]
+    if (subject && d.category !== subject) return false;
+    const fields = [
+      d.title,
+      d.category,
+      d.publisher,
+      d.organization,
+      d.indicator,
+    ]
       .join(" ")
       .toLocaleLowerCase();
     return terms.every((term) => fields.includes(term));
@@ -35,13 +46,25 @@ export function DatasetDirectory({ items }: { items: DatasetEntry[] }) {
           <input
             type="search"
             aria-label="Search datasets"
-            placeholder="Search datasets, subjects or publishers"
+            placeholder="Search datasets, publishers or codes"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
+        <SearchSelect
+          className="library-subject"
+          label="Subject"
+          value={subject}
+          options={[
+            { value: "", label: "All subjects" },
+            ...subjects.map((name) => ({ value: name, label: name })),
+          ]}
+          onChange={setSubject}
+        />
         <output aria-live="polite">
-          {terms.length ? visible.length + " of " + items.length : items.length}{" "}
+          {terms.length || subject
+            ? visible.length + " of " + items.length
+            : items.length}{" "}
           datasets
         </output>
       </div>
@@ -98,8 +121,15 @@ export function DatasetDirectory({ items }: { items: DatasetEntry[] }) {
       ) : (
         <p className="library-empty">
           No datasets match your search.{" "}
-          <button type="button" className="link" onClick={() => setQuery("")}>
-            Clear search
+          <button
+            type="button"
+            className="link"
+            onClick={() => {
+              setQuery("");
+              setSubject("");
+            }}
+          >
+            {subject ? "Clear filters" : "Clear search"}
           </button>
         </p>
       )}

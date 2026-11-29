@@ -30,6 +30,7 @@ export async function publicCountry(file: string, requestedEntity: string) {
       series: sql<CountrySeries>`coalesce(
         ${snapshots.series} -> ${requestedEntity}::text,
         ${snapshots.series} -> 'Nigeria',
+        ${snapshots.series} -> 'World',
         ${snapshots.series} -> (${snapshots.profile} -> 'entities' ->> 0)
       )`,
     })

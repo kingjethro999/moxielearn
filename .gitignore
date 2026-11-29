@@ -60,6 +60,7 @@ __pycache__/
 
 # Training caches and local inference artifacts
 model/data/raw/
+/public/datasets/
 model/data/creator/github.json
 model/data/creator/summary.txt
 model/data/*.backup.ipynb

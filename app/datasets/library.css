@@ -58,6 +58,14 @@
   color: var(--ink);
   font: inherit;
 }
+.library-tools .library-subject {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.library-subject .select-trigger {
+  min-width: 9rem;
+}
 .library-tools output,
 .dataset-directory small {
   color: var(--secondary);

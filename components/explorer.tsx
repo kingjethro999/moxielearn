@@ -31,6 +31,7 @@ type Slice = {
   }[];
   total: number;
   sourceUrl: string;
+  dataUrl: string;
   publisher: string;
   unit: string;
   definition: string;
@@ -141,9 +142,12 @@ export function Explorer({
                 <ArrowUpRight size={13} />
               </a>
               <span>
-                {data.entities.length}{" "}
-                {item.kind === "public" ? "economies" : "places"} ·{" "}
-                {data.firstYear}–{data.lastYear}
+                {item.geography === "region"
+                  ? data.entities.length === 1
+                    ? "Global series"
+                    : data.entities.length + " regions"
+                  : data.entities.length + " economies"}{" "}
+                · {data.firstYear}–{data.lastYear}
               </span>
               {data.retrievedAt && (
                 <span>
@@ -161,7 +165,11 @@ export function Explorer({
       {controls && (
         <div className="form-pair">
           <SearchSelect
-            label="Country or region"
+            label={
+              item.geography === "region"
+                ? "Observing region"
+                : "Country or region"
+            }
             value={data?.entity ?? entity}
             disabled={save === "busy"}
             options={controls.entities.map((name) => ({
@@ -245,9 +253,11 @@ export function Explorer({
                     onChange={(v) => selectYear(Number(v))}
                   />
                   <p aria-live="polite">
-                    {data.entity} reported{" "}
-                    <strong>{measurement(selected.value, item.unit)}</strong> in{" "}
-                    {selected.year} for “{label}”.
+                    {data.entity}
+                    {item.geography === "region" ? " · " : " reported "}
+                    <strong>
+                      {measurement(selected.value, item.unit)}
+                    </strong> in {selected.year} for “{label}”.
                   </p>
                 </div>
               </>
@@ -292,12 +302,24 @@ export function Explorer({
               </table>
             </div>
           </details>
-          {item.kind === "public" && data.definition && (
+          {data.definition && (
             <details className="table-detail definition-detail">
               <summary>How this indicator is measured</summary>
               <p>{data.definition}</p>
               {data.sourceOrganization && (
                 <p>Reported by {data.sourceOrganization}</p>
+              )}
+              {data.dataUrl && (
+                <p>
+                  <a
+                    className="link"
+                    href={data.dataUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    Publisher data file
+                  </a>
+                </p>
               )}
               {data.licenseUrl && (
                 <p>

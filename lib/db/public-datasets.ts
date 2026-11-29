@@ -12,6 +12,7 @@ export interface PublicDatasetProfile {
   sourceOrganization: string;
   sourceUrl: string;
   dataUrl: string;
+  entityDataUrls?: Record<string, string>;
   license: string;
   licenseUrl: string;
   entities: string[];

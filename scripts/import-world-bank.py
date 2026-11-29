@@ -15,6 +15,7 @@ from email.utils import parsedate_to_datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.request import urlopen
+from dataset_snapshot import dataset_snapshot
 
 CATALOG = Path(__file__).resolve().parents[1] / "lib" / "public-indicators.json"
 BULK_URL = "https://databankfiles.worldbank.org/public/ddpext_download/WDI_CSV.zip"
@@ -166,34 +167,12 @@ def main():
                 archive, [entry["indicator"] for entry in entries]
             )
 
-    snapshots = []
-    for entry, profile in zip(entries, metadata):
-        series = all_series[entry["indicator"]]
-        points = [point for place in series.values() for point in place["points"]]
-        values = [float(value) for _, value in points]
-        years = [year for year, _ in points]
-        profile.update(
-            {
-                "entities": sorted(series),
-                "observationCount": len(points),
-                "firstYear": min(years),
-                "lastYear": max(years),
-                "stats": {
-                    "min": min(values),
-                    "max": max(values),
-                    "mean": math.fsum(values) / len(values),
-                    "observed": len(values),
-                },
-            }
+    snapshots = [
+        dataset_snapshot(
+            entry["file"], profile, all_series[entry["indicator"]], updated
         )
-        snapshots.append(
-            {
-                "file": entry["file"],
-                "profile": profile,
-                "series": series,
-                "sourceUpdatedAt": updated.isoformat(),
-            }
-        )
+        for entry, profile in zip(entries, metadata)
+    ]
     json.dump(
         snapshots, sys.stdout, sort_keys=True, separators=(",", ":"), allow_nan=False
     )

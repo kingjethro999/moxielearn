@@ -1,10 +1,7 @@
 import "server-only";
-import { readFile } from "node:fs/promises";
-import path from "node:path";
 import Papa from "papaparse";
 import { z } from "zod";
 import {
-  collectionDirectory,
   collectionFor,
   collectionUrl,
   collections,
@@ -13,7 +10,7 @@ import {
 import type { CountrySeries, PublicDatasetProfile } from "./db/public-datasets";
 
 type Row = Record<string, string>;
-type Statistics = { min: number; max: number; mean: number; observed: number };
+
 type SnapshotMetadata = {
   profile: PublicDatasetProfile;
   retrievedAt: Date;
@@ -24,65 +21,6 @@ function number(value?: string) {
   return value?.trim() && Number.isFinite(Number(value)) ? Number(value) : null;
 }
 
-async function parseEducation(file: string) {
-  const raw = await readFile(
-    path.join(process.cwd(), "public", collectionDirectory, file),
-    "utf8",
-  );
-  const parsed = Papa.parse<Row>(raw, {
-    header: true,
-    skipEmptyLines: "greedy",
-  });
-  const rows = parsed.data;
-  const years = rows.map((row) => Number(row.Year));
-  return {
-    columns: parsed.meta.fields ?? [],
-    rows,
-    entities: [...new Set(rows.map((row) => row.Entity))].sort(),
-    firstYear: Math.min(...years),
-    lastYear: Math.max(...years),
-  };
-}
-
-const educationCache = new Map<string, ReturnType<typeof parseEducation>>();
-function readEducation(file: string) {
-  let pending = educationCache.get(file);
-  if (!pending) {
-    pending = parseEducation(file).catch((error) => {
-      educationCache.delete(file);
-      throw error;
-    });
-    educationCache.set(file, pending);
-  }
-  return pending;
-}
-
-function educationMetadata(
-  item: Collection,
-  data: Awaited<ReturnType<typeof readEducation>>,
-) {
-  return {
-    file: item.file,
-    kind: item.kind,
-    title: item.title,
-    category: item.category,
-    unit: item.unit,
-    publisher: item.publisher,
-    sourceUrl: item.sourceUrl,
-    dataUrl: item.sourceUrl,
-    definition: item.description,
-    sourceOrganization: null,
-    retrievedAt: null,
-    sourceUpdatedAt: null,
-    sourceUnit: item.unit,
-    license: null,
-    licenseUrl: null,
-    entityCount: data.entities.length,
-    firstYear: data.firstYear,
-    lastYear: data.lastYear,
-  };
-}
-
 function publicMetadata(
   file: string,
   { profile, retrievedAt, sourceUpdatedAt }: SnapshotMetadata,
@@ -90,6 +28,7 @@ function publicMetadata(
   return {
     file,
     kind: "public" as const,
+    indicator: profile.indicator,
     title: profile.title,
     category: profile.category,
     unit: profile.unit,
@@ -111,7 +50,8 @@ function publicMetadata(
 
 function chooseEntity(entities: string[], requested?: string) {
   if (requested && entities.includes(requested)) return requested;
-  return entities.includes("Nigeria") ? "Nigeria" : entities[0];
+  if (entities.includes("Nigeria")) return "Nigeria";
+  return entities.includes("World") ? "World" : entities[0];
 }
 
 function namedEntities(question: string, places: string[]) {
@@ -170,18 +110,15 @@ export async function observationNote(
       ? data.unit.toLowerCase()
       : data.unit;
   const measured = value + (unit.startsWith("%") ? "" : " ") + unit;
-  const citation =
-    item.kind === "education"
-      ? data.publisher + " · " + file
-      : data.publisher + " · " + indicator;
+  const citation = data.publisher + " · " + indicator;
   const retrieved = data.retrievedAt
     ? " · Retrieved " + data.retrievedAt.slice(0, 10)
     : "";
   return {
-    title: entity + " · " + item.field + " · " + year,
+    title: entity + " · " + item.title + " · " + year,
     content:
       entity +
-      " reported " +
+      (item.geography === "region" ? " · " : " reported ") +
       measured +
       " in " +
       year +
@@ -193,34 +130,19 @@ export async function observationNote(
       data.sourceUrl +
       ")" +
       retrieved +
-      (item.kind === "public"
-        ? "\n\n[Download the dataset CSV](" + collectionUrl(file) + ")"
-        : ""),
+      "\n\n[Download the dataset CSV](" +
+      collectionUrl(file) +
+      ")",
     tags: ["dataset"],
   };
 }
 
 export async function listDatasets() {
-  const [education, imported] = await Promise.all([
-    Promise.all(
-      collections
-        .filter((item) => item.kind === "education")
-        .map(async (item) => {
-          const data = await readEducation(item.file);
-          return {
-            ...educationMetadata(item, data),
-            columns: data.columns,
-            rows: data.rows.length,
-          };
-        }),
-    ),
-    import("./public-datasets")
-      .then((store) => store.publicMetadata())
-      .catch(() => []),
-  ]);
+  const imported = await import("./public-datasets")
+    .then((store) => store.publicMetadata())
+    .catch(() => []);
   const available = new Map(imported.map((row) => [row.file, row]));
-  const external = collections.filter((item) => item.kind === "public");
-  const published = external.flatMap(({ file }) => {
+  const published = collections.flatMap(({ file }) => {
     const row = available.get(file);
     return row
       ? [
@@ -233,8 +155,8 @@ export async function listDatasets() {
       : [];
   });
   return {
-    datasets: [...education, ...published],
-    ...(published.length < external.length
+    datasets: published,
+    ...(published.length < collections.length
       ? { warning: "Some public datasets are currently unavailable." }
       : {}),
   };
@@ -244,61 +166,37 @@ export async function loadDataset(file: string, question = "") {
   const item = collectionFor(file);
   if (!item) return null;
   const namedObservations: Record<string, (number | null)[][]> = {};
-  if (item.kind === "public") {
-    const { publicSnapshot } = await import("./public-datasets");
-    const data = await publicSnapshot(file);
-    if (!data) return null;
-    const { metric, entities, stats, observationCount } = data.profile;
-    for (const entity of namedEntities(question, entities)) {
-      namedObservations[entity] = data.series[entity].points.map(
-        ([year, value]) => [year, Number(value)],
-      );
-    }
-    const sample: Row[] = [];
-    for (const entity of entities) {
-      sample.push(
-        ...publicRows(entity, data.series[entity], metric, 8 - sample.length),
-      );
-      if (sample.length === 8) break;
-    }
-    return {
-      ...publicMetadata(file, data),
-      columns: ["Entity", "Code", "Year", metric],
-      rows: observationCount,
-      sample,
-      stats: { [metric]: stats },
-      namedObservations,
-    };
+  const { publicSnapshot } = await import("./public-datasets");
+  const data = await publicSnapshot(file);
+  if (!data) return null;
+  const { metric, entities, stats, observationCount } = data.profile;
+  const places = namedEntities(question, entities);
+  if (
+    item.geography === "region" &&
+    data.series.World &&
+    (!places.length || /\bglobal(?:ly)?\b/i.test(question)) &&
+    !places.includes("World")
+  ) {
+    places.push("World");
   }
-  const data = await readEducation(file);
-  const { columns, rows, entities } = data;
-  const stats: Record<string, Statistics> = {};
-  for (const col of columns.slice(3)) {
-    const nums = rows
-      .map((row) => number(row[col]))
-      .filter((n): n is number => n !== null);
-    if (nums.length)
-      stats[col] = {
-        min: Math.min(...nums),
-        max: Math.max(...nums),
-        mean: nums.reduce((sum, n) => sum + n, 0) / nums.length,
-        observed: nums.length,
-      };
+  for (const entity of places) {
+    namedObservations[entity] = data.series[entity].points.map(
+      ([year, value]) => [year, Number(value)],
+    );
   }
-  for (const entity of namedEntities(question, entities)) {
-    namedObservations[entity] = rows
-      .filter((row) => row.Entity === entity)
-      .map((row) => [
-        Number(row.Year),
-        ...columns.slice(3).map((col) => number(row[col])),
-      ]);
+  const sample: Row[] = [];
+  for (const entity of entities) {
+    sample.push(
+      ...publicRows(entity, data.series[entity], metric, 8 - sample.length),
+    );
+    if (sample.length === 8) break;
   }
   return {
-    ...educationMetadata(item, data),
-    columns,
-    rows: rows.length,
-    sample: rows.slice(0, 8),
-    stats,
+    ...publicMetadata(file, data),
+    columns: ["Entity", "Code", "Year", metric],
+    rows: observationCount,
+    sample,
+    stats: { [metric]: stats },
     namedObservations,
   };
 }
@@ -306,51 +204,27 @@ export async function loadDataset(file: string, question = "") {
 export async function datasetSlice(file: string, requestedEntity?: string) {
   const item = collectionFor(file);
   if (!item) throw new Error("Unknown dataset.");
-  if (item.kind === "public") {
-    const { publicCountry } = await import("./public-datasets");
-    const data = await publicCountry(file, requestedEntity || "Nigeria");
-    if (!data) throw new Error("This dataset has not been imported.");
-    const { entities, metric, observationCount } = data.profile;
-    return {
-      ...publicMetadata(file, data),
-      entities,
-      entity: chooseEntity(entities, requestedEntity),
-      metrics: [metric],
-      total: observationCount,
-      rows: data.series.points.map(([year, value]) => ({
-        year,
-        values: [Number(value)],
-        rawValues: [value],
-      })),
-    };
-  }
-  const data = await readEducation(file);
-  const entity = chooseEntity(data.entities, requestedEntity);
-  const metrics = data.columns.slice(3);
+  const { publicCountry } = await import("./public-datasets");
+  const data = await publicCountry(file, requestedEntity || "Nigeria");
+  if (!data) throw new Error("This dataset has not been imported.");
+  const { entities, metric, observationCount } = data.profile;
+  const entity = chooseEntity(entities, requestedEntity);
   return {
-    ...educationMetadata(item, data),
-    entities: data.entities,
+    ...publicMetadata(file, data),
+    entities,
     entity,
-    metrics,
-    total: data.rows.length,
-    rows: data.rows
-      .filter((row) => row.Entity === entity)
-      .map((row) => ({
-        year: Number(row.Year),
-        values: metrics.map((col) => number(row[col])),
-        rawValues: metrics.map((col) => row[col]?.trim() || null),
-      }))
-      .sort((a, b) => a.year - b.year),
+    dataUrl: data.profile.entityDataUrls?.[entity] ?? data.profile.dataUrl,
+    metrics: [metric],
+    total: observationCount,
+    rows: data.series.points.map(([year, value]) => ({
+      year,
+      values: [Number(value)],
+      rawValues: [value],
+    })),
   };
 }
 
 export async function datasetCsv(item: Collection) {
-  if (item.kind === "education") {
-    return readFile(
-      path.join(process.cwd(), "public", collectionDirectory, item.file),
-      "utf8",
-    );
-  }
   const { publicSnapshot } = await import("./public-datasets");
   const data = await publicSnapshot(item.file);
   if (!data) return null;

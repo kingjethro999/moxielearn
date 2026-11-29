@@ -1,0 +1,57 @@
+[
+  {
+    "file": "nasa-surface-temperature.csv",
+    "indicator": "GISTEMP-v4",
+    "title": "Surface temperature anomalies",
+    "category": "Climate",
+    "unit": "°C",
+    "question": "How have global and hemispheric annual temperatures changed relative to 1951–1980?",
+    "description": "Compare January–December land and ocean temperature anomalies for the world and each hemisphere against the 1951–1980 average.",
+    "publisher": "NASA GISS",
+    "sourceUrl": "https://data.giss.nasa.gov/gistemp/"
+  },
+  {
+    "file": "noaa-carbon-dioxide.csv",
+    "indicator": "CO2",
+    "title": "Atmospheric carbon dioxide",
+    "category": "Atmosphere",
+    "unit": "ppm",
+    "question": "How has the global annual mean concentration of carbon dioxide changed?",
+    "description": "Inspect the global annual mean fraction of carbon dioxide in dry air from NOAA’s marine surface observing network.",
+    "publisher": "NOAA Global Monitoring Laboratory",
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends/global.html"
+  },
+  {
+    "file": "noaa-methane.csv",
+    "indicator": "CH4",
+    "title": "Atmospheric methane",
+    "category": "Atmosphere",
+    "unit": "ppb",
+    "question": "How has the global annual mean concentration of methane changed?",
+    "description": "Inspect the global annual mean fraction of methane in dry air from NOAA’s marine surface observing network.",
+    "publisher": "NOAA Global Monitoring Laboratory",
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends_ch4/"
+  },
+  {
+    "file": "noaa-nitrous-oxide.csv",
+    "indicator": "N2O",
+    "title": "Atmospheric nitrous oxide",
+    "category": "Atmosphere",
+    "unit": "ppb",
+    "question": "How has the global annual mean concentration of nitrous oxide changed?",
+    "description": "Inspect the global annual mean fraction of nitrous oxide in dry air from NOAA’s marine surface observing network.",
+    "publisher": "NOAA Global Monitoring Laboratory",
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends_n2o/"
+  },
+  {
+    "file": "noaa-sulfur-hexafluoride.csv",
+    "indicator": "SF6",
+    "title": "Atmospheric sulfur hexafluoride",
+    "category": "Atmosphere",
+    "unit": "ppt",
+    "question": "How has the global annual mean concentration of sulfur hexafluoride changed?",
+    "description": "Inspect the global annual mean fraction of sulfur hexafluoride in dry air from NOAA’s marine surface observing network.",
+    "publisher": "NOAA Global Monitoring Laboratory",
+    "sourceUrl": "https://gml.noaa.gov/ccgg/trends_sf6/"
+  }
+]
