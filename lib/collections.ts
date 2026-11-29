@@ -1,4 +1,29 @@
-export const collections = [
+import indicators from "./public-indicators.json";
+
+export interface Collection {
+  file: string;
+  title: string;
+  unit: string;
+  category: string;
+  field: string;
+  question: string;
+  description: string;
+  kind: "education" | "public";
+  publisher: string;
+  sourceUrl: string;
+}
+
+export const collectionDirectory =
+  "datasets/Education Track-20261129T001924Z-1-001/Education Track";
+
+function educationUrl(file: string) {
+  return (
+    "/" +
+    [...collectionDirectory.split("/"), file].map(encodeURIComponent).join("/")
+  );
+}
+
+const educationFiles = [
   {
     file: "learning_adjusted_years.csv",
     title: "Learning-adjusted schooling",
@@ -37,7 +62,26 @@ export const collections = [
     description:
       "Trace the share of people with some formal education and consider how reusable curricula could reach learners.",
   },
-] as const;
+];
+
+export const collections: Collection[] = [
+  ...educationFiles.map((entry) => ({
+    ...entry,
+    kind: "education" as const,
+    category: "Education",
+    publisher: "10alytics Education Track",
+    sourceUrl: educationUrl(entry.file),
+  })),
+  ...indicators.map((entry) => ({
+    ...entry,
+    kind: "public" as const,
+    field: entry.category,
+    publisher: "World Bank Group",
+    sourceUrl:
+      "https://databank.worldbank.org/metadataglossary/world-development-indicators/series/" +
+      entry.indicator,
+  })),
+];
 export const categories = [
   "Research project",
   "Assignment",
@@ -50,14 +94,10 @@ export function collectionFor(file?: string | null) {
   return collections.find((item) => item.file === file);
 }
 
-export const collectionDirectory =
-  "datasets/Education Track-20261129T001924Z-1-001/Education Track";
-
 export function collectionUrl(file: string) {
-  return (
-    "/" +
-    [...collectionDirectory.split("/"), file].map(encodeURIComponent).join("/")
-  );
+  return collectionFor(file)?.kind === "public"
+    ? "/api/datasets?" + new URLSearchParams({ file, format: "csv" })
+    : educationUrl(file);
 }
 
 export interface ObservationSelection {

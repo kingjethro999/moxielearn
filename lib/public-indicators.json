@@ -1,0 +1,74 @@
+[
+  {
+    "file": "wb-life-expectancy.csv",
+    "indicator": "SP.DYN.LE00.IN",
+    "title": "Life expectancy at birth",
+    "category": "Health",
+    "unit": "Years",
+    "question": "How has life expectancy at birth changed across countries?",
+    "description": "Compare the years a newborn would live under the mortality patterns observed at birth."
+  },
+  {
+    "file": "wb-gdp-per-capita.csv",
+    "indicator": "NY.GDP.PCAP.KD",
+    "title": "Real GDP per capita",
+    "category": "Economy",
+    "unit": "constant 2015 US dollars",
+    "question": "How has output per person changed after accounting for inflation?",
+    "description": "Trace economic output per person over time in constant 2015 US dollars."
+  },
+  {
+    "file": "wb-electricity-access.csv",
+    "indicator": "EG.ELC.ACCS.ZS",
+    "title": "Access to electricity",
+    "category": "Energy",
+    "unit": "%",
+    "question": "Where has household access to electricity expanded?",
+    "description": "Follow the share of each country's population with access to electricity."
+  },
+  {
+    "file": "wb-basic-drinking-water.csv",
+    "indicator": "SH.H2O.BASW.ZS",
+    "title": "Basic drinking water",
+    "category": "Water",
+    "unit": "%",
+    "question": "Where has access to basic drinking water services improved?",
+    "description": "Compare the share of people using at least basic drinking water services."
+  },
+  {
+    "file": "wb-internet-use.csv",
+    "indicator": "IT.NET.USER.ZS",
+    "title": "Internet use",
+    "category": "Technology",
+    "unit": "%",
+    "question": "How quickly has internet use spread across countries?",
+    "description": "Trace the share of people who used the internet in the preceding three months."
+  },
+  {
+    "file": "wb-cereal-yield.csv",
+    "indicator": "AG.YLD.CREL.KG",
+    "title": "Cereal crop yields",
+    "category": "Agriculture",
+    "unit": "kg per hectare",
+    "question": "How has cereal production per hectare changed over time?",
+    "description": "Compare kilograms of cereal grain produced per hectare of harvested land."
+  },
+  {
+    "file": "wb-unemployment.csv",
+    "indicator": "SL.UEM.TOTL.ZS",
+    "title": "Unemployment rate",
+    "category": "Employment",
+    "unit": "%",
+    "question": "How has the share of the labor force without work changed?",
+    "description": "Explore modeled International Labour Organization estimates of total unemployment."
+  },
+  {
+    "file": "wb-forest-area.csv",
+    "indicator": "AG.LND.FRST.ZS",
+    "title": "Forest cover",
+    "category": "Environment",
+    "unit": "%",
+    "question": "Where is the proportion of land covered by forest changing?",
+    "description": "Track the percentage of each country's land area classified as forest."
+  }
+]

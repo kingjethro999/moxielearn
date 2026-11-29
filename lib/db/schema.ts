@@ -164,3 +164,5 @@ export const studyArtifacts = pgTable(
   },
   (t) => [index("study_workspace_idx").on(t.workspaceId)],
 );
+
+export { publicDatasetSnapshots } from "./public-datasets";

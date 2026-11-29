@@ -48,7 +48,7 @@ export async function POST(req: Request, { params }: Params) {
       : input.data;
   if (!body)
     return NextResponse.json(
-      { error: "This observation is missing from the source CSV." },
+      { error: "This observation is missing from the dataset." },
       { status: 400 },
     );
   const [row] = await db
