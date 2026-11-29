@@ -172,5 +172,154 @@
       "indic_agr": "RFI_AWU_CLV",
       "unit": "CLV_I20"
     }
+  },
+  {
+    "file": "eurostat-housing-cost-overburden.csv",
+    "indicator": "sdg_01_50",
+    "title": "Housing cost overburden",
+    "category": "Housing",
+    "unit": "%",
+    "question": "How often do housing costs take up at least 40% of disposable household income?",
+    "description": "Compare the share of people living in households at or above the 40% threshold, after housing allowances.",
+    "filters": {
+      "freq": "A",
+      "sex": "T",
+      "rskpovth": "TOTAL",
+      "age": "TOTAL",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-organic-farming.csv",
+    "indicator": "sdg_02_40",
+    "title": "Land under organic farming",
+    "category": "Agriculture",
+    "unit": "%",
+    "question": "How much agricultural land is farmed organically or being converted?",
+    "description": "Compare fully converted and in-conversion organic land as a share of utilised agricultural area, excluding kitchen gardens.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC_UAA",
+      "crops": "UAAXK0000",
+      "agprdmet": "TOTAL"
+    }
+  },
+  {
+    "file": "eurostat-adult-learning.csv",
+    "indicator": "sdg_04_60",
+    "title": "Adult participation in education and training",
+    "category": "Education",
+    "unit": "%",
+    "question": "How many adults took part in learning in the previous four weeks?",
+    "description": "Compare people aged 25–64 who reported formal or non-formal education or training in the four weeks before the survey.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC",
+      "age": "Y25-64",
+      "sex": "T"
+    }
+  },
+  {
+    "file": "eurostat-long-term-unemployment.csv",
+    "indicator": "sdg_08_40",
+    "title": "Long-term unemployment",
+    "category": "Employment",
+    "unit": "%",
+    "question": "How many people in the labour force have been unemployed for at least a year?",
+    "description": "Compare unemployment lasting 12 months or more as a percentage of the labour force aged 15–74.",
+    "filters": {
+      "freq": "A",
+      "indic_em": "LTU",
+      "age": "Y15-74",
+      "unit": "PC_ACT",
+      "sex": "T"
+    }
+  },
+  {
+    "file": "eurostat-fatal-workplace-accidents.csv",
+    "indicator": "sdg_08_60",
+    "title": "Fatal accidents at work",
+    "category": "Employment",
+    "unit": "deaths per 100,000 workers",
+    "question": "How does the incidence of fatal workplace accidents vary by country?",
+    "description": "Compare fatal accidents across all economic activities per 100,000 people in employment. The measure excludes commuting accidents.",
+    "filters": {
+      "freq": "A",
+      "unit": "RT_INC",
+      "sex": "T",
+      "nace_r2": "TOTAL",
+      "severity": "FAT"
+    }
+  },
+  {
+    "file": "eurostat-bus-and-rail-passengers.csv",
+    "indicator": "sdg_09_50",
+    "title": "Bus and rail share of inland passenger travel",
+    "category": "Transport",
+    "unit": "%",
+    "question": "What share of inland passenger-kilometres is travelled by bus or train?",
+    "description": "Compare travel by train, coach, bus and trolleybus as a share of inland passenger travel measured in passenger-kilometres.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC",
+      "vehicle": "TRN_BUS_TOT_AVD"
+    }
+  },
+  {
+    "file": "eurostat-rail-and-waterway-freight.csv",
+    "indicator": "sdg_09_60",
+    "title": "Rail and waterway share of inland freight",
+    "category": "Transport",
+    "unit": "%",
+    "question": "How much inland freight moves by rail or inland waterway?",
+    "description": "Compare rail and inland waterway freight as a share of inland freight transport measured in tonne-kilometres.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC",
+      "tra_mode": "RAIL_IWW_AVD"
+    }
+  },
+  {
+    "file": "eurostat-municipal-waste-recycling.csv",
+    "indicator": "sdg_11_60",
+    "title": "Municipal waste recycling rate",
+    "category": "Environment",
+    "unit": "%",
+    "question": "What share of municipal waste is recycled?",
+    "description": "Compare the tonnage of municipal waste recycled with the total municipal waste generated.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-neighbourhood-safety.csv",
+    "indicator": "sdg_16_20",
+    "title": "Reported crime, violence or vandalism in the neighbourhood",
+    "category": "Public safety",
+    "unit": "%",
+    "question": "What share of residents report crime, violence or vandalism as a local problem?",
+    "description": "Compare residents’ perceptions of neighbourhood safety from the household survey. The figures measure reported concerns.",
+    "filters": {
+      "freq": "A",
+      "hhcomp": "TOTAL",
+      "rskpovth": "TOTAL",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-rural-broadband-coverage.csv",
+    "indicator": "sdg_17_60",
+    "title": "Rural high-capacity broadband coverage",
+    "category": "Technology",
+    "unit": "%",
+    "question": "How many rural households can access a fixed very high capacity network?",
+    "description": "Compare coverage of rural households by fixed very high capacity networks. Coverage measures availability at the premises.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC_HH",
+      "inet_tec": "VHCN_FX",
+      "terrtypo": "DEG3"
+    }
   }
 ]

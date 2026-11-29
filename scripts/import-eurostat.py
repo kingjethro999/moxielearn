@@ -4,6 +4,7 @@ import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
+from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlencode
 from urllib.request import urlopen
@@ -13,6 +14,25 @@ from dataset_snapshot import dataset_snapshot
 CATALOG = Path(__file__).resolve().parents[1] / "lib" / "eurostat-datasets.json"
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 EU27 = "AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split()
+
+
+class DefinitionText(HTMLParser):
+    """Keep readable publisher text, including subscripts inside a word."""
+
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+
+    def handle_data(self, text):
+        self.parts.append(text)
+
+    def handle_starttag(self, tag, attrs):
+        if tag in ("p", "div", "li", "br"):
+            self.parts.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag in ("p", "div", "li"):
+            self.parts.append(" ")
 
 
 def load(entry):
@@ -59,10 +79,14 @@ def load(entry):
             series[name] = {"code": place, "points": points, "statusByYear": flags}
     if sum(len(s["points"]) for s in series.values()) != len(values):
         raise ValueError(f"{code}: unaccounted observations")
+    definition = DefinitionText()
+    definition.feed(info["description"])
+    definition.close()
+    publisher_text = " ".join("".join(definition.parts).split())
     profile = {k: entry[k] for k in ("title", "category", "indicator", "unit")}
     profile.update(
         metric=entry["title"],
-        definition=entry["description"] + " This extract covers EU-27 member countries. " + info["description"],
+        definition=entry["description"] + " This extract covers EU-27 member countries. " + publisher_text,
         sourceUnit=dimensions["unit"]["category"]["label"][filters["unit"]],
         publisher="Eurostat",
         sourceOrganization="Eurostat, " + data["label"] + " (" + code + ").",

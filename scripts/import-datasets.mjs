@@ -8,6 +8,12 @@ import indicators from "../lib/public-indicators.json" with { type: "json" };
 import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
 import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
 
+const catalogs = new Map([
+  ["world-bank", indicators],
+  ["atmosphere", atmosphere],
+  ["eurostat", eurostat],
+]);
+
 async function fetchCollection(filename, catalog) {
   const script = fileURLToPath(new URL(filename, import.meta.url));
   const { stdout } = await promisify(execFile)("python3", [script], {
@@ -31,14 +37,20 @@ async function refresh() {
     throw new Error("Set DATABASE_URL to the application's Neon connection.");
   ensureReliableNodeNetworking();
   const retrievedAt = new Date().toISOString();
-  console.log(
-    "Reading World Bank, Eurostat, NASA GISTEMP and NOAA annual series…",
+  const requested = process.argv.slice(2);
+  const selected = requested.length
+    ? [...new Set(requested)]
+    : [...catalogs.keys()];
+  if (selected.some((name) => !catalogs.has(name)))
+    throw new Error(
+      "Choose a collection from " + [...catalogs.keys()].join(", ") + ".",
+    );
+  console.log("Reading public series from " + selected.join(", ") + "…");
+  const batches = await Promise.all(
+    selected.map((name) =>
+      fetchCollection("import-" + name + ".py", catalogs.get(name)),
+    ),
   );
-  const batches = await Promise.all([
-    fetchCollection("import-world-bank.py", indicators),
-    fetchCollection("import-atmosphere.py", atmosphere),
-    fetchCollection("import-eurostat.py", eurostat),
-  ]);
   const snapshots = batches.flat();
   const changed = new Set();
   let transactionOpen = false;

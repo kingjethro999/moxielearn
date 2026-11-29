@@ -28,17 +28,31 @@ export const sortOptions = [
 export function measurementType(unit: string) {
   if (unit.startsWith("%")) return "Percentage";
   if (unit.startsWith("index")) return "Index";
-  if (unit === "passengers" || unit === "departures") return "Count";
-  if (unit === "Years") return "Duration";
-  if (unit === "constant 2015 US dollars") return "Monetary value";
   if (
-    /^(?:researchers|subscriptions|deaths|physicians|beds|births|people|ATMs|dependants) per |^per 1,000 people$/.test(
+    [
+      "passengers",
+      "departures",
+      "arrivals",
+      "people",
+      "articles",
+      "applications",
+    ].includes(unit)
+  )
+    return "Count";
+  if (unit === "Years") return "Duration";
+  if (
+    unit === "constant 2015 US dollars" ||
+    unit === "constant 2021 international dollars per worker"
+  )
+    return "Monetary value";
+  if (
+    /^(?:researchers|subscriptions|deaths|physicians|beds|births|people|ATMs|dependants|registrations|branches|pupils) per |^per 1,000 people$/.test(
       unit,
     )
   )
     return "Rate or ratio";
   if (
-    /^(?:kg|µg\/m³|m³|MJ|km²|route-km|tonnes|°C|ppm|ppb|ppt)(?:\s|$)/u.test(
+    /^(?:kg|µg\/m³|m³|MJ|km²|route-km|tonnes|TEU|°C|ppm|ppb|ppt)(?:\s|$)/u.test(
       unit,
     )
   )

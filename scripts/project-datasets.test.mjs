@@ -77,6 +77,25 @@ test("search and combined facets apply to the entire catalog before sorting and 
   );
 });
 
+test("new indicators can be found by measurement type and by research question", () => {
+  assert.equal(
+    page("type=Physical+measurement&q=IS.SHP.GOOD.TU").rows[0]?.file,
+    "wb-container-port-traffic.csv",
+  );
+  assert.equal(
+    page("type=Monetary+value&q=SL.GDP.PCAP.EM.KD").rows[0]?.file,
+    "wb-output-per-worker.csv",
+  );
+  assert.equal(
+    matches("How many firms provide formal training to employees?")[0],
+    "wb-formal-workplace-training.csv",
+  );
+  assert.equal(
+    matches("What share of rural homes have high-capacity broadband?")[0],
+    "eurostat-rural-broadband-coverage.csv",
+  );
+});
+
 test("suggestions use the question, follow-up context and precise indicator codes", () => {
   assert.equal(
     matches("How has atmospheric CO2 changed?")[0],

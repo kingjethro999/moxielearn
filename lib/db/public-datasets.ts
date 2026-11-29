@@ -6,7 +6,7 @@ export interface PublicDatasetProfile {
   indicator: string;
   metric: string;
   unit: string;
-  sourceUnit: string;
+  sourceUnit?: string;
   publisher: string;
   definition: string;
   sourceOrganization: string;

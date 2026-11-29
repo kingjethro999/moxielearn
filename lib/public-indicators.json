@@ -745,5 +745,275 @@
     "unit": "%",
     "question": "How much electricity comes from hydropower?",
     "description": "Compare hydroelectric generation as a share of total electricity production."
+  },
+  {
+    "file": "wb-net-migration.csv",
+    "indicator": "SM.POP.NETM",
+    "title": "Net migration",
+    "category": "Migration",
+    "unit": "people",
+    "question": "In which years did more people leave a country than enter it?",
+    "description": "Compare immigrants minus emigrants. Negative values indicate net emigration."
+  },
+  {
+    "file": "wb-international-migrant-share.csv",
+    "indicator": "SM.POP.TOTL.ZS",
+    "title": "International migrants as a share of the population",
+    "category": "Migration",
+    "unit": "%",
+    "question": "What share of residents are international migrants?",
+    "description": "Compare the international migrant stock at midyear as a percentage of the resident population."
+  },
+  {
+    "file": "wb-refugees-hosted.csv",
+    "indicator": "SM.POP.RHCR.EA",
+    "title": "Refugees hosted under UNHCR’s mandate",
+    "category": "Migration",
+    "unit": "people",
+    "question": "How has the number of refugees hosted by each country changed?",
+    "description": "Count refugees under UNHCR’s mandate by country or territory of asylum."
+  },
+  {
+    "file": "wb-tourist-arrivals.csv",
+    "indicator": "ST.INT.ARVL",
+    "title": "International tourist arrivals",
+    "category": "Tourism",
+    "unit": "arrivals",
+    "question": "How did international tourism change across destinations?",
+    "description": "Compare inbound arrivals. A person can arrive more than once, and some countries report visitors when separate tourist counts are unavailable."
+  },
+  {
+    "file": "wb-food-insecurity.csv",
+    "indicator": "SN.ITK.MSFI.ZS",
+    "title": "Moderate or severe food insecurity",
+    "category": "Food security",
+    "unit": "%",
+    "question": "What share of people live in households struggling to get enough food?",
+    "description": "Compare the share of people in households classified as moderately or severely food insecure."
+  },
+  {
+    "file": "wb-undernourishment.csv",
+    "indicator": "SN.ITK.DEFC.ZS",
+    "title": "Prevalence of undernourishment",
+    "category": "Food security",
+    "unit": "%",
+    "question": "Where has the share of people with insufficient dietary energy changed?",
+    "description": "Track the percentage of people whose habitual food consumption falls below their dietary energy needs."
+  },
+  {
+    "file": "wb-food-production-index.csv",
+    "indicator": "AG.PRD.FOOD.XD",
+    "title": "Food production index",
+    "category": "Agriculture",
+    "unit": "index (2014–2016 = 100)",
+    "question": "How does food production compare with each country’s 2014–2016 level?",
+    "description": "Compare food production over time using the 2014–2016 average as the baseline."
+  },
+  {
+    "file": "wb-aquaculture-production.csv",
+    "indicator": "ER.FSH.AQUA.MT",
+    "title": "Aquaculture production",
+    "category": "Fisheries",
+    "unit": "tonnes",
+    "question": "How much fish, shellfish and aquatic plant material comes from farming?",
+    "description": "Track the reported weight of farmed aquatic organisms in metric tonnes."
+  },
+  {
+    "file": "wb-capture-fisheries.csv",
+    "indicator": "ER.FSH.CAPT.MT",
+    "title": "Capture fisheries production",
+    "category": "Fisheries",
+    "unit": "tonnes",
+    "question": "How has the volume landed by capture fisheries changed?",
+    "description": "Compare reported catches landed for commercial, recreational and subsistence purposes, in metric tonnes."
+  },
+  {
+    "file": "wb-marine-protected-waters.csv",
+    "indicator": "ER.MRN.PTMR.ZS",
+    "title": "Marine protected areas in territorial waters",
+    "category": "Conservation",
+    "unit": "%",
+    "question": "How much of each country’s territorial waters is protected?",
+    "description": "Compare the area covered by marine protected areas as a share of territorial waters."
+  },
+  {
+    "file": "wb-urban-slum-housing.csv",
+    "indicator": "EN.POP.SLUM.UR.ZS",
+    "title": "Urban population living in slum households",
+    "category": "Housing",
+    "unit": "%",
+    "question": "What share of urban residents live in housing that lacks basic conditions?",
+    "description": "Explore the publisher’s housing deprivation measure, which considers water, sanitation, living space, durability and security of tenure."
+  },
+  {
+    "file": "wb-ict-service-exports.csv",
+    "indicator": "BX.GSR.CCIS.ZS",
+    "title": "ICT share of service exports",
+    "category": "Technology",
+    "unit": "%",
+    "question": "What proportion of service exports comes from information and communication technology?",
+    "description": "Compare ICT services with the value of all service exports in the balance of payments."
+  },
+  {
+    "file": "wb-resident-patent-applications.csv",
+    "indicator": "IP.PAT.RESD",
+    "title": "Patent applications by residents",
+    "category": "Research",
+    "unit": "applications",
+    "question": "How has patent filing activity by residents changed?",
+    "description": "Compare annual counts of resident patent applications. The count records filings, which may precede a grant."
+  },
+  {
+    "file": "wb-scientific-publications.csv",
+    "indicator": "IP.JRN.ARTC.SC",
+    "title": "Scientific and technical publications",
+    "category": "Research",
+    "unit": "articles",
+    "question": "How has published science and engineering research changed across countries?",
+    "description": "Compare fractional publication counts from selected peer-reviewed journals and conference proceedings indexed by Scopus."
+  },
+  {
+    "file": "wb-new-business-density.csv",
+    "indicator": "IC.BUS.NDNS.ZS",
+    "title": "New business registration density",
+    "category": "Entrepreneurship",
+    "unit": "registrations per 1,000 working-age people",
+    "question": "Where are new limited-liability firms being registered most frequently?",
+    "description": "Compare newly registered limited-liability firms per 1,000 people aged 15–64."
+  },
+  {
+    "file": "wb-formal-workplace-training.csv",
+    "indicator": "IC.FRM.TRNG.ZS",
+    "title": "Firms offering formal employee training",
+    "category": "Employment",
+    "unit": "%",
+    "question": "What share of employers offer formal training to full-time staff?",
+    "description": "Compare surveyed firms offering formal training programmes to their permanent full-time employees. Survey years vary by economy."
+  },
+  {
+    "file": "wb-working-capital-finance.csv",
+    "indicator": "IC.FRM.BKWC.ZS",
+    "title": "Firms using banks to finance working capital",
+    "category": "Finance",
+    "unit": "%",
+    "question": "How often do firms use banks to fund day-to-day operations?",
+    "description": "Compare the percentage of surveyed firms using bank finance for working capital."
+  },
+  {
+    "file": "wb-women-top-managers.csv",
+    "indicator": "IC.FRM.FEMM.ZS",
+    "title": "Firms with a woman as top manager",
+    "category": "Entrepreneurship",
+    "unit": "%",
+    "question": "What share of surveyed firms have a woman in the top management role?",
+    "description": "Compare the share of firms reporting a female top manager in Enterprise Surveys."
+  },
+  {
+    "file": "wb-account-ownership.csv",
+    "indicator": "FX.OWN.TOTL.ZS",
+    "title": "Financial account or mobile money ownership",
+    "category": "Finance",
+    "unit": "%",
+    "question": "How widely can adults access a financial account or mobile money?",
+    "description": "Compare adults aged 15 and over who report a financial institution account or personal use of a mobile money service in the past year."
+  },
+  {
+    "file": "wb-commercial-bank-branches.csv",
+    "indicator": "FB.CBK.BRCH.P5",
+    "title": "Commercial bank branch availability",
+    "category": "Finance",
+    "unit": "branches per 100,000 adults",
+    "question": "How many commercial bank branches serve each adult population?",
+    "description": "Compare the number of commercial bank branches per 100,000 adults."
+  },
+  {
+    "file": "wb-remittance-inflows.csv",
+    "indicator": "BX.TRF.PWKR.DT.GD.ZS",
+    "title": "Personal remittances received",
+    "category": "Migration",
+    "unit": "%",
+    "question": "How large are incoming personal remittances relative to GDP?",
+    "description": "Compare incoming personal transfers and compensation of employees as a percentage of GDP."
+  },
+  {
+    "file": "wb-income-share-lowest-fifth.csv",
+    "indicator": "SI.DST.FRST.20",
+    "title": "Income share of the lowest fifth",
+    "category": "Inequality",
+    "unit": "%",
+    "question": "What share of income or consumption goes to the lowest fifth of the population?",
+    "description": "Compare the bottom quintile’s share in household surveys. The welfare measure can be income or consumption."
+  },
+  {
+    "file": "wb-primary-pupil-teacher-ratio.csv",
+    "indicator": "SE.PRM.ENRL.TC.ZS",
+    "title": "Primary school pupil–teacher ratio",
+    "category": "Education",
+    "unit": "pupils per teacher",
+    "question": "How many pupils does each primary teacher serve on average?",
+    "description": "Compare the national ratio of primary pupils to teachers. This measures staffing across the system."
+  },
+  {
+    "file": "wb-primary-age-out-of-school.csv",
+    "indicator": "SE.PRM.UNER.ZS",
+    "title": "Primary-age children out of school",
+    "category": "Education",
+    "unit": "%",
+    "question": "What share of primary-age children are outside primary and secondary education?",
+    "description": "Compare the percentage of children of official primary school age enrolled in neither primary nor secondary school."
+  },
+  {
+    "file": "wb-container-port-traffic.csv",
+    "indicator": "IS.SHP.GOOD.TU",
+    "title": "Container port traffic",
+    "category": "Transport",
+    "unit": "TEU",
+    "question": "How much container traffic moves through each country’s ports?",
+    "description": "Compare loaded and empty container movements in twenty-foot equivalent units (TEU). Transshipment can produce two lifts at the same port."
+  },
+  {
+    "file": "wb-road-traffic-mortality.csv",
+    "indicator": "SH.STA.TRAF.P5",
+    "title": "Road traffic injury mortality",
+    "category": "Transport",
+    "unit": "deaths per 100,000 people",
+    "question": "How do road traffic death rates vary across countries and years?",
+    "description": "Compare estimated deaths due to road traffic injuries per 100,000 people."
+  },
+  {
+    "file": "wb-vulnerable-employment.csv",
+    "indicator": "SL.EMP.VULN.ZS",
+    "title": "Vulnerable employment",
+    "category": "Employment",
+    "unit": "%",
+    "question": "What share of workers are own-account or contributing family workers?",
+    "description": "Compare own-account workers and contributing family workers as a share of total employment, using the ILO modelled estimate."
+  },
+  {
+    "file": "wb-output-per-worker.csv",
+    "indicator": "SL.GDP.PCAP.EM.KD",
+    "title": "GDP per person employed",
+    "category": "Employment",
+    "unit": "constant 2021 international dollars per worker",
+    "question": "How does economic output per worker compare after adjusting for purchasing power?",
+    "description": "Divide GDP at constant 2021 purchasing power parity by the total number of people employed."
+  },
+  {
+    "file": "wb-birth-registration.csv",
+    "indicator": "SP.REG.BRTH.ZS",
+    "title": "Birth registration among children under five",
+    "category": "Governance",
+    "unit": "%",
+    "question": "What share of children under five have had their births registered?",
+    "description": "Compare the percentage of children under five whose births were registered at the time of the survey."
+  },
+  {
+    "file": "wb-irrigated-agricultural-land.csv",
+    "indicator": "AG.LND.IRIG.AG.ZS",
+    "title": "Irrigated agricultural land",
+    "category": "Agriculture",
+    "unit": "%",
+    "question": "How much agricultural land is deliberately supplied with water?",
+    "description": "Compare irrigated land, including land under controlled flooding, as a share of total agricultural land."
   }
 ]

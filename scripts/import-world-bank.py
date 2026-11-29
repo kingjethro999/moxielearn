@@ -68,20 +68,18 @@ def read_glossary(entry):
     required = [
         "Indicator Name",
         "Long definition",
-        "Unit of measure",
         "Source",
         "License Type",
         "License URL",
     ]
     if not page.publisher or not all(fields.get(key) for key in required):
         raise ValueError(f"{indicator}: incomplete glossary metadata")
-    return {
+    profile = {
         "title": entry["title"],
         "category": entry["category"],
         "indicator": indicator,
         "metric": fields["Indicator Name"],
         "unit": entry["unit"],
-        "sourceUnit": fields["Unit of measure"],
         "definition": fields["Long definition"],
         "sourceOrganization": fields["Source"],
         "publisher": page.publisher,
@@ -90,6 +88,10 @@ def read_glossary(entry):
         "license": fields["License Type"],
         "licenseUrl": fields["License URL"],
     }
+    # Some series specify the unit only in the indicator name or definition.
+    if fields.get("Unit of measure"):
+        profile["sourceUnit"] = fields["Unit of measure"]
+    return profile
 
 
 def csv_stream(archive, name):
