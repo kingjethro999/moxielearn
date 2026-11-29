@@ -62,6 +62,8 @@ __pycache__/
 model/data/raw/
 model/data/creator/github.json
 model/data/creator/summary.txt
+model/data/*.backup.ipynb
+model/data/*.before-resume.ipynb
 *.gguf
 *.safetensors
 *.bin
