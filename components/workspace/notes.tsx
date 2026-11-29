@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { NotebookPen, Plus, Save, Trash2 } from "lucide-react";
 import { Markdown } from "../markdown";
 import { Dialog } from "../dialog";
+import { notify } from "../feedback";
+import { ListSkeleton } from "../skeletons";
 import { request, message } from "@/lib/client";
 import type { Workspace, WorkspaceNote } from "@/lib/types";
 
@@ -18,6 +20,7 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
     [preview, setPreview] = useState(false),
     [error, setError] = useState(""),
     [removing, setRemoving] = useState(false),
+    [nextNote, setNextNote] = useState<Draft | null>(null),
     [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true;
@@ -70,7 +73,13 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
     }
   }
   function select(d: Draft) {
-    if (dirty && !window.confirm("Discard your unsaved note changes?")) return;
+    if (dirty) {
+      setNextNote(d);
+      return;
+    }
+    openNote(d);
+  }
+  function openNote(d: Draft) {
     clearDraft();
     setDirty(false);
     setPreview(false);
@@ -88,9 +97,11 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
       );
       setRows((v) => [note, ...v.filter((n) => n.id !== note.id)]);
       setDraft(note);
+      notify("Field note saved.");
       setDirty(false);
       clearDraft();
     } catch (e) {
+      notify(message(e), "error");
       setError(message(e));
     } finally {
       setBusy(false);
@@ -118,7 +129,7 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
         </p>
       )}
       {loading ? (
-        <p className="quiet-block">Reading notes…</p>
+        <ListSkeleton label="Reading notes…" />
       ) : (
         <div className="notes-grid">
           <nav aria-label="Saved notes">
@@ -212,6 +223,28 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
           )}
         </div>
       )}
+      {nextNote && (
+        <Dialog title="Discard this draft?" onClose={() => setNextNote(null)}>
+          <p>Your unsaved edits will be lost if you open another note.</p>
+          <div className="dialog-actions">
+            <button
+              className="action outline"
+              onClick={() => setNextNote(null)}
+            >
+              Keep editing
+            </button>
+            <button
+              className="action danger"
+              onClick={() => {
+                openNote(nextNote);
+                setNextNote(null);
+              }}
+            >
+              Discard edits
+            </button>
+          </div>
+        </Dialog>
+      )}
       {removing && draft?.id && (
         <Dialog
           title="Delete note?"
@@ -241,8 +274,10 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
                   setDirty(false);
                   clearDraft();
                   setRemoving(false);
+                  notify("Field note deleted.");
                 } catch (e) {
                   setError(message(e));
+                  notify(message(e), "error");
                   setRemoving(false);
                 } finally {
                   setBusy(false);

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { notify } from "../feedback";
 import { ListChecks, RefreshCw } from "lucide-react";
 import { request, message } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
@@ -22,8 +23,10 @@ export default function OverviewTab({
         "POST",
       );
       onWorkspaceChange(r.workspace);
+      notify("Research plan saved.");
     } catch (e) {
       setError(message(e));
+      notify(message(e), "error");
     } finally {
       setBusy(false);
     }
@@ -103,8 +106,12 @@ export default function OverviewTab({
                         },
                       );
                       onWorkspaceChange(r.workspace);
+                      notify(
+                        m.done ? "Milestone reopened." : "Milestone completed.",
+                      );
                     } catch (e) {
                       setError(message(e));
+                      notify(message(e), "error");
                     } finally {
                       setBusy(false);
                     }

@@ -19,6 +19,9 @@ import { collections, collectionFor } from "@/lib/collections";
 import { request, message } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
 import { Explorer } from "./explorer";
+import { SearchSelect } from "./search-select";
+import { DeskSkeleton } from "./skeletons";
+import { notify } from "./feedback";
 import ChatTab from "./workspace/chat";
 import SourcesTab from "./workspace/sources";
 import NotesTab from "./workspace/notes";
@@ -36,8 +39,11 @@ const sections = [
   { id: "study", name: "Study room", icon: Layers3 },
 ];
 export function Notebook() {
-  const { id } = useParams<{ id: string }>(),
-    params = useSearchParams();
+  const { id } = useParams<{ id: string }>();
+  return <ProjectNotebook key={id} id={id} />;
+}
+function ProjectNotebook({ id }: { id: string }) {
+  const params = useSearchParams();
   const active =
     sections.find((s) => s.id === params.get("tab")) ?? sections[0];
   const [ws, setWs] = useState<Workspace | null>(null),
@@ -73,12 +79,7 @@ export function Notebook() {
         </Link>
       </main>
     );
-  if (!ws)
-    return (
-      <main id="main" className="loading" role="status">
-        Opening project…
-      </main>
-    );
+  if (!ws) return <DeskSkeleton label="Opening project…" />;
   return (
     <div className={"desk-grid project-grid " + (collapsed ? "folded" : "")}>
       <aside className="rail">
@@ -158,39 +159,42 @@ export function Notebook() {
         {active.id === "study" && <StudyTab workspace={ws} />}
         {active.id === "data" && (
           <>
-            <label className="dataset-choice">
-              Project dataset
-              <select
-                aria-label="Project dataset"
-                value={ws.activeDataset ?? ""}
-                disabled={saving}
-                onChange={async (e) => {
-                  setSaving(true);
-                  setDatasetError("");
-                  try {
-                    const r = await request<{ workspace: Workspace }>(
-                      "/api/workspaces/" + id,
-                      "PATCH",
-                      { activeDataset: e.target.value || null },
-                    );
-                    setWs(r.workspace);
-                    setError("");
-                  } catch (e) {
-                    setDatasetError(message(e));
-                  } finally {
-                    setSaving(false);
-                  }
-                }}
-              >
-                <option value="">Choose a dataset</option>
-                {collections.map((c) => (
-                  <option key={c.file} value={c.file}>
-                    {c.title}
-                  </option>
-                ))}
-              </select>
-              {saving && <small>Saving…</small>}
-            </label>
+            <SearchSelect
+              className="dataset-choice"
+              label="Project dataset"
+              options={[
+                { value: "", label: "Choose a dataset" },
+                ...collections.map((c) => ({
+                  value: c.file,
+                  label: c.title,
+                  detail: c.field,
+                })),
+              ]}
+              value={ws.activeDataset ?? ""}
+              disabled={saving}
+              onChange={async (value) => {
+                setSaving(true);
+                setDatasetError("");
+                try {
+                  const r = await request<{ workspace: Workspace }>(
+                    "/api/workspaces/" + id,
+                    "PATCH",
+                    { activeDataset: value || null },
+                  );
+                  setWs(r.workspace);
+                  notify(
+                    value ? "Project dataset updated." : "Dataset detached.",
+                  );
+                  setError("");
+                } catch (e) {
+                  setDatasetError(message(e));
+                  notify(message(e), "error");
+                } finally {
+                  setSaving(false);
+                }
+              }}
+            />
+            {saving && <small role="status">Saving…</small>}
             {datasetError && (
               <p className="error" role="alert">
                 {datasetError}

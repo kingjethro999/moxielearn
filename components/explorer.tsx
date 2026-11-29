@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { ArrowRight, BookmarkPlus, Check, Download } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookmarkPlus,
+  Check,
+  Download,
+} from "lucide-react";
 import {
   collections,
   collectionFor,
@@ -8,238 +14,237 @@ import {
   type ObservationSelection,
 } from "@/lib/collections";
 import { message, request } from "@/lib/client";
+import { SearchSelect } from "./search-select";
+import { ObservationChart, measurement } from "./observation-chart";
+import { notify } from "./feedback";
 
 type Slice = {
   file: string;
   entities: string[];
   entity: string;
   metrics: string[];
-  rows: { year: number; values: (number | null)[] }[];
+  rows: {
+    year: number;
+    values: (number | null)[];
+    rawValues?: (string | null)[];
+  }[];
   total: number;
+  sourceUrl: string;
+  publisher: string;
+  unit: string;
+  definition: string;
+  retrievedAt: string | null;
+  license: string | null;
+  licenseUrl: string | null;
+  sourceOrganization: string | null;
+  firstYear: number;
+  lastYear: number;
 };
-const fmt = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
-const fullValue = new Intl.NumberFormat("en", { maximumSignificantDigits: 18 });
+const exact = new Intl.NumberFormat("en", { maximumSignificantDigits: 18 });
+
 export function Explorer({
   file: fixed,
   workspaceId,
   onStart,
+  initialYear,
 }: {
   file?: string;
   workspaceId?: string;
   onStart?: (file: string, observation?: ObservationSelection) => void;
+  initialYear?: number;
 }) {
-  const [file, setFile] = useState<string>(fixed || collections[0].file),
-    [entity, setEntity] = useState("Nigeria"),
-    [metric, setMetric] = useState(0),
-    [year, setYear] = useState<number | null>(null);
-  const [data, setData] = useState<Slice | null>(null),
-    [error, setError] = useState(""),
-    [refresh, setRefresh] = useState(0),
-    [save, setSave] = useState<"idle" | "busy" | "saved">("idle"),
-    [saveError, setSaveError] = useState("");
+  const [file, setFile] = useState<string>(fixed || collections[0].file);
+  const [entity, setEntity] = useState("Nigeria");
+  const [metric, setMetric] = useState(0);
+  const [year, setYear] = useState<number | null>(initialYear ?? null);
+  const [refresh, setRefresh] = useState(0);
+  const [result, setResult] = useState<{ query: string; data: Slice } | null>(
+    null,
+  );
+  const [failure, setFailure] = useState({ query: "", text: "" });
+  const [save, setSave] = useState<"idle" | "busy" | "saved">("idle");
+  const [saveError, setSaveError] = useState("");
+  const query = new URLSearchParams({ file, entity }).toString();
   const item = collectionFor(file)!;
   useEffect(() => {
-    let active = true;
-    request<Slice>("/api/datasets?" + new URLSearchParams({ file, entity }))
-      .then((d) => {
-        if (active) {
-          setData(d);
-          setError("");
-        }
+    let current = true;
+    request<Slice>("/api/datasets?" + query)
+      .then((data) => {
+        if (current) setResult({ query, data });
       })
       .catch((e) => {
-        if (active) setError(message(e));
+        if (current) setFailure({ query, text: message(e) });
       });
     return () => {
-      active = false;
+      current = false;
     };
-  }, [file, entity, refresh]);
-  const points = (data?.rows ?? [])
-    .map((row) => ({ year: row.year, value: row.values[metric] }))
-    .filter(
-      (v): v is { year: number; value: number } => typeof v.value === "number",
-    );
-  const last = points.at(-1),
-    first = points[0],
-    max = Math.max(...points.map((x) => x.value), 1),
-    selected = points.find((p) => p.year === year) ?? last;
+  }, [query, refresh]);
+  const data = result?.query === query ? result.data : null;
+  const controls = result?.data.file === file ? result.data : null;
+  const error = failure.query === query ? failure.text : "";
+  const points = (data?.rows ?? []).flatMap((row) => {
+    const value = row.values[metric];
+    return value == null
+      ? []
+      : [{ year: row.year, value, raw: row.rawValues?.[metric] ?? undefined }];
+  });
+  const selected = points.find((p) => p.year === year) ?? points.at(-1);
   const label = data?.metrics[metric] ?? "";
-  const timeGrid =
-    first && last
-      ? {
-          gridTemplateColumns:
-            "repeat(" + (last.year - first.year + 1) + ", minmax(0, 1fr))",
-        }
-      : undefined;
   const selection =
     selected && data
       ? { file, entity: data.entity, indicator: label, year: selected.year }
       : undefined;
-  const observation =
-    selected && data
-      ? data.entity +
-        " reported " +
-        fmt.format(selected.value) +
-        (item.unit === "%" ? "%" : " " + item.unit.toLowerCase()) +
-        " in " +
-        selected.year +
-        " for “" +
-        label +
-        "”."
-      : "";
   function reset() {
     setSave("idle");
     setSaveError("");
+    setFailure({ query: "", text: "" });
+  }
+  function selectYear(y: number) {
+    if (save === "busy") return;
+    setYear(y);
+    reset();
   }
   return (
     <section className="explorer">
       {!fixed && (
-        <div className="collection-tabs" aria-label="Choose dataset">
-          {collections.map((c) => (
-            <button
-              key={c.file}
-              aria-pressed={file === c.file}
-              onClick={() => {
-                if (file === c.file) return;
-                setFile(c.file);
-                setEntity("Nigeria");
-                setMetric(0);
-                setYear(null);
-                setData(null);
-                setError("");
-                reset();
-              }}
-            >
-              {c.field}
-            </button>
-          ))}
-        </div>
+        <SearchSelect
+          className="collection-picker"
+          label="Choose a dataset"
+          value={file}
+          disabled={save === "busy"}
+          options={collections.map((c) => ({
+            value: c.file,
+            label: c.title,
+            detail: c.category + " · " + c.publisher,
+          }))}
+          onChange={(v) => {
+            setFile(v);
+            setEntity("Nigeria");
+            setMetric(0);
+            setYear(null);
+            reset();
+          }}
+        />
       )}
       <div className="section-head">
         <div>
           <h2>{item.title}</h2>
           <p>{item.description}</p>
+          {data && (
+            <div className="source-meta">
+              <a href={data.sourceUrl} target="_blank" rel="noreferrer">
+                {data.publisher}
+                <ArrowUpRight size={13} />
+              </a>
+              <span>
+                {data.entities.length}{" "}
+                {item.kind === "public" ? "economies" : "places"} ·{" "}
+                {data.firstYear}–{data.lastYear}
+              </span>
+              {data.retrievedAt && (
+                <span>
+                  Retrieved{" "}
+                  {new Intl.DateTimeFormat("en", {
+                    dateStyle: "medium",
+                    timeZone: "UTC",
+                  }).format(new Date(data.retrievedAt))}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       </div>
+      {controls && (
+        <div className="form-pair">
+          <SearchSelect
+            label="Country or region"
+            value={data?.entity ?? entity}
+            disabled={save === "busy"}
+            options={controls.entities.map((name) => ({
+              value: name,
+              label: name,
+            }))}
+            onChange={(v) => {
+              setEntity(v);
+              setYear(null);
+              reset();
+            }}
+          />
+          <SearchSelect
+            label="Indicator"
+            value={String(metric)}
+            disabled={save === "busy"}
+            options={controls.metrics.map((name, i) => ({
+              value: String(i),
+              label: name,
+            }))}
+            onChange={(v) => {
+              setMetric(Number(v));
+              setYear(null);
+              reset();
+            }}
+          />
+        </div>
+      )}
       {error ? (
-        <p role="alert" className="error">
+        <div className="quiet-block error" role="alert">
           {error}{" "}
-          <button className="link" onClick={() => setRefresh(refresh + 1)}>
+          <button
+            className="link"
+            onClick={() => {
+              reset();
+              setRefresh((v) => v + 1);
+            }}
+          >
             Retry
           </button>
-        </p>
+        </div>
       ) : !data ? (
-        <p role="status">Reading the dataset…</p>
+        <div className="chart-placeholder" role="status">
+          <span className="sr-only">Reading observations…</span>
+        </div>
       ) : (
         <>
-          <div className="form-pair">
-            <label>
-              Country or region
-              <select
-                aria-label="Country or region"
-                value={data.entity}
-                disabled={save === "busy"}
-                onChange={(e) => {
-                  if (e.target.value === data.entity) return;
-                  setEntity(e.target.value);
-                  setData(null);
-                  setYear(null);
-                  setError("");
-                  reset();
-                }}
-              >
-                {data.entities.map((x) => (
-                  <option key={x}>{x}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Indicator
-              <select
-                aria-label="Indicator"
-                value={metric}
-                disabled={save === "busy"}
-                onChange={(e) => {
-                  setMetric(Number(e.target.value));
-                  setYear(null);
-                  reset();
-                }}
-              >
-                {data.metrics.map((x, i) => (
-                  <option key={x} value={i}>
-                    {x}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
           <figure className="data-figure">
             <figcaption>
               <strong>{data.entity}</strong>
               <span className="mono">
-                {first
-                  ? "0 to " +
-                    fmt.format(max) +
-                    (item.unit === "%" ? "%" : " " + item.unit.toLowerCase())
+                {points.length
+                  ? points[0].year +
+                    " – " +
+                    points.at(-1)!.year +
+                    " · " +
+                    item.unit
                   : "No observations"}
               </span>
             </figcaption>
-            {selected && first && last ? (
+            {selected ? (
               <>
-                <div className="data-bars" aria-hidden style={timeGrid}>
-                  {points.map((p) => (
-                    <div
-                      key={p.year}
-                      data-selected={selected.year === p.year}
-                      title={p.year + " · " + fmt.format(p.value)}
-                      style={{
-                        gridColumn: p.year - first.year + 1,
-                        gridRow: 1,
-                        height: (p.value / max) * 100 + "%",
-                      }}
-                    />
-                  ))}
-                </div>
-                <div
-                  className="chart-years"
-                  data-dense={last.year - first.year > 7}
-                  aria-hidden
-                  style={timeGrid}
-                >
-                  {points
-                    .filter(
-                      (point) =>
-                        last.year - first.year <= 7 ||
-                        point === first ||
-                        point === last,
-                    )
-                    .map((point) => (
-                      <span
-                        key={point.year}
-                        style={{ gridColumn: point.year - first.year + 1 }}
-                      >
-                        {point.year}
-                      </span>
-                    ))}
-                </div>
+                <ObservationChart
+                  key={query + metric}
+                  points={points}
+                  entity={data.entity}
+                  metric={label}
+                  unit={item.unit}
+                  selectedYear={selected.year}
+                  onSelect={selectYear}
+                />
                 <div className="observation-reading">
-                  <label>
-                    Observation year
-                    <select
-                      aria-label="Observation year"
-                      value={selected.year}
-                      disabled={save === "busy"}
-                      onChange={(e) => {
-                        setYear(Number(e.target.value));
-                        reset();
-                      }}
-                    >
-                      {points.map((p) => (
-                        <option key={p.year}>{p.year}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <p aria-live="polite">{observation}</p>
+                  <SearchSelect
+                    label="Observation year"
+                    value={String(selected.year)}
+                    disabled={save === "busy"}
+                    options={points.map((p) => ({
+                      value: String(p.year),
+                      label: String(p.year),
+                    }))}
+                    onChange={(v) => selectYear(Number(v))}
+                  />
+                  <p aria-live="polite">
+                    {data.entity} reported{" "}
+                    <strong>{measurement(selected.value, item.unit)}</strong> in{" "}
+                    {selected.year} for “{label}”.
+                  </p>
                 </div>
               </>
             ) : (
@@ -272,9 +277,10 @@ export function Explorer({
                     >
                       <th scope="row">{row.year}</th>
                       <td>
-                        {row.values[metric] === null
+                        {row.values[metric] == null
                           ? "Not reported"
-                          : fullValue.format(row.values[metric]!)}
+                          : (row.rawValues?.[metric] ??
+                            exact.format(row.values[metric]))}
                       </td>
                     </tr>
                   ))}
@@ -282,10 +288,35 @@ export function Explorer({
               </table>
             </div>
           </details>
+          {item.kind === "public" && data.definition && (
+            <details className="table-detail definition-detail">
+              <summary>How this indicator is measured</summary>
+              <p>{data.definition}</p>
+              {data.sourceOrganization && (
+                <p>Reported by {data.sourceOrganization}</p>
+              )}
+              {data.licenseUrl && (
+                <p>
+                  <a
+                    className="link"
+                    href={data.licenseUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                  >
+                    {data.license || "Dataset license"}
+                  </a>
+                </p>
+              )}
+            </details>
+          )}
           <div className="evidence-actions">
-            <a href={collectionUrl(file)} download className="small-action">
-              <Download size={15} />
-              Source CSV
+            <a
+              href={collectionUrl(file)}
+              download
+              className="small-action"
+              onClick={() => notify("CSV download requested.", "info")}
+            >
+              <Download size={15} /> Source CSV
             </a>
             {workspaceId && selection && (
               <button
@@ -301,9 +332,11 @@ export function Explorer({
                       { observation: selection },
                     );
                     setSave("saved");
+                    notify("Observation saved to field notes.");
                   } catch (e) {
                     setSaveError(message(e));
                     setSave("idle");
+                    notify(message(e), "error");
                   }
                 }}
               >
@@ -334,9 +367,8 @@ export function Explorer({
             </p>
           )}
           <p className="data-foot">
-            10alytics Education Track · {data.total.toLocaleString()} rows in
-            the source file. Gaps in the chart mark years without a reported
-            value.
+            {data.total.toLocaleString()} rows in this dataset. Gaps mark years
+            without a reported value.
           </p>
         </>
       )}

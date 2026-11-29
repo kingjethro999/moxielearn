@@ -47,7 +47,7 @@ export function DeskHeader({
                 try {
                   await request("/api/access", "POST", { action: "leave" });
                   notifyAfterNavigation("Signed out.");
-                  window.location.assign("/auth");
+                  window.location.reload();
                 } catch (e) {
                   setError(message(e));
                   notify(message(e), "error");

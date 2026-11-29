@@ -23,6 +23,9 @@ import {
 import { message, request } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
 import { Dialog } from "./dialog";
+import { SearchSelect } from "./search-select";
+import { notify } from "./feedback";
+import { ListSkeleton } from "./skeletons";
 import { Explorer } from "./explorer";
 import { watchProjects } from "@/lib/project-updates";
 import { Plate } from "./brand";
@@ -109,12 +112,14 @@ export function Dashboard() {
               <div>
                 <h1>Data collection</h1>
                 <p>
-                  Read the four Education Track datasets and start a project
-                  with one.
+                  Explore education and public indicators. Choose a country and
+                  year to carry a finding into a project.
                 </p>
               </div>
             </div>
             <Explorer
+              key={params.get("year") ?? "collection"}
+              initialYear={Number(params.get("year")) || undefined}
               onStart={(file, observation) => setForm({ file, observation })}
             />
           </>
@@ -169,9 +174,7 @@ export function Dashboard() {
                 </label>
               </div>
               {loading ? (
-                <p role="status" className="quiet-block">
-                  Loading projects…
-                </p>
+                <ListSkeleton label="Loading projects…" />
               ) : error ? (
                 <div role="alert" className="quiet-block error">
                   {error}{" "}
@@ -295,10 +298,12 @@ export function Dashboard() {
                 setDeleting(true);
                 try {
                   await request("/api/workspaces/" + remove.id, "DELETE");
-                  setRows(rows.filter((r) => r.id !== remove.id));
+                  setRows((list) => list.filter((r) => r.id !== remove.id));
+                  notify("Project deleted.");
                   setRemove(null);
                 } catch (e) {
                   setDeleteError(message(e));
+                  notify(message(e), "error");
                 } finally {
                   setDeleting(false);
                 }
@@ -366,9 +371,11 @@ function ProjectForm({
                 observation,
               },
             );
+            notify(existing ? "Project updated." : "Project created.");
             onDone(result.workspace, !existing);
           } catch (e) {
             setError(message(e));
+            notify(message(e), "error");
             setBusy(false);
           }
         }}
@@ -396,33 +403,28 @@ function ProjectForm({
           />
         </label>
         <div className="form-pair">
-          <label>
-            Project type
-            <select
-              aria-label="Project type"
-              value={category}
-              onChange={(e) => setCategory(e.target.value)}
-            >
-              {[...new Set([category, ...categories])].map((c) => (
-                <option key={c}>{c}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Dataset
-            <select
-              aria-label="Dataset"
-              value={file}
-              onChange={(e) => setFile(e.target.value)}
-            >
-              <option value="">No dataset</option>
-              {collections.map((c) => (
-                <option value={c.file} key={c.file}>
-                  {c.field}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SearchSelect
+            label="Project type"
+            value={category}
+            onChange={setCategory}
+            options={[...new Set([category, ...categories])].map((c) => ({
+              value: c,
+              label: c,
+            }))}
+          />
+          <SearchSelect
+            label="Dataset"
+            value={file}
+            onChange={setFile}
+            options={[
+              { value: "", label: "No dataset" },
+              ...collections.map((c) => ({
+                value: c.file,
+                label: c.title,
+                detail: c.field,
+              })),
+            ]}
+          />
         </div>
         {observation && (
           <p className="form-observation">

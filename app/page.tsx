@@ -67,7 +67,7 @@ export default function Landing() {
               {
                 Icon: MessagesSquare,
                 title: "Follow a question",
-                text: "Shape a research plan and keep a conversation going as your thinking changes.",
+                text: "Ask a question, see which pages Moxie read and follow their citations into your notebook.",
               },
               {
                 Icon: Bookmark,
@@ -97,8 +97,9 @@ export default function Landing() {
               <em>collection.</em>
             </h2>
             <p>
-              Four datasets from the 10alytics Education Track. Investigate
-              where learning materials could do the most good under SDG 12.
+              Start with four datasets from the 10alytics Education Track. The
+              research desk also holds eight public datasets on health, work,
+              natural resources and more.
             </p>
             <GuestEntry
               label="Explore the data"
@@ -106,19 +107,21 @@ export default function Landing() {
             />
           </div>
           <div className="collection-index">
-            {collections.map((c) => (
-              <Link
-                key={c.file}
-                href={"/auth?collection=" + encodeURIComponent(c.file)}
-              >
-                <FileSpreadsheet size={20} />
-                <span>
-                  {c.title}
-                  <small>{c.field} · CSV</small>
-                </span>
-                <ArrowUpRight size={17} />
-              </Link>
-            ))}
+            {collections
+              .filter((item) => item.kind === "education")
+              .map((c) => (
+                <Link
+                  key={c.file}
+                  href={"/auth?collection=" + encodeURIComponent(c.file)}
+                >
+                  <FileSpreadsheet size={20} />
+                  <span>
+                    {c.title}
+                    <small>{c.field} · CSV</small>
+                  </span>
+                  <ArrowUpRight size={17} />
+                </Link>
+              ))}
           </div>
         </section>
         <UseCases />

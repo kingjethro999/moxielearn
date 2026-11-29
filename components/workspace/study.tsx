@@ -14,6 +14,9 @@ import {
 } from "lucide-react";
 import { Card, cn } from "@/components/ui";
 import { Markdown } from "@/components/markdown";
+import { notify } from "@/components/feedback";
+import { ListSkeleton } from "@/components/skeletons";
+import { SearchSelect } from "@/components/search-select";
 import { request, message } from "@/lib/client";
 import { artifactText } from "@/lib/artifact";
 import type { StudyArtifact, Workspace, FlashcardItem } from "@/lib/types";
@@ -91,8 +94,16 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
               );
               setRows((v) => [artifact, ...v]);
               setId(artifact.id);
+              notify(
+                kind === "quiz"
+                  ? "Practice quiz ready."
+                  : kind === "guide"
+                    ? "Study guide ready."
+                    : "Flashcards ready.",
+              );
             } catch (e) {
               setError(message(e));
+              notify(message(e), "error");
             } finally {
               setBusy(false);
             }
@@ -114,23 +125,20 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
         </p>
       )}
       {loading ? (
-        <p role="status">Reading saved study sets…</p>
+        <ListSkeleton label="Reading saved study sets…" />
       ) : active ? (
         <>
-          <label className="dataset-choice">
-            Saved study sets
-            <select
-              aria-label="Saved study sets"
-              value={active.id}
-              onChange={(e) => setId(e.target.value)}
-            >
-              {matching.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.title} · {new Date(a.createdAt).toLocaleString()}
-                </option>
-              ))}
-            </select>
-          </label>
+          <SearchSelect
+            className="dataset-choice"
+            label="Saved study sets"
+            value={active.id}
+            onChange={setId}
+            options={matching.map((a) => ({
+              value: a.id,
+              label: a.title,
+              detail: new Date(a.createdAt).toLocaleString(),
+            }))}
+          />
           <Artifact
             key={active.id}
             item={active}
@@ -179,6 +187,7 @@ function Artifact({
     a.href = u;
     a.download = item.title.replace(/[^a-z0-9-]/gi, "-").slice(0, 100) + ".md";
     a.click();
+    notify("Markdown download started.");
     setTimeout(() => URL.revokeObjectURL(u), 1000);
   }
   return (
@@ -209,8 +218,10 @@ function Artifact({
                   artifactId: item.id,
                 });
                 setEmail("Sent to your account email.");
+                notify("Study set emailed.");
               } catch (e) {
                 setEmail(message(e));
+                notify(message(e), "error");
               } finally {
                 setBusy(false);
               }

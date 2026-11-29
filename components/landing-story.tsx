@@ -1,11 +1,17 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
+import { ObservationChart } from "./observation-chart";
+import { GuestEntry } from "./entry";
 import { datasetSlice } from "@/lib/datasets";
 import { collectionUrl } from "@/lib/collections";
 
 export async function Challenge() {
   "use cache";
   const data = await datasetSlice("learning_adjusted_years.csv", "Nigeria");
+  if (!data)
+    throw new Error(
+      "The supplied learning-adjusted schooling dataset is missing.",
+    );
   return (
     <section id="challenge" className="challenge">
       <div className="story-copy">
@@ -17,9 +23,9 @@ export async function Challenge() {
         <dl>
           <dt>Our inspiration</dt>
           <dd>
-            The 10alytics Education Track asks where reusable learning materials
-            could make a difference. A student with a laptop and a good question
-            should be able to investigate that decision.
+            A district planner deciding where to send a shared set of books
+            faces the same question as a student reading the 10alytics Education
+            Track data. What evidence would justify that choice?
           </dd>
           <dt>The problem</dt>
           <dd>
@@ -30,9 +36,10 @@ export async function Challenge() {
           </dd>
           <dt>Our solution</dt>
           <dd>
-            Moxie puts the four supplied datasets, source readings and project
-            notes on one desk. A learner can check a number, record its limits
-            and use that evidence to propose an SDG 12 resource-reuse pilot.
+            A student can check a country-year figure, trace a cited explanation
+            back to its source and hand a planner the same evidence. For an SDG
+            12 textbook pilot, the team could count books reused and compare
+            learning outcomes before and after distribution.
           </dd>
         </dl>
       </div>
@@ -41,30 +48,30 @@ export async function Challenge() {
           Learning-adjusted years of school{" "}
           <span>Nigeria · Education Track</span>
         </figcaption>
-        <div className="reading-chart" aria-label="Nigeria observations">
-          {data.rows
-            .filter((r) => r.values[0] !== null)
-            .map((row) => (
-              <div key={row.year}>
-                <span>{row.year}</span>
-                <i
-                  aria-hidden
-                  style={{ width: (row.values[0]! / 6) * 100 + "%" }}
-                />
-                <strong>{row.values[0]!.toFixed(2)}</strong>
-              </div>
-            ))}
-        </div>
+        <ObservationChart
+          horizontal
+          points={data.rows.flatMap((row) =>
+            row.values[0] == null
+              ? []
+              : [{ year: row.year, value: row.values[0] }],
+          )}
+          entity={data.entity}
+          metric="Learning-adjusted years of schooling"
+          unit="Years"
+        />
         <p>
           The file reports the same value in 2018 and 2020. These figures alone
           cannot tell us whether sharing books improved learning.
         </p>
-        <a
-          href={collectionUrl(data.file)}
-          download
-        >
-          Inspect the source CSV <ArrowUpRight size={13} />
-        </a>
+        <div className="evidence-plate-actions">
+          <GuestEntry
+            href="/dashboard?view=collection&year=2018"
+            label="Investigate the 2018 result"
+          />
+          <a href={collectionUrl(data.file)} download>
+            Inspect the source CSV <ArrowUpRight size={13} />
+          </a>
+        </div>
       </figure>
     </section>
   );
@@ -155,9 +162,9 @@ export function Roadmap() {
             <small>In development</small>Moxie 0.2 · 14B
           </dt>
           <dd>
-            We’re training Moxie 0.2 on Qwen3-14B. Evaluation and hosting
-            come next. The app currently uses hosted providers. Our earlier
-            Moxie 0.1 weights are available on Hugging Face.
+            We’re training Moxie 0.2 on Qwen3-14B. Evaluation and hosting come
+            next. The app currently uses hosted providers. Our earlier Moxie 0.1
+            weights are available on Hugging Face.
           </dd>
         </div>
         <div>

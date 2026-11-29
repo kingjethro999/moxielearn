@@ -127,6 +127,7 @@ export function SearchSelect({
         id={id + "-trigger"}
         className="select-trigger"
         aria-haspopup="listbox"
+        aria-describedby={id + "-value"}
         aria-expanded={open}
         aria-controls={open ? id + "-list" : undefined}
         disabled={disabled}
@@ -138,7 +139,7 @@ export function SearchSelect({
           }
         }}
       >
-        <span>{selected?.label ?? "Choose an option"}</span>
+        <span id={id + "-value"}>{selected?.label ?? "Choose an option"}</span>
         <ChevronDown size={16} aria-hidden />
       </button>
       {open && (
