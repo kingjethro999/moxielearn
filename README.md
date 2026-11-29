@@ -50,20 +50,28 @@ Country, indicator and year selectors, the chart, the accessible table and the d
 
 ## Public dataset library
 
-The desk also offers eight World Bank World Development Indicators. The November 16, 2026 release, retrieved November 29, contains **68,025 reported country-year observations across 217 economies**. Each series covers a different subset of places and years. Regional aggregates are excluded. Select a bar to change the observation that will be saved, or open the source rows to inspect the published precision.
+Open **Browse public datasets** on the landing page or visit `/datasets`. Anyone can search by subject or publisher, open a dataset, inspect the country-year chart and download a CSV. Each series has a shareable URL, such as `/datasets?file=wb-lower-secondary-completion.csv`. **Start a project** carries the selected observation and its source into the first field note.
 
-| Area | Indicator | Published unit |
-| --- | --- | --- |
-| Health | Life expectancy at birth | Years |
-| Economy | Real GDP per capita | Constant 2015 US dollars |
-| Energy | Access to electricity | Percent of population |
-| Water | Basic drinking water services | Percent of population |
-| Technology | Individuals using the internet | Percent of population |
-| Agriculture | Cereal yield | Kilograms per hectare |
-| Employment | Unemployment, modeled ILO estimate | Percent of total labor force |
-| Environment | Forest area | Percent of land area |
+The collection has **28 datasets**. Four are the supplied Education Track files. The other **24 World Development Indicators** contain **161,751 reported country-year observations across 217 economies**, from the World Bank’s November 16, 2026 release. Coverage varies by series. Regional aggregates are excluded.
 
-The importer reads the eight official DataBank glossary pages and the WDI bulk release. It preserves the indicator definition, originating organization, unit, license, source link, retrieval time and published values in Neon. The figures, CSV downloads and project notes use the same snapshot. Re-run `pnpm datasets:import` to refresh all eight together. A failed retrieval leaves the previous complete import available. The four original hackathon files are bundled separately. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
+| Subject | Available World Bank series |
+| --- | --- |
+| Education | Public spending on education, lower secondary completion, adult literacy |
+| Employment | Unemployment, youth outside work, education or training |
+| Research | R&D spending as a share of GDP, researchers per million people |
+| Technology | Internet use, fixed broadband subscriptions |
+| Health | Life expectancy, measles immunization, out-of-pocket health spending |
+| Economy | Real GDP per capita, consumer price inflation |
+| Energy | Access to electricity, renewable share of final energy use |
+| Water | Basic drinking water, freshwater stress |
+| Environment | Forest cover |
+| Air quality | Population exposure to PM2.5 |
+| Agriculture | Cereal yield |
+| Demography | Urban population share |
+| Industry | Manufacturing share of GDP |
+| Transport | Air passengers carried by registered airlines |
+
+The importer reads each official DataBank glossary page and the WDI bulk archive. Neon stores the reported values alongside the definition, originating organization, published unit, license, and retrieval date. Select **How this indicator is measured** for those details. Charts, CSV downloads and saved notes all read the same snapshot. Run `pnpm datasets:import` to refresh the series in one transaction. A failed retrieval leaves the previous release available. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators) · [Indicator registry](lib/public-indicators.json)
 
 ![Dataset explorer with a country-year reading](docs/education-explorer.webp)
 
@@ -126,7 +134,7 @@ pnpm build
 pnpm test:smoke
 ```
 
-The smoke check verifies the twelve-dataset catalog, public CSV export, source precision, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
+The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
 
 Run `periderm scan --local` from the project root to review reliability, accessibility and deployment concerns. It writes its findings to `.periderm/last-report.md`. Check reported fetch failures at their call sites, where the reader and model fallback logic lives. Public policies describe how the MVP handles notebook data and copyright requests. [Privacy](app/privacy/page.tsx) · [Terms](app/terms/page.tsx)
 
