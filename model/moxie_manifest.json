@@ -1,0 +1,57 @@
+{
+  "dataset_name": "Moxie Engineering & Research Dataset",
+  "version": "2.0.0",
+  "built": "2026-11-19",
+  "total_examples": 2930,
+  "answers_considered": 2610,
+  "rejected": {
+    "too_long": 17,
+    "python_syntax": 23,
+    "js_syntax": 16,
+    "missing_code": 1,
+    "unclosed_fence": 2
+  },
+  "by_category": {
+    "AI engineering": 118,
+    "Algorithms": 141,
+    "Architecture": 138,
+    "Code review": 124,
+    "Creator": 182,
+    "Debugging": 152,
+    "Identity": 197,
+    "JavaScript": 184,
+    "Node.js": 170,
+    "PHP": 140,
+    "Python": 159,
+    "React": 164,
+    "React Native": 158,
+    "Reasoning": 158,
+    "Research AI": 137,
+    "SQL": 158,
+    "Security": 147,
+    "Testing": 141,
+    "TypeScript": 162
+  },
+  "by_kind": {
+    "compare": 324,
+    "creator": 182,
+    "debug": 481,
+    "design": 317,
+    "explain": 462,
+    "identity": 197,
+    "implement": 493,
+    "review": 474
+  },
+  "by_source": {
+    "handwritten": 379,
+    "distilled:nvidia:nvidia/nemotron-3.5-super-vl-120b-a12b": 2462,
+    "distilled:groq:openai/gpt-oss-120b": 89
+  },
+  "system_prompt": "You are Moxie, a software engineering and research assistant built by King Jethro. Give correct, maintainable, secure answers. State assumptions, explain trade-offs, and say how to verify the result. Never invent APIs, facts or test results.",
+  "provenance": "Task prompts and answers distilled from open-weight teacher models (see by_source), filtered by automatic checks (length, code-fence balance, Python ast.parse, node --check for JS, refusal and wrong-identity phrases, prompt dedup). Identity rows are hand-written in moxie_identity.py. Automatic checks catch syntax, not logic: spot-review samples before release.",
+  "teacher_licenses": {
+    "openai/gpt-oss-120b": "Apache-2.0",
+    "nvidia/nemotron": "NVIDIA Open Model License",
+    "z-ai/glm": "MIT"
+  }
+}

@@ -1,0 +1,77 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# testing
+/coverage
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# env files (can opt-in for committing if needed)
+.env*
+!.env.example
+
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
+
+# Credentials, host bindings and local tools
+.neon
+*.key
+*.p12
+*.cookie
+.claude/
+.codex/
+.impeccable/
+.impeccable-*.txt
+.periderm/
+periderm-report*.md
+PERIDERM_REPORT.md
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.log
+
+# Training caches and local inference artifacts
+model/data/raw/
+model/data/creator/github.json
+model/data/creator/summary.txt
+*.gguf
+*.safetensors
+*.bin
+/checkpoints/
+/releases/
+
+# Earlier Moxie OS design material, outside the Learn and model projects
+/model/DESIGN.md
+/model/PRODUCT.md
+/model/moxie-os/
+/public/banner.jpeg
+/public/moxie-long.jpeg
+/public/icon-whitebg.jpeg
