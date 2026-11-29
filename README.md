@@ -6,7 +6,7 @@ Moxie Learn is a research notebook for the **10alytics Hackathon Education Track
 
 ## Run locally
 
-Use Node.js 24 LTS, pnpm 12.23.0 and a Neon Postgres database. A GPU is unnecessary for the web app.
+Use Node.js 24 LTS, pnpm 12.23.0 and a Neon Postgres database. Refreshing the public dataset collection also uses Python 3 and approximately 300 MB of temporary disk space. A GPU is unnecessary for the web app.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -16,7 +16,7 @@ openssl rand -base64 32
 
 Put the generated value in `NEON_AUTH_COOKIE_SECRET`. Set `DATABASE_URL` to your pooled connection and `DATABASE_URL_UNPOOLED` to the direct connection. Set at least one hosted model key for AI. If you already have a configured `.env`, keep it and put local overrides in `.env.local`. Empty local variables override the corresponding values in `.env`.
 
-On a **new database**, create the five application tables with `pnpm db:push`. The checked workspace already had the expected tables, so it needed no schema change. For email accounts, enable Neon Auth email/password for the same branch, set its base URL, and configure localhost or your deployed HTTPS origin as trusted. Guest notebooks work with Postgres alone. For private file originals, create a private bucket named `uploads` in Neon Object Storage or configure an existing private bucket with `MOXIE_STORAGE_BUCKET`.
+On a **new database**, create the application schema with `pnpm db:push`, then run `pnpm datasets:import`. When upgrading an existing notebook database, run the [chat activity migration](drizzle/0001_chat_activity.sql) in the Neon SQL Editor for that branch before starting the new server. The importer creates its own public snapshots table. The configured hackathon database already has the migration and imported data. For email accounts, enable Neon Auth email/password for the same branch, set its base URL, and configure localhost or your deployed HTTPS origin as trusted. Guest notebooks work with Postgres alone. For private file originals, create a private bucket named `uploads` in Neon Object Storage or configure an existing private bucket with `MOXIE_STORAGE_BUCKET`.
 
 ```sh
 pnpm dev
@@ -27,13 +27,15 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 
 ## Demo in two minutes
 
-1. Open the landing page and select **Try as a guest**. On **My research desk**, open **Data collection**.
-2. Open **Learning quality**, choose **Nigeria** and select **2018** under **Observation year**. The chart reads 5.04 learning-adjusted years. Open **View source rows** to see the full value of 5.0383425. The CSV records the same value in 2020.
+1. On the landing page, scroll to **Who gets the next classroom set?** Hover over or tap the 2018 bar and select **Investigate the 2018 result**. This opens the original observation as a guest.
+2. In the explorer, **Learning-adjusted schooling**, **Nigeria** and **2018** are selected. To change them, open a selector and type part of a name or year. The chart reads 5.04 learning-adjusted years. Open **View source rows** to see the full value of 5.0383425. The CSV records the same value in 2020.
 3. Select **Start a project**, give it a title and create it. Open **Field notes** to find the 2018 observation with its original precision and a link to the CSV. In the **Data explorer**, select **2017** and save the 4.25-year observation for comparison.
-4. In **Conversation**, ask “What can I conclude from the two identical observations, and what would I need to test a shared-textbook pilot?” Turn on **Web research** to search. Open a numbered source reference and save a useful answer to notes.
+4. In **Conversation**, ask “What can I conclude from the two identical observations, and what would I need to test a shared-textbook pilot?” Expand **Research activity** while the answer streams. It shows which search ran, which pages were read, what reached the answer and whether it was saved. Open a numbered reference and save the reply to field notes.
 5. Generate **Flashcards**, a **Practice quiz** or a **Study guide** in the **Study room**. Try revealing a card, answering a question or downloading Markdown. Return to **My desk** to rename or delete the project.
 
 Sign in from the same guest browser to keep its projects under your account. Account projects reopen from another browser. **Forgot password?** requests a recovery code through Neon Auth. A guest who clears the access cookie loses access to those projects. Project creation and note saving also work when a model provider is unavailable.
+
+![Moxie Learn landing page](docs/landing.webp)
 
 ## Supplied data and SDG 12
 
@@ -45,6 +47,31 @@ Sign in from the same guest browser to keep its projects under your account. Acc
 | `out_of_school_children.csv` | Reported male and female counts of people of primary and secondary school age who are out of school |
 
 Country, indicator and year selectors, the chart, the accessible table and the downloadable CSV use the same bundled observations. Saving a measurement reads the value from the source row on the server. When a question names a country in the active dataset, chat can reference its reported series. Blanks stay missing. Counts need denominators before they can be compared as rates. The files can help an educator choose where to investigate reusable books or sustainability curricula. Measuring the impact of that choice would require a baseline, a follow-up and evidence of which resources learners received. [Datasets](public/datasets)
+
+## Public dataset library
+
+The desk also offers eight World Bank World Development Indicators. The November 16, 2026 release, retrieved November 29, contains **68,025 reported country-year observations across 217 economies**. Each series covers a different subset of places and years. Regional aggregates are excluded. Select a bar to change the observation that will be saved, or open the source rows to inspect the published precision.
+
+| Area | Indicator | Published unit |
+| --- | --- | --- |
+| Health | Life expectancy at birth | Years |
+| Economy | Real GDP per capita | Constant 2015 US dollars |
+| Energy | Access to electricity | Percent of population |
+| Water | Basic drinking water services | Percent of population |
+| Technology | Individuals using the internet | Percent of population |
+| Agriculture | Cereal yield | Kilograms per hectare |
+| Employment | Unemployment, modeled ILO estimate | Percent of total labor force |
+| Environment | Forest area | Percent of land area |
+
+The importer reads the eight official DataBank glossary pages and the WDI bulk release. It preserves the indicator definition, originating organization, unit, license, source link, retrieval time and published values in Neon. The figures, CSV downloads and project notes use the same snapshot. Re-run `pnpm datasets:import` to refresh all eight together. A failed retrieval leaves the previous complete import available. The four original hackathon files are bundled separately. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators)
+
+![Dataset explorer with a country-year reading](docs/education-explorer.webp)
+
+## Asking a question with files
+
+Select **Attach files** above the send button. Add up to ten PDFs, CSVs, TSVs, text, Markdown, JSON, supported images or audio files per message, up to 20 MiB each. The tray shows each filename and its progress. Open a preview, remove an item with its × button, or retry a failed upload. Image and audio attachments can take longer while the configured provider reads or transcribes them. Files already saved remain accessible in **Source library** when removed from a message.
+
+Every submitted chat message starts a web search and attempts to read relevant public pages. **Research activity** shows actual search, page reading, evidence preparation, generation and save events, with timings and partial failures. The source references distinguish extracted text from search snippets. Reopen the conversation to inspect the same activity or follow an attachment back to its project. Search queries are built from the submitted message. Attached file contents are sent to the configured analysis or inference providers as required.
 
 ## Application and services
 
@@ -93,12 +120,13 @@ The GGUF SHA-256 is `d3082c860a302e58c680e465efa84ae98f3b656b4302f9146ba0c86b9b6
 
 ```sh
 pnpm lint
+node --test scripts/chat-research.test.mjs
 pnpm build
 # With the app running and a test database configured:
 pnpm test:smoke
 ```
 
-The smoke check creates two guest identities and one disposable project, verifies the education data and project isolation, edits a note and removes its test project. Set `MOXIE_TEST_ORIGIN` to check another local port. It makes no model calls.
+The smoke check verifies the twelve-dataset catalog, public CSV export, source precision, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
 
 Run `periderm scan --local` from the project root to review reliability, accessibility and deployment concerns. It writes its findings to `.periderm/last-report.md`. Check reported fetch failures at their call sites, where the reader and model fallback logic lives. Public policies describe how the MVP handles notebook data and copyright requests. [Privacy](app/privacy/page.tsx) · [Terms](app/terms/page.tsx)
 
