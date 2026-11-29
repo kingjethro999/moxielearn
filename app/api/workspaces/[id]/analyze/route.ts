@@ -33,10 +33,7 @@ export async function POST(
     eq(workspaceSources.id, sourceId),
     eq(workspaceSources.workspaceId, id),
   );
-  const [source] = await db
-    .select()
-    .from(workspaceSources)
-    .where(scope);
+  const [source] = await db.select().from(workspaceSources).where(scope);
   if (!source?.storageKey || source.sourceType !== "image")
     return Response.json(
       { error: "Choose an uploaded image." },
@@ -77,22 +74,25 @@ export async function POST(
         maxRetries: 0,
         timeout: 45000,
       });
-      const r = await client.chat.completions.create({
-        model: p.model,
-        max_tokens: 1300,
-        messages: [
-          {
-            role: "user",
-            content: [
-              {
-                type: "text",
-                text: "Describe the visual evidence for a student's notebook. Transcribe legible labels and mark uncertain details.",
-              },
-              { type: "image_url", image_url: { url: image } },
-            ],
-          },
-        ],
-      }, { signal: req.signal });
+      const r = await client.chat.completions.create(
+        {
+          model: p.model,
+          max_tokens: 1300,
+          messages: [
+            {
+              role: "user",
+              content: [
+                {
+                  type: "text",
+                  text: "Describe the visual evidence for a student's notebook. Transcribe legible labels and mark uncertain details.",
+                },
+                { type: "image_url", image_url: { url: image } },
+              ],
+            },
+          ],
+        },
+        { signal: req.signal },
+      );
       const analysis = r.choices[0]?.message.content?.trim();
       if (!analysis) continue;
       const [updated] = await db
@@ -110,7 +110,8 @@ export async function POST(
         .returning();
       if (updated) return savedAnalysis(updated);
       const [winner] = await db.select().from(workspaceSources).where(scope);
-      return winner ? savedAnalysis(winner)
+      return winner
+        ? savedAnalysis(winner)
         : Response.json({ error: "Source removed." }, { status: 404 });
     } catch {
       /* Try the next configured vision model. */

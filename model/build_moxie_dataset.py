@@ -62,79 +62,275 @@ MANIFEST_FILE = ROOT / "moxie_manifest.json"
 # Topics. Each category lists concrete topics and the language(s) that fit.
 # ---------------------------------------------------------------------------
 CATEGORIES = {
-    "JavaScript": ("javascript", [
-        "async/await vs promise chains", "array reduce/map/filter pipelines", "destructuring and spread pitfalls",
-        "fetch with timeouts, retries and AbortController", "the event loop, microtasks and macrotasks",
-        "closures and scope bugs in loops", "ESM vs CommonJS interop", "debounce and throttle",
-        "Date and timezone handling", "deep clone vs structuredClone", "regular expressions for validation",
-        "error handling and custom Error classes"]),
-    "TypeScript": ("typescript", [
-        "generics with constraints", "discriminated unions and exhaustive switch", "Pick/Omit/Partial/Record",
-        "mapped and template literal types", "conditional types and infer", "type guards and assertion functions",
-        "interface vs type alias", "typing API responses with zod or runtime validation", "strict null checks migration",
-        "typing React props and events"]),
-    "React": ("tsx", [
-        "useEffect dependencies and cleanup", "useMemo/useCallback: when they help and when they don't",
-        "custom hooks for data fetching", "Context vs prop drilling vs a state library", "React.memo and rerender debugging",
-        "controlled vs uncontrolled forms", "list keys and reconciliation bugs", "race conditions in effects",
-        "error boundaries", "code splitting with lazy and Suspense", "accessible modals and focus management"]),
-    "React Native": ("tsx", [
-        "FlatList performance", "AsyncStorage vs secure storage for tokens", "safe areas and keyboard avoiding",
-        "React Navigation stacks, tabs and deep links", "image caching and memory", "push notifications with Expo",
-        "offline-first data sync", "platform-specific code", "Reanimated vs the Animated API", "debugging release-only crashes"]),
-    "Node.js": ("javascript", [
-        "Express middleware ordering", "streaming large files", "Buffer and encoding bugs", "cluster vs worker_threads",
-        "async errors in Express routes", "environment configuration and secrets", "graceful shutdown",
-        "rate limiting an API", "file uploads safely", "background jobs with a queue", "structured logging"]),
-    "Python": ("python", [
-        "asyncio gather, tasks and cancellation", "context managers", "decorators", "generators and itertools",
-        "FastAPI request validation and dependency injection", "pandas groupby, merge and performance",
-        "type hints, Protocol and TypedDict", "dataclasses vs pydantic", "packaging and virtual environments",
-        "subprocess safely", "logging configuration", "pytest fixtures and parametrize"]),
-    "PHP": ("php", [
-        "PDO prepared statements", "Composer autoloading", "Laravel service container and providers",
-        "PSR-12 and PSR-4", "traits vs inheritance", "password_hash and password_verify", "session security and fixation",
-        "Laravel Eloquent N+1 queries", "file upload validation", "building a small REST API in plain PHP"]),
-    "SQL": ("sql", [
-        "B-tree index design and composite index order", "joins vs subqueries vs EXISTS", "transaction isolation levels",
-        "reading EXPLAIN plans", "window functions", "recursive CTEs", "normalization vs denormalization",
-        "pagination: offset vs keyset", "deadlocks", "schema migrations without downtime", "MySQL vs PostgreSQL differences"]),
-    "Architecture": ("text", [
-        "monolith vs microservices for a small team", "event-driven architecture and idempotency", "domain-driven design boundaries",
-        "repository pattern trade-offs", "API gateway and BFF", "caching with Redis and invalidation", "REST vs GraphQL vs tRPC",
-        "designing a multi-tenant SaaS schema", "background processing and retries", "choosing Firebase vs Supabase vs own backend"]),
-    "Security": ("text", [
-        "OAuth2 authorization code + PKCE", "JWT vs session cookies", "XSS prevention", "SQL injection", "CORS misconfiguration",
-        "rate limiting and brute-force protection", "encryption at rest and key management", "CSRF", "secrets in frontend bundles",
-        "SSRF", "dependency supply-chain risk", "secure file uploads"]),
-    "Testing": ("javascript", [
-        "unit tests with Jest or Vitest", "pytest", "integration tests with a real database", "Playwright end-to-end tests",
-        "mocking vs fakes", "test-driven development", "flaky tests", "testing React components with Testing Library",
-        "CI pipelines for tests", "what code coverage does and doesn't tell you"]),
-    "Algorithms": ("python", [
-        "Big-O analysis of real code", "sorting choices", "BFS/DFS on trees and graphs", "hash maps and collisions",
-        "dynamic programming", "Dijkstra and shortest paths", "linked lists", "binary search variants", "two pointers and sliding window",
-        "heaps and top-k", "tries"]),
-    "Debugging": ("text", [
-        "memory leaks in Node and the browser", "race conditions", "reading logs and traces", "Chrome DevTools performance profiling",
-        "remote debugging", "reading stack traces", "heisenbugs", "bisecting with git bisect", "CORS errors", "works locally but fails in production"]),
-    "Code review": ("text", [
-        "spotting N+1 queries", "suggesting cleaner abstractions", "security issues in a diff", "naming and readability",
-        "error handling gaps", "over-engineering", "refactoring legacy code safely", "reviewing tests", "API design in a PR"]),
-    "AI engineering": ("python", [
-        "tool calling with JSON schemas", "validating LLM output", "prompt design for code generation", "evaluating generated code",
-        "sandboxing model-generated code", "human-in-the-loop approval", "prompt injection defense", "RAG pipelines",
-        "streaming responses to a UI", "cost and latency budgeting", "fine-tuning vs RAG vs prompting"]),
-    "Research AI": ("python", [
-        "designing a web research agent loop", "search APIs (Tavily, You.com) vs scraping", "scraping JS-heavy sites (Firecrawl, Playwright)",
-        "embeddings and semantic search (Jina)", "chunking strategies", "query expansion and multi-hop search",
-        "cross-checking conflicting sources", "citation tracking", "context-window management", "hallucination detection",
-        "structured extraction from messy HTML", "rate limits, retries and caching for crawlers", "tracing agents with Langfuse",
-        "writing a research report from findings"]),
-    "Reasoning": ("text", [
-        "breaking an ambiguous request into steps", "checking an answer by an independent method", "estimating with Fermi reasoning",
-        "finding the flaw in an argument", "constraint puzzles", "probability and expected value", "choosing between designs under uncertainty",
-        "planning a multi-step migration", "logic in code (invariants, pre/postconditions)", "explaining a bug's root cause from symptoms"]),
+    "JavaScript": (
+        "javascript",
+        [
+            "async/await vs promise chains",
+            "array reduce/map/filter pipelines",
+            "destructuring and spread pitfalls",
+            "fetch with timeouts, retries and AbortController",
+            "the event loop, microtasks and macrotasks",
+            "closures and scope bugs in loops",
+            "ESM vs CommonJS interop",
+            "debounce and throttle",
+            "Date and timezone handling",
+            "deep clone vs structuredClone",
+            "regular expressions for validation",
+            "error handling and custom Error classes",
+        ],
+    ),
+    "TypeScript": (
+        "typescript",
+        [
+            "generics with constraints",
+            "discriminated unions and exhaustive switch",
+            "Pick/Omit/Partial/Record",
+            "mapped and template literal types",
+            "conditional types and infer",
+            "type guards and assertion functions",
+            "interface vs type alias",
+            "typing API responses with zod or runtime validation",
+            "strict null checks migration",
+            "typing React props and events",
+        ],
+    ),
+    "React": (
+        "tsx",
+        [
+            "useEffect dependencies and cleanup",
+            "useMemo/useCallback: when they help and when they don't",
+            "custom hooks for data fetching",
+            "Context vs prop drilling vs a state library",
+            "React.memo and rerender debugging",
+            "controlled vs uncontrolled forms",
+            "list keys and reconciliation bugs",
+            "race conditions in effects",
+            "error boundaries",
+            "code splitting with lazy and Suspense",
+            "accessible modals and focus management",
+        ],
+    ),
+    "React Native": (
+        "tsx",
+        [
+            "FlatList performance",
+            "AsyncStorage vs secure storage for tokens",
+            "safe areas and keyboard avoiding",
+            "React Navigation stacks, tabs and deep links",
+            "image caching and memory",
+            "push notifications with Expo",
+            "offline-first data sync",
+            "platform-specific code",
+            "Reanimated vs the Animated API",
+            "debugging release-only crashes",
+        ],
+    ),
+    "Node.js": (
+        "javascript",
+        [
+            "Express middleware ordering",
+            "streaming large files",
+            "Buffer and encoding bugs",
+            "cluster vs worker_threads",
+            "async errors in Express routes",
+            "environment configuration and secrets",
+            "graceful shutdown",
+            "rate limiting an API",
+            "file uploads safely",
+            "background jobs with a queue",
+            "structured logging",
+        ],
+    ),
+    "Python": (
+        "python",
+        [
+            "asyncio gather, tasks and cancellation",
+            "context managers",
+            "decorators",
+            "generators and itertools",
+            "FastAPI request validation and dependency injection",
+            "pandas groupby, merge and performance",
+            "type hints, Protocol and TypedDict",
+            "dataclasses vs pydantic",
+            "packaging and virtual environments",
+            "subprocess safely",
+            "logging configuration",
+            "pytest fixtures and parametrize",
+        ],
+    ),
+    "PHP": (
+        "php",
+        [
+            "PDO prepared statements",
+            "Composer autoloading",
+            "Laravel service container and providers",
+            "PSR-12 and PSR-4",
+            "traits vs inheritance",
+            "password_hash and password_verify",
+            "session security and fixation",
+            "Laravel Eloquent N+1 queries",
+            "file upload validation",
+            "building a small REST API in plain PHP",
+        ],
+    ),
+    "SQL": (
+        "sql",
+        [
+            "B-tree index design and composite index order",
+            "joins vs subqueries vs EXISTS",
+            "transaction isolation levels",
+            "reading EXPLAIN plans",
+            "window functions",
+            "recursive CTEs",
+            "normalization vs denormalization",
+            "pagination: offset vs keyset",
+            "deadlocks",
+            "schema migrations without downtime",
+            "MySQL vs PostgreSQL differences",
+        ],
+    ),
+    "Architecture": (
+        "text",
+        [
+            "monolith vs microservices for a small team",
+            "event-driven architecture and idempotency",
+            "domain-driven design boundaries",
+            "repository pattern trade-offs",
+            "API gateway and BFF",
+            "caching with Redis and invalidation",
+            "REST vs GraphQL vs tRPC",
+            "designing a multi-tenant SaaS schema",
+            "background processing and retries",
+            "choosing Firebase vs Supabase vs own backend",
+        ],
+    ),
+    "Security": (
+        "text",
+        [
+            "OAuth2 authorization code + PKCE",
+            "JWT vs session cookies",
+            "XSS prevention",
+            "SQL injection",
+            "CORS misconfiguration",
+            "rate limiting and brute-force protection",
+            "encryption at rest and key management",
+            "CSRF",
+            "secrets in frontend bundles",
+            "SSRF",
+            "dependency supply-chain risk",
+            "secure file uploads",
+        ],
+    ),
+    "Testing": (
+        "javascript",
+        [
+            "unit tests with Jest or Vitest",
+            "pytest",
+            "integration tests with a real database",
+            "Playwright end-to-end tests",
+            "mocking vs fakes",
+            "test-driven development",
+            "flaky tests",
+            "testing React components with Testing Library",
+            "CI pipelines for tests",
+            "what code coverage does and doesn't tell you",
+        ],
+    ),
+    "Algorithms": (
+        "python",
+        [
+            "Big-O analysis of real code",
+            "sorting choices",
+            "BFS/DFS on trees and graphs",
+            "hash maps and collisions",
+            "dynamic programming",
+            "Dijkstra and shortest paths",
+            "linked lists",
+            "binary search variants",
+            "two pointers and sliding window",
+            "heaps and top-k",
+            "tries",
+        ],
+    ),
+    "Debugging": (
+        "text",
+        [
+            "memory leaks in Node and the browser",
+            "race conditions",
+            "reading logs and traces",
+            "Chrome DevTools performance profiling",
+            "remote debugging",
+            "reading stack traces",
+            "heisenbugs",
+            "bisecting with git bisect",
+            "CORS errors",
+            "works locally but fails in production",
+        ],
+    ),
+    "Code review": (
+        "text",
+        [
+            "spotting N+1 queries",
+            "suggesting cleaner abstractions",
+            "security issues in a diff",
+            "naming and readability",
+            "error handling gaps",
+            "over-engineering",
+            "refactoring legacy code safely",
+            "reviewing tests",
+            "API design in a PR",
+        ],
+    ),
+    "AI engineering": (
+        "python",
+        [
+            "tool calling with JSON schemas",
+            "validating LLM output",
+            "prompt design for code generation",
+            "evaluating generated code",
+            "sandboxing model-generated code",
+            "human-in-the-loop approval",
+            "prompt injection defense",
+            "RAG pipelines",
+            "streaming responses to a UI",
+            "cost and latency budgeting",
+            "fine-tuning vs RAG vs prompting",
+        ],
+    ),
+    "Research AI": (
+        "python",
+        [
+            "designing a web research agent loop",
+            "search APIs (Tavily, You.com) vs scraping",
+            "scraping JS-heavy sites (Firecrawl, Playwright)",
+            "embeddings and semantic search (Jina)",
+            "chunking strategies",
+            "query expansion and multi-hop search",
+            "cross-checking conflicting sources",
+            "citation tracking",
+            "context-window management",
+            "hallucination detection",
+            "structured extraction from messy HTML",
+            "rate limits, retries and caching for crawlers",
+            "tracing agents with Langfuse",
+            "writing a research report from findings",
+        ],
+    ),
+    "Reasoning": (
+        "text",
+        [
+            "breaking an ambiguous request into steps",
+            "checking an answer by an independent method",
+            "estimating with Fermi reasoning",
+            "finding the flaw in an argument",
+            "constraint puzzles",
+            "probability and expected value",
+            "choosing between designs under uncertainty",
+            "planning a multi-step migration",
+            "logic in code (invariants, pre/postconditions)",
+            "explaining a bug's root cause from symptoms",
+        ],
+    ),
 }
 
 TASK_KINDS = [
@@ -149,6 +345,7 @@ TASK_KINDS = [
 # ---------------------------------------------------------------------------
 # Teacher providers (OpenAI-compatible chat endpoints)
 # ---------------------------------------------------------------------------
+
 
 def load_env(path=ROOT / ".env"):
     if not path.exists():
@@ -178,12 +375,20 @@ class Provider:
     def chat(self, messages, max_tokens, temperature):
         r = requests.post(
             f"{self.base_url}/chat/completions",
-            headers={"Authorization": f"Bearer {self.key}", "Content-Type": "application/json"},
+            headers={
+                "Authorization": f"Bearer {self.key}",
+                "Content-Type": "application/json",
+            },
             # Both teachers are reasoning models whose hidden thinking counts
             # toward max_tokens, so leave generous headroom; the style prompt
             # keeps the visible answer short.
-            json={"model": self.model, "messages": messages, "max_tokens": max(max_tokens, 8000),
-                  "temperature": temperature, **self.extra},
+            json={
+                "model": self.model,
+                "messages": messages,
+                "max_tokens": max(max_tokens, 8000),
+                "temperature": temperature,
+                **self.extra,
+            },
             timeout=180,
         )
         if r.status_code == 429 or r.status_code >= 500:
@@ -205,17 +410,36 @@ class Provider:
 
 def make_providers(only=None):
     ps = [
-        Provider("groq", "https://api.groq.com/openai/v1", "GROQ_API_KEY", "GROQ_MODEL", "openai/gpt-oss-120b",
-                 extra={"reasoning_effort": "medium"}),
-        Provider("nvidia", os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"),
-                 "NVIDIA_API_KEY", "NVIDIA_MODEL", "nvidia/nemotron-3.5-super-vl-120b-a12b"),
-        Provider("openrouter", "https://openrouter.ai/api/v1", "OPENROUTER_API_KEY", "OPENROUTER_MODEL", "z-ai/glm-5.3-prime"),
+        Provider(
+            "groq",
+            "https://api.groq.com/openai/v1",
+            "GROQ_API_KEY",
+            "GROQ_MODEL",
+            "openai/gpt-oss-120b",
+            extra={"reasoning_effort": "medium"},
+        ),
+        Provider(
+            "nvidia",
+            os.environ.get("NVIDIA_BASE_URL", "https://integrate.api.nvidia.com/v1"),
+            "NVIDIA_API_KEY",
+            "NVIDIA_MODEL",
+            "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        ),
+        Provider(
+            "openrouter",
+            "https://openrouter.ai/api/v1",
+            "OPENROUTER_API_KEY",
+            "OPENROUTER_MODEL",
+            "z-ai/glm-5.3-prime",
+        ),
     ]
     ps = [p for p in ps if p.key]
     if only:
         ps = [p for p in ps if p.name in only]
     if not ps:
-        sys.exit("No teacher provider keys found in .env (GROQ_API_KEY / NVIDIA_API_KEY / OPENROUTER_API_KEY).")
+        sys.exit(
+            "No teacher provider keys found in .env (GROQ_API_KEY / NVIDIA_API_KEY / OPENROUTER_API_KEY)."
+        )
     return ps
 
 
@@ -242,6 +466,7 @@ def ask(providers, messages, max_tokens=2500, temperature=0.7, attempts=6):
 # helpers
 # ---------------------------------------------------------------------------
 
+
 def read_jsonl(path):
     if not path.exists():
         return []
@@ -258,6 +483,7 @@ def read_jsonl(path):
 
 _write_lock = threading.Lock()
 
+
 def append_jsonl(path, obj):
     path.parent.mkdir(parents=True, exist_ok=True)
     with _write_lock, path.open("a", encoding="utf-8") as f:
@@ -273,7 +499,7 @@ def extract_json_array(text):
     start, end = text.find("["), text.rfind("]")
     if start == -1 or end == -1:
         raise ValueError("no JSON array in response")
-    return json.loads(text[start:end + 1])
+    return json.loads(text[start : end + 1])
 
 
 # ---------------------------------------------------------------------------
@@ -303,15 +529,32 @@ Return ONLY a JSON array of objects: [{{"kind": "implement|debug|review|explain|
 def stage_tasks(args, providers):
     existing = read_jsonl(TASKS_FILE)
     done_topics = {(t["category"], t["topic"]) for t in existing}
-    jobs = [(c, lang, t) for c, (lang, topics) in CATEGORIES.items() for t in topics if (c, t) not in done_topics]
-    print(f"topics total={sum(len(v[1]) for v in CATEGORIES.values())} already done={len(done_topics)} to do={len(jobs)}")
+    jobs = [
+        (c, lang, t)
+        for c, (lang, topics) in CATEGORIES.items()
+        for t in topics
+        if (c, t) not in done_topics
+    ]
+    print(
+        f"topics total={sum(len(v[1]) for v in CATEGORIES.values())} already done={len(done_topics)} to do={len(jobs)}"
+    )
 
     def run(job):
         c, lang, t = job
-        prompt = TASK_PROMPT.format(category=c, topic=t, lang=lang, n=args.per_topic,
-                                    kinds="\n".join(f"- {k}" for k in TASK_KINDS))
+        prompt = TASK_PROMPT.format(
+            category=c,
+            topic=t,
+            lang=lang,
+            n=args.per_topic,
+            kinds="\n".join(f"- {k}" for k in TASK_KINDS),
+        )
         for _ in range(3):
-            text, teacher = ask(providers, [{"role": "user", "content": prompt}], max_tokens=6000, temperature=0.9)
+            text, teacher = ask(
+                providers,
+                [{"role": "user", "content": prompt}],
+                max_tokens=6000,
+                temperature=0.9,
+            )
             try:
                 items = extract_json_array(text)
                 break
@@ -324,8 +567,18 @@ def stage_tasks(args, providers):
             p = (it.get("prompt") or "").strip() if isinstance(it, dict) else ""
             if len(p) < 25:
                 continue
-            append_jsonl(TASKS_FILE, {"task_id": h(c + t + p), "category": c, "topic": t, "lang": lang,
-                                      "kind": it.get("kind", "?"), "prompt": p, "teacher": teacher})
+            append_jsonl(
+                TASKS_FILE,
+                {
+                    "task_id": h(c + t + p),
+                    "category": c,
+                    "topic": t,
+                    "lang": lang,
+                    "kind": it.get("kind", "?"),
+                    "prompt": p,
+                    "teacher": teacher,
+                },
+            )
             n += 1
         return c, t, n
 
@@ -368,11 +621,18 @@ def stage_answers(args, providers):
     count = [0]
 
     def run(t):
-        text, teacher = ask(providers, [
-            {"role": "system", "content": ANSWER_STYLE},
-            {"role": "user", "content": t["prompt"]},
-        ], max_tokens=3000, temperature=0.4)
-        append_jsonl(ANSWERS_FILE, {"task_id": t["task_id"], "answer": text, "teacher": teacher})
+        text, teacher = ask(
+            providers,
+            [
+                {"role": "system", "content": ANSWER_STYLE},
+                {"role": "user", "content": t["prompt"]},
+            ],
+            max_tokens=3000,
+            temperature=0.4,
+        )
+        append_jsonl(
+            ANSWERS_FILE, {"task_id": t["task_id"], "answer": text, "teacher": teacher}
+        )
         return t
 
     with ThreadPoolExecutor(args.workers) as ex:
@@ -383,7 +643,10 @@ def stage_answers(args, providers):
                 count[0] += 1
                 if count[0] % 25 == 0 or count[0] == len(todo):
                     rate = count[0] / max(1, time.time() - started) * 60
-                    print(f"  answered {count[0]}/{len(todo)}  ({rate:.1f}/min)", flush=True)
+                    print(
+                        f"  answered {count[0]}/{len(todo)}  ({rate:.1f}/min)",
+                        flush=True,
+                    )
             except Exception as e:  # noqa: BLE001
                 print("  answer failed:", e, flush=True)
 
@@ -394,10 +657,26 @@ def stage_answers(args, providers):
 
 FENCE = re.compile(r"```([\w+#.-]*)[^\n]*\n(.*?)```", re.S)
 BAD_PHRASES = [
-    "as an ai language model", "i'm chatgpt", "i am chatgpt", "developed by openai", "created by openai",
-    "made by anthropic", "i am claude", "i'm claude", "i am gemini", "i'm gemini", "i am qwen", "i'm qwen",
-    "trained by google", "i am nemotron", "i'm nemotron", "i'm glm", "generic code for", "generic explanation",
-    "i cannot help with", "i can't help with that",
+    "as an ai language model",
+    "i'm chatgpt",
+    "i am chatgpt",
+    "developed by openai",
+    "created by openai",
+    "made by anthropic",
+    "i am claude",
+    "i'm claude",
+    "i am gemini",
+    "i'm gemini",
+    "i am qwen",
+    "i'm qwen",
+    "trained by google",
+    "i am nemotron",
+    "i'm nemotron",
+    "i'm glm",
+    "generic code for",
+    "generic explanation",
+    "i cannot help with",
+    "i can't help with that",
 ]
 NODE = None
 
@@ -406,7 +685,12 @@ def node_bin():
     global NODE
     if NODE is None:
         try:
-            NODE = subprocess.run(["bash", "-lc", "command -v node"], capture_output=True, text=True).stdout.strip() or ""
+            NODE = (
+                subprocess.run(
+                    ["bash", "-lc", "command -v node"], capture_output=True, text=True
+                ).stdout.strip()
+                or ""
+            )
         except Exception:  # noqa: BLE001
             NODE = ""
     return NODE
@@ -432,7 +716,9 @@ def check_js(code):
             f.write(code)
             path = f.name
         try:
-            r = subprocess.run([nb, "--check", path], capture_output=True, text=True, timeout=10)
+            r = subprocess.run(
+                [nb, "--check", path], capture_output=True, text=True, timeout=10
+            )
             if r.returncode == 0:
                 return True
         finally:
@@ -484,19 +770,26 @@ def stage_build(args, _providers=None):
         why = quality(t, a["answer"])
         if why:
             reasons[why.split(":")[0]] = reasons.get(why.split(":")[0], 0) + 1
-            append_jsonl(REJECTS_FILE, {"task_id": t["task_id"], "reason": why, "prompt": t["prompt"][:300]})
+            append_jsonl(
+                REJECTS_FILE,
+                {"task_id": t["task_id"], "reason": why, "prompt": t["prompt"][:300]},
+            )
             continue
         seen_prompts.add(key)
-        rows.append({
-            "id": f"{t['category'].lower().replace(' ', '_')}_{t['task_id']}",
-            "category": t["category"], "topic": t["topic"], "kind": t["kind"],
-            "source": f"distilled:{a['teacher']}",
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": t["prompt"]},
-                {"role": "assistant", "content": a["answer"].strip()},
-            ],
-        })
+        rows.append(
+            {
+                "id": f"{t['category'].lower().replace(' ', '_')}_{t['task_id']}",
+                "category": t["category"],
+                "topic": t["topic"],
+                "kind": t["kind"],
+                "source": f"distilled:{a['teacher']}",
+                "messages": [
+                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "user", "content": t["prompt"]},
+                    {"role": "assistant", "content": a["answer"].strip()},
+                ],
+            }
+        )
 
     ident = identity_rows() + creator_rows()
     for i, r in enumerate(ident):
@@ -537,18 +830,44 @@ def stage_build(args, _providers=None):
             "z-ai/glm": "MIT",
         },
     }
-    MANIFEST_FILE.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(json.dumps({k: manifest[k] for k in ("total_examples", "answers_considered", "rejected", "by_category")}, indent=2))
+    MANIFEST_FILE.write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                k: manifest[k]
+                for k in (
+                    "total_examples",
+                    "answers_considered",
+                    "rejected",
+                    "by_category",
+                )
+            },
+            indent=2,
+        )
+    )
     print(f"wrote {OUT_FILE} and {MANIFEST_FILE}")
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("stage", choices=["tasks", "answers", "build", "all"])
-    ap.add_argument("--per-topic", type=int, default=16, help="tasks per topic (default 16; ~180 topics)")
+    ap.add_argument(
+        "--per-topic",
+        type=int,
+        default=16,
+        help="tasks per topic (default 16; ~180 topics)",
+    )
     ap.add_argument("--workers", type=int, default=4)
-    ap.add_argument("--limit", type=int, default=0, help="answer at most N tasks this run")
-    ap.add_argument("--providers", default="", help="comma list to restrict: groq,nvidia,openrouter")
+    ap.add_argument(
+        "--limit", type=int, default=0, help="answer at most N tasks this run"
+    )
+    ap.add_argument(
+        "--providers", default="", help="comma list to restrict: groq,nvidia,openrouter"
+    )
     args = ap.parse_args()
 
     load_env()

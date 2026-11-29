@@ -171,9 +171,15 @@ export function ProjectData({
   useEffect(() => {
     let current = true;
     request<ProjectDatasetList>(base)
-      .then((result) => { if (current) setList(result); })
-      .catch((e) => { if (current) setError(message(e)); });
-    return () => { current = false; };
+      .then((result) => {
+        if (current) setList(result);
+      })
+      .catch((e) => {
+        if (current) setError(message(e));
+      });
+    return () => {
+      current = false;
+    };
   }, [base, revision]);
   async function apply(
     input:

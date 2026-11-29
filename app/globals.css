@@ -43,20 +43,44 @@ body {
 .md > * + * {
   margin-top: 0.75em;
 }
-.md h1, .md h2, .md h3, .md h4 {
+.md h1,
+.md h2,
+.md h3,
+.md h4 {
   font-weight: 600;
   letter-spacing: -0.01em;
   margin-top: 1.25em;
 }
-.md h1 { font-size: 1.25rem; }
-.md h2 { font-size: 1.1rem; }
-.md h3 { font-size: 1rem; }
-.md p { margin-top: 0.6em; }
-.md ul, .md ol { padding-left: 1.4em; }
-.md ul { list-style: disc; }
-.md ol { list-style: decimal; }
-.md li + li { margin-top: 0.25em; }
-.md a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px; }
+.md h1 {
+  font-size: 1.25rem;
+}
+.md h2 {
+  font-size: 1.1rem;
+}
+.md h3 {
+  font-size: 1rem;
+}
+.md p {
+  margin-top: 0.6em;
+}
+.md ul,
+.md ol {
+  padding-left: 1.4em;
+}
+.md ul {
+  list-style: disc;
+}
+.md ol {
+  list-style: decimal;
+}
+.md li + li {
+  margin-top: 0.25em;
+}
+.md a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 .md code {
   font-family: var(--font-mono);
   font-size: 0.82em;
@@ -89,13 +113,25 @@ body {
   width: 100%;
   font-size: 0.85rem;
 }
-.md th, .md td {
+.md th,
+.md td {
   border: 1px solid var(--color-line);
   padding: 0.4em 0.7em;
   text-align: left;
 }
-.md th { background: var(--color-subtle); font-weight: 600; }
-.md hr { border: none; border-top: 1px solid var(--color-line); margin: 1.25em 0; }
+.md th {
+  background: var(--color-subtle);
+  font-weight: 600;
+}
+.md hr {
+  border: none;
+  border-top: 1px solid var(--color-line);
+  margin: 1.25em 0;
+}
 
 /* KaTeX display math breathing room */
-.katex-display { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }
+.katex-display {
+  margin: 0.9em 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+}

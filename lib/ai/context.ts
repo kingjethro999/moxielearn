@@ -362,10 +362,15 @@ export async function gatherStudyContext(id: string) {
     db
       .select()
       .from(workspaceMessages)
-      .where(and(
-        eq(workspaceMessages.workspaceId, id),
-        or(isNull(workspaceMessages.runStatus), eq(workspaceMessages.runStatus, "complete")),
-      ))
+      .where(
+        and(
+          eq(workspaceMessages.workspaceId, id),
+          or(
+            isNull(workspaceMessages.runStatus),
+            eq(workspaceMessages.runStatus, "complete"),
+          ),
+        ),
+      )
       .orderBy(desc(workspaceMessages.createdAt))
       .limit(12),
   ]);

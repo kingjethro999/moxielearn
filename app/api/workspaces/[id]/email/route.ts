@@ -14,7 +14,10 @@ export async function POST(
     return Response.json({ error: "Project not found." }, { status: 404 });
   if (viewer?.kind !== "account" || !viewer.email)
     return Response.json(
-      { error: "Use a verified account email for delivery, or download Markdown." },
+      {
+        error:
+          "Use a verified account email for delivery, or download Markdown.",
+      },
       { status: 403 },
     );
   if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD)

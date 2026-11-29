@@ -75,8 +75,12 @@ export const workspaces = pgTable(
     description: text("description").notNull().default(""),
     outline: jsonb("outline").$type<WorkspaceOutline | null>().default(null),
     activeDataset: text("active_dataset"),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [index("workspaces_owner_idx").on(t.ownerId)],
 );
@@ -126,9 +130,14 @@ export const workspaceSources = pgTable(
     content: text("content").notNull(),
     excerpt: text("excerpt").notNull().default(""),
     storageKey: text("storage_key"),
-    metadata: jsonb("metadata").$type<Record<string, unknown>>().default({}).notNull(),
+    metadata: jsonb("metadata")
+      .$type<Record<string, unknown>>()
+      .default({})
+      .notNull(),
     pinned: boolean("pinned").default(true).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [index("sources_workspace_idx").on(t.workspaceId)],
 );
@@ -144,8 +153,12 @@ export const workspaceNotes = pgTable(
     content: text("content").notNull(),
     tags: jsonb("tags").$type<string[]>().default([]).notNull(),
     pinned: boolean("pinned").default(true).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [index("notes_workspace_idx").on(t.workspaceId)],
 );
@@ -160,7 +173,9 @@ export const studyArtifacts = pgTable(
     kind: text("kind").notNull(), // "flashcards" | "quiz" | "guide"
     title: text("title").notNull(),
     payload: jsonb("payload").$type<StudyPayload>().notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
   (t) => [index("study_workspace_idx").on(t.workspaceId)],
 );

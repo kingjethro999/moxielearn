@@ -1075,9 +1075,15 @@ textarea {
   color: var(--secondary);
   font: 11px/1.4 var(--font-geist-mono);
 }
-.chart-years span { justify-self: center; }
-.chart-years[data-dense="true"] span:first-child { justify-self: start; }
-.chart-years[data-dense="true"] span:last-child { justify-self: end; }
+.chart-years span {
+  justify-self: center;
+}
+.chart-years[data-dense="true"] span:first-child {
+  justify-self: start;
+}
+.chart-years[data-dense="true"] span:last-child {
+  justify-self: end;
+}
 .observation-reading {
   display: flex;
   align-items: center;
@@ -1097,9 +1103,16 @@ textarea {
   color: var(--ink);
   background: var(--paper);
 }
-.observation-reading p { flex: 1 1 260px; }
-.table-detail tr[aria-current="true"] { background: var(--tint); }
-.form-observation { color: var(--secondary); font-size: 14px; }
+.observation-reading p {
+  flex: 1 1 260px;
+}
+.table-detail tr[aria-current="true"] {
+  background: var(--tint);
+}
+.form-observation {
+  color: var(--secondary);
+  font-size: 14px;
+}
 .data-figure p,
 .table-detail,
 .source-panel > p {

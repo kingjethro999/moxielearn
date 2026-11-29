@@ -100,11 +100,14 @@ export async function POST(req: Request, { params }: Params) {
         type: mime,
       },
     );
-    const tx = await groq.audio.transcriptions.create({
-      file,
-      model,
-      response_format: "text",
-    }, { signal: req.signal });
+    const tx = await groq.audio.transcriptions.create(
+      {
+        file,
+        model,
+        response_format: "text",
+      },
+      { signal: req.signal },
+    );
     const transcript = (typeof tx === "string" ? tx : tx.text).trim();
     if (!transcript) throw Error("Empty transcript");
     const noteId = crypto.randomUUID();

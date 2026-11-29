@@ -4,12 +4,12 @@
 
 Upload the training notebook to Google Colab, choose the T4 GPU runtime, enable notebook access to the Colab secret `HF_TOKEN`, and run sections 1–8. Keep the profile and run name for the release notebook. [Training notebook](./Moxie_0.2.0_T4_QLoRA_Training.ipynb) · [Release notebook](./Moxie_0.2.0_Release.ipynb)
 
-| Training profile | Base | Training window | LoRA rank | Hardware |
-| --- | --- | ---: | ---: | --- |
-| `8B` (default) | Qwen3-8B | 1,024 | 16 | Free T4 |
-| `14B-T4` | Qwen3-14B | 768 | 8 | T4 capacity trial |
-| `14B` | Qwen3-14B | 2,048 | 16 | Approximately 24 GiB GPU or larger |
-| `32B` | Qwen3-32B | 2,048 | 16 | Approximately 48 GiB GPU or larger |
+| Training profile | Base      | Training window | LoRA rank | Hardware                           |
+| ---------------- | --------- | --------------: | --------: | ---------------------------------- |
+| `8B` (default)   | Qwen3-8B  |           1,024 |        16 | Free T4                            |
+| `14B-T4`         | Qwen3-14B |             768 |         8 | T4 capacity trial                  |
+| `14B`            | Qwen3-14B |           2,048 |        16 | Approximately 24 GiB GPU or larger |
+| `32B`            | Qwen3-32B |           2,048 |        16 | Approximately 48 GiB GPU or larger |
 
 Moxie0.1 starts from the 7.61B-parameter Qwen2.5-Coder instruction model. Qwen3-8B has 8.2B parameters and broader instruction and reasoning training. Moxie0.2 uses Qwen3’s non-thinking chat mode consistently for fine-tuning and release. Four-bit weights reduce the memory needed to load a model. Fine-tuning also needs activations, gradients and optimizer state. To try 14B, set `PROFILE = "14B-T4"` and run only sections **1–2** first. Section 2 measures full-window forward and backward passes plus an 8-bit optimizer update before downloading training data, then restores the original adapter weights. If the section 2 training probe runs out of GPU memory, restart and try `8B`. If training already finished, keep the original profile for export. [Qwen2.5-Coder-7B](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) · [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) · [Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B)
 

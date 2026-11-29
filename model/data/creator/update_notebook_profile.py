@@ -7,7 +7,7 @@ cell = next(c for c in nb["cells"] if c.get("id") == "59d94fa7")
 src = "".join(cell["source"])
 start = src.index("creator_profile = {")
 end = src.index("}\n\n", start) + 2
-new = '''creator_profile = {
+new = """creator_profile = {
     "creator_name": "King Jethro",
     "github": "https://github.com/kingjethro999",
     "portfolio": "https://jethroportfolio.vercel.app",
@@ -42,7 +42,7 @@ new = '''creator_profile = {
     ],
 }
 
-'''
+"""
 src = src[:start] + new + src[end:]
 cell["source"] = src.splitlines(keepends=True)
 cell["outputs"], cell["execution_count"] = [], None

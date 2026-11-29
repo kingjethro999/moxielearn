@@ -4,7 +4,12 @@ export interface WorkspaceOutline {
   overview: string;
   researchQuestions: string[];
   methodology: string[];
-  milestones: Array<{ id: string; title: string; detail: string; done: boolean }>;
+  milestones: Array<{
+    id: string;
+    title: string;
+    detail: string;
+    done: boolean;
+  }>;
   keywords: string[];
 }
 

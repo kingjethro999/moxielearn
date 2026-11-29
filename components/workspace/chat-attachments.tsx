@@ -367,7 +367,11 @@ export function AttachmentPreviews({ queue, disabled }: QueueProps) {
                 type="button"
                 className="attachment-preview"
                 aria-label={"Preview " + item.file.name}
-                aria-describedby={item.id + "-status" + (item.error ? " " + item.id + "-problem" : "")}
+                aria-describedby={
+                  item.id +
+                  "-status" +
+                  (item.error ? " " + item.id + "-problem" : "")
+                }
                 title={item.file.name}
                 onClick={() => setPreviewId(item.id)}
               >

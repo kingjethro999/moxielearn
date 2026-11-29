@@ -43,12 +43,12 @@ Open **Browse public datasets** or visit `/datasets`. Browse 15 datasets per pag
 
 The November 29, 2026 import contains **100 public datasets across 23 subjects, with 609,288 annual observations**.
 
-| Publisher | Coverage |
-| --- | --- |
-| World Bank World Development Indicators | 83 indicators and 601,711 observations across 217 economies. Explore education, youth employment, health, finance, water, energy, conservation and other subjects. Coverage varies by indicator. The November 16 archive supplies the country rows. |
+| Publisher                                   | Coverage                                                                                                                                                                                                                                                                                                  |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| World Bank World Development Indicators     | 83 indicators and 601,711 observations across 217 economies. Explore education, youth employment, health, finance, water, energy, conservation and other subjects. Coverage varies by indicator. The November 16 archive supplies the country rows.                                                       |
 | Eurostat sustainable development indicators | 12 series and 6,997 annual observations for EU-27 member countries. Topics include material consumption, education, employment, wastewater, emissions and farm income. Chart readings and CSVs retain Eurostat’s observation flags, including estimates, provisional figures and breaks in a time series. |
-| NASA GISS | 438 global and hemispheric January–December temperature anomalies, 1880–2025. Values are relative to the 1951–1980 average. |
-| NOAA Global Monitoring Laboratory | 142 annual global mean concentrations of carbon dioxide (ppm), methane and nitrous oxide (ppb), and sulfur hexafluoride (ppt). The publisher files also report uncertainty. |
+| NASA GISS                                   | 438 global and hemispheric January–December temperature anomalies, 1880–2025. Values are relative to the 1951–1980 average.                                                                                                                                                                               |
+| NOAA Global Monitoring Laboratory           | 142 annual global mean concentrations of carbon dioxide (ppm), methane and nitrous oxide (ppb), and sulfur hexafluoride (ppt). The publisher files also report uncertainty.                                                                                                                               |
 
 Run `pnpm datasets:import` to refresh the catalog. The importer reads the official WDI glossary and data archive, the Eurostat Statistics API, NASA’s annual temperature column and NOAA’s reported annual means. It validates the records, then publishes them in one Neon transaction. A failed import leaves the prior collection available. Only registered public series are available through the directory, download API, and chat suggestions. [World Bank](https://databank.worldbank.org/source/world-development-indicators) · [Eurostat sustainable development indicators](https://ec.europa.eu/eurostat/web/sdi/database) · [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/) · [NOAA atmospheric trends](https://gml.noaa.gov/ccgg/trends/)
 
@@ -72,24 +72,24 @@ Next.js App Router and TypeScript serve the UI and same-origin API. Drizzle acce
 
 Chat streams over SSE. It includes recent messages, the project plan, the active dataset, saved sources and notes. A reply stores its numbered source mapping and provider. Snippets, extracted pages and model responses remain separately identifiable. Flashcards, quizzes and plans are validated before being saved. Text-based PDFs, tabular files, text and Markdown can contribute extracted content. Image analysis persists with the source. Audio transcription also creates a note. Scanned PDFs may require separate page images for vision analysis.
 
-| Server variables | Use |
-| --- | --- |
-| `DATABASE_URL` or `DB`, `DATABASE_URL_UNPOOLED` | Pooled runtime access and direct schema management |
-| `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_AUTH_JWKS_URL` | Managed sign-in, signed-session handling and verification of Neon bearer JWTs |
-| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_VISION_MODEL`, `GROQ_TRANSCRIPTION_MODEL` | Streaming chat, image analysis and speech transcription |
-| `GEMINI_API_KEY`, `GEMINI_MODEL` | Preferred structured study generation and text fallback |
-| `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`, `NVIDIA_MODEL`, `NVIDIA_VISION_MODEL` | Text and vision fallbacks |
-| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `NEON_AI_GATEWAY_MODEL` | Optional OpenAI-compatible text fallback |
-| `TAVILY_API_KEY`, `YOU_API_KEY` | Search discovery for web research |
-| `FIRECRAWL_API_KEY`, `JINA_API_KEY`, `ZENROWS_API_KEY`, `TINYFISH_API_KEY` | Page extraction. Browser-based reading is reserved for links a user adds directly. |
-| `CONTEXT7_API_KEY` | Optional authentication for technical documentation lookups when public access is limited |
+| Server variables                                                                                          | Use                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL` or `DB`, `DATABASE_URL_UNPOOLED`                                                           | Pooled runtime access and direct schema management                                                                                             |
+| `NEON_AUTH_BASE_URL`, `NEON_AUTH_COOKIE_SECRET`, `NEON_AUTH_JWKS_URL`                                     | Managed sign-in, signed-session handling and verification of Neon bearer JWTs                                                                  |
+| `GROQ_API_KEY`, `GROQ_MODEL`, `GROQ_VISION_MODEL`, `GROQ_TRANSCRIPTION_MODEL`                             | Streaming chat, image analysis and speech transcription                                                                                        |
+| `GEMINI_API_KEY`, `GEMINI_MODEL`                                                                          | Preferred structured study generation and text fallback                                                                                        |
+| `NVIDIA_API_KEY`, `NVIDIA_BASE_URL`, `NVIDIA_MODEL`, `NVIDIA_VISION_MODEL`                                | Text and vision fallbacks                                                                                                                      |
+| `NEON_AI_GATEWAY_BASE_URL`, `NEON_AI_GATEWAY_TOKEN`, `NEON_AI_GATEWAY_MODEL`                              | Optional OpenAI-compatible text fallback                                                                                                       |
+| `TAVILY_API_KEY`, `YOU_API_KEY`                                                                           | Search discovery for web research                                                                                                              |
+| `FIRECRAWL_API_KEY`, `JINA_API_KEY`, `ZENROWS_API_KEY`, `TINYFISH_API_KEY`                                | Page extraction. Browser-based reading is reserved for links a user adds directly.                                                             |
+| `CONTEXT7_API_KEY`                                                                                        | Optional authentication for technical documentation lookups when public access is limited                                                      |
 | `AWS_ENDPOINT_URL_S3`, `AWS_REGION`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `MOXIE_STORAGE_BUCKET` | Private uploads and short-lived download links. If original storage fails, text imports can still save extracted text and report that outcome. |
-| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET` | Optional authenticated image-storage fallback. Private notebook images use signed server uploads. |
-| `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET` | Owner-scoped cross-tab desk updates, with ordinary reads and foreground refresh available |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Email a saved study set to the account’s verified address on request |
-| `HF_TOKEN` | Optional authenticated read of public Hugging Face model metadata |
-| `MOXIE_SELF_HOSTED_URL`, `MOXIE_SELF_HOSTED_MODEL`, `MOXIE_SELF_HOSTED_API_KEY` | Optional private inference server |
-| `APP_ORIGIN` | Canonical public origin for a proxied deployment |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET`                                        | Optional authenticated image-storage fallback. Private notebook images use signed server uploads.                                              |
+| `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET`                                                               | Owner-scoped cross-tab desk updates, with ordinary reads and foreground refresh available                                                      |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD`                                                                        | Email a saved study set to the account’s verified address on request                                                                           |
+| `HF_TOKEN`                                                                                                | Optional authenticated read of public Hugging Face model metadata                                                                              |
+| `MOXIE_SELF_HOSTED_URL`, `MOXIE_SELF_HOSTED_MODEL`, `MOXIE_SELF_HOSTED_API_KEY`                           | Optional private inference server                                                                                                              |
+| `APP_ORIGIN`                                                                                              | Canonical public origin for a proxied deployment                                                                                               |
 
 The installed environment can also contain Neon branch-management metadata and public asset-upload presets. The application needs the service bindings above. Credentials stay in the server environment. [Environment template](.env.example) · [Data handling](app/privacy/page.tsx)
 
