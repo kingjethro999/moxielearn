@@ -1398,7 +1398,7 @@ summary {
   max-height: 130px;
   font-size: 14px;
 }
-.composer > div {
+.composer-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;

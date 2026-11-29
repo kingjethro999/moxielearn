@@ -15,22 +15,26 @@ export default function Page() {
         When you ask Moxie a question or generate study materials, the server
         sends relevant project context to a configured inference provider.
         Depending on availability, this can be Groq, Google Gemini, NVIDIA or
-        Neon AI Gateway. Web research sends queries to search providers and
-        public URLs to page readers.
+        Neon AI Gateway. Each chat message triggers a web search and an attempt
+        to read relevant public pages. Search providers receive a query derived
+        from your message. Page readers receive URLs. The activity panel records
+        which steps succeeded.
       </p>
       <p>
         Uploads can be stored in a private Neon bucket. Images can also use
-        authenticated Cloudinary storage. Requesting image analysis or
-        transcription sends the selected file to a configured model. Emailing a
-        study set sends its text to your verified address through Gmail.
+        authenticated Cloudinary storage. Image analysis and audio transcription
+        send the selected file to a configured model. Files attached in chat
+        also appear in that project’s source library. Emailing a study set sends
+        its text to your verified address through Gmail.
       </p>
       <h2>Your choices</h2>
       <p>
-        You can use a project without turning on web research. Remove individual
-        sources or notes inside the project. Delete a project from My desk to
-        remove its stored originals and project records. Removing a source does
-        not rewrite notes or replies that already quoted it. Providers apply
-        their own retention policies to requests they received.
+        Notes, the data explorer and saved study sets can be used independently
+        of chat. Remove individual sources or notes inside the project. Delete a
+        project from My desk to remove its stored originals and project records.
+        Removing a source does not rewrite notes or replies that already quoted
+        it. Providers apply their own retention policies to requests they
+        received.
       </p>
       <p>
         For an account or content-removal request, contact the organizer who

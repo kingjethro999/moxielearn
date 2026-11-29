@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 
 const base = new URL(process.env.MOXIE_TEST_ORIGIN || "http://localhost:3000");
 async function api(path, { method = "GET", cookie, body } = {}) {
@@ -26,7 +27,34 @@ async function guest() {
 const cookie = await guest();
 const otherGuest = await guest();
 const listing = await api("/api/datasets");
-assert.equal((await listing.json()).datasets.length, 4);
+const { datasets } = await listing.json();
+assert.equal(datasets.filter((d) => d.kind === "education").length, 4);
+const catalog = datasets.filter((d) => d.kind === "public");
+assert.equal(
+  catalog.length,
+  8,
+  "Import the eight public datasets with pnpm datasets:import",
+);
+assert.equal(new Set(catalog.map((d) => d.category)).size, 8);
+assert.ok(
+  catalog.every(
+    (d) => d.rows > 0 && d.sourceUrl.startsWith("https://") && d.retrievedAt,
+  ),
+);
+const sample = catalog.find((d) => d.file === "wb-life-expectancy.csv");
+const health = await (
+  await api("/api/datasets?file=" + sample.file + "&entity=Nigeria")
+).json();
+const point = health.rows.at(-1);
+assert.ok(
+  point.values[0] > 0 && Number(point.rawValues[0]) === point.values[0],
+);
+const exportFile = await api("/api/datasets?format=csv&file=" + sample.file);
+assert.match(
+  exportFile.headers.get("Content-Disposition"),
+  /wb-life-expectancy.csv/,
+);
+assert.ok((await exportFile.text()).includes(point.rawValues[0]));
 const series = await api(
   "/api/datasets?file=learning_adjusted_years.csv&entity=Nigeria",
 );
@@ -111,13 +139,98 @@ try {
   assert.equal(edited.status, 200);
   const notes = await api(path + "/notes", { cookie });
   assert.equal((await notes.json()).notes[0].title, "Checked observation");
+  const publicNote = await api(path + "/notes", {
+    method: "POST",
+    cookie,
+    body: {
+      observation: {
+        file: sample.file,
+        entity: health.entity,
+        indicator: health.metrics[0],
+        year: point.year,
+      },
+    },
+  });
+  assert.equal(publicNote.status, 201);
+  assert.ok((await publicNote.json()).note.content.includes(sample.sourceUrl));
+  const unknown = randomUUID();
+  for (const ids of [
+    Array.from({ length: 11 }, () => randomUUID()),
+    [unknown, unknown],
+    [unknown],
+  ]) {
+    const rejected = await api(path + "/messages", {
+      method: "POST",
+      cookie,
+      body: { content: "Summarize the files.", attachmentIds: ids },
+    });
+    assert.equal(rejected.status, 400);
+  }
+  assert.deepEqual(
+    (await (await api(path + "/messages", { cookie })).json()).messages,
+    [],
+  );
   assert.equal(
     (await api(path + "/notes", { cookie: otherGuest })).status,
     404,
   );
   console.log(
-    "Passed dataset, source precision, missing-data, ownership and notebook persistence checks.",
+    "Passed the 12-dataset catalog, public CSV, source precision, missing-data, file limits, ownership and notebook persistence checks.",
   );
+  if (process.env.MOXIE_TEST_CHAT === "1") {
+    const form = new FormData();
+    form.set(
+      "file",
+      new Blob(["The library pilot distributed 37 reusable atlases."], {
+        type: "text/plain",
+      }),
+      "pilot.txt",
+    );
+    const upload = await fetch(new URL(path + "/upload", base), {
+      method: "POST",
+      headers: { Cookie: cookie },
+      body: form,
+    });
+    assert.equal(upload.status, 201);
+    const { source } = await upload.json();
+    const body = {
+      requestId: randomUUID(),
+      attachmentIds: [source.id],
+      content:
+        "How many atlases did our pilot distribute? Cite the attached file. Check https://sdgs.un.org/goals/goal12 for context.",
+    };
+    const send = () =>
+      api(path + "/messages", { method: "POST", cookie, body });
+    const response = await send();
+    assert.equal(response.status, 200);
+    const events = (await response.text())
+      .split("\n\n")
+      .filter((s) => s.startsWith("data:"))
+      .map((s) => JSON.parse(s.slice(5)));
+    const reply = events.find((e) => e.type === "done")?.message;
+    assert.ok(reply, "Live hosted inference completed");
+    assert.match(reply.content, /37|thirty-seven/i);
+    assert.ok(reply.citations.some((c) => c.sourceId === source.id));
+    for (const stage of ["search", "read", "parse", "generate", "save"])
+      assert.ok(
+        reply.activity.some((s) => s.stage === stage && s.finishedAt),
+        stage,
+      );
+    assert.ok(
+      events.some((e) => e.type === "activity" && e.step.status === "running"),
+    );
+    const replay = await send();
+    assert.equal(replay.status, 200);
+    await replay.text();
+    const history = (await (await api(path + "/messages", { cookie })).json())
+      .messages;
+    assert.equal(history.length, 2);
+    assert.equal(history[0].attachments[0].sourceId, source.id);
+    assert.deepEqual(history[1].activity, reply.activity);
+    console.log(
+      "Passed live web research, attached evidence, activity replay and duplicate-send checks.",
+    );
+  }
 } finally {
   if (path)
     assert.equal((await api(path, { method: "DELETE", cookie })).status, 200);

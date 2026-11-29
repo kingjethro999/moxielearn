@@ -6,110 +6,223 @@ import {
   BookmarkPlus,
   Check,
   Globe2,
-  Loader2,
   MessagesSquare,
+  Paperclip,
+  RotateCcw,
 } from "lucide-react";
 import { Markdown } from "../markdown";
+import { notify } from "../feedback";
+import { ListSkeleton } from "../skeletons";
+import { ResearchActivity } from "./research-activity";
+import {
+  useChatAttachments,
+  AttachmentPreviews,
+  AttachmentPicker,
+} from "./chat-attachments";
 import { request, message } from "@/lib/client";
 import type {
+  ActivityStep,
+  AttachmentRef,
   ChatMessage,
   CitationRef,
-  ToolTrace,
   Workspace,
 } from "@/lib/types";
 
+type Submission = {
+  content: string;
+  attachmentIds: string[];
+  requestId: string;
+};
+type StreamEvent =
+  | { type: "activity"; step: ActivityStep }
+  | { type: "delta"; text: string }
+  | { type: "user_message" | "done"; message: ChatMessage }
+  | { type: "error"; message: string };
+function upsert<T extends { id: string }>(list: T[], item: T) {
+  return list.some((old) => old.id === item.id)
+    ? list.map((old) => (old.id === item.id ? item : old))
+    : [...list, item];
+}
 export default function ChatTab({ workspace }: { workspace: Workspace }) {
-  const url = "/api/workspaces/" + workspace.id,
-    [list, setList] = useState<ChatMessage[]>([]),
-    [loading, setLoading] = useState(true),
-    [error, setError] = useState("");
-  const [text, setText] = useState(""),
-    [web, setWeb] = useState(false),
-    [busy, setBusy] = useState(false),
-    [draft, setDraft] = useState(""),
-    [phase, setPhase] = useState(""),
-    [pending, setPending] = useState("");
-  const input = useRef<HTMLTextAreaElement>(null),
-    end = useRef<HTMLDivElement>(null),
-    feed = useRef<HTMLDivElement>(null),
-    atEnd = useRef(true);
+  const base = "/api/workspaces/" + workspace.id;
+  const [list, setList] = useState<ChatMessage[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState<Submission | null>(null);
+  const [draft, setDraft] = useState("");
+  const [steps, setSteps] = useState<ActivityStep[]>([]);
+  const attachments = useChatAttachments(workspace.id);
+  const input = useRef<HTMLTextAreaElement>(null);
+  const feed = useRef<HTMLDivElement>(null);
+  const atEnd = useRef(true);
+  const sendingRef = useRef(false);
+  const previous = useRef<Submission | null>(null);
   const load = useCallback(async () => {
-    try {
-      const r = await request<{ messages: ChatMessage[] }>(url + "/messages");
-      setList(r.messages);
-    } catch (e) {
-      setError(message(e));
-    } finally {
-      setLoading(false);
-    }
-  }, [url]);
+    const data = await request<{ messages: ChatMessage[] }>(base + "/messages");
+    setList(data.messages);
+    return data.messages;
+  }, [base]);
   useEffect(() => {
-    void Promise.resolve().then(load);
-  }, [load]);
+    let listening = true;
+    request<{ messages: ChatMessage[] }>(base + "/messages")
+      .then(({ messages }) => {
+        if (listening) setList(messages);
+      })
+      .catch((e) => {
+        if (listening) setError(message(e));
+      })
+      .finally(() => {
+        if (listening) setLoading(false);
+      });
+    return () => {
+      listening = false;
+    };
+  }, [base]);
+  const inProgress = list.some((m) => m.runStatus === "running");
+  const busy = Boolean(sending) || inProgress;
+  useEffect(() => {
+    if (!inProgress || sending) return;
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      try {
+        const data = await request<{ messages: ChatMessage[] }>(
+          base + "/messages",
+        );
+        if (active && !sendingRef.current) setList(data.messages);
+      } catch (e) {
+        if (active) setError(message(e));
+      }
+      if (active) timer = setTimeout(poll, 2500);
+    }
+    timer = setTimeout(poll, 1800);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [base, inProgress, sending]);
   useEffect(() => {
     if (atEnd.current && feed.current)
       feed.current.scrollTop = feed.current.scrollHeight;
-  }, [list, draft, pending]);
-  async function send() {
-    const question = text.trim();
-    if (!question || busy) return;
-    setError("");
-    setBusy(true);
-    setPending(question);
-    setText("");
+  }, [list, draft, steps, sending]);
+  async function submit(turn: Submission, fromComposer: boolean) {
+    if (sendingRef.current || inProgress) return;
+    sendingRef.current = true;
+    setSending(turn);
+    setSteps([]);
     setDraft("");
-    setPhase(web ? "Looking up sources…" : "Reading your project…");
+    setError("");
     atEnd.current = true;
+    let accepted = false;
     try {
-      const r = await fetch(url + "/messages", {
+      const response = await fetch(base + "/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: question, research: web }),
+        body: JSON.stringify(turn),
       });
-      if (!r.ok || !r.body)
-        throw Error("Couldn’t start the conversation. Try again.");
-      const reader = r.body.getReader(),
+      if (!response.ok || !response.body) {
+        const body = await response.json().catch(() => ({}));
+        throw Error(
+          body.error || "Couldn’t start the conversation. Try again.",
+        );
+      }
+      const reader = response.body.getReader(),
         decoder = new TextDecoder();
       let buffer = "",
         completed = false;
-      while (true) {
-        const chunk = await reader.read();
-        if (chunk.done) break;
-        buffer += decoder.decode(chunk.value, { stream: true });
-        let cut;
-        while ((cut = buffer.indexOf("\n\n")) >= 0) {
-          const part = buffer.slice(0, cut);
-          buffer = buffer.slice(cut + 2);
-          if (!part.startsWith("data:")) continue;
-          const ev = JSON.parse(part.slice(5));
-          if (ev.type === "status") setPhase(ev.message);
-          if (ev.type === "delta") setDraft((v) => v + ev.text);
-          if (ev.type === "user_message") {
-            setList((v) =>
-              v.some((m) => m.id === ev.message.id) ? v : [...v, ev.message],
-            );
-            setPending("");
+      try {
+        for (;;) {
+          const chunk = await reader.read();
+          if (chunk.done) break;
+          buffer += decoder.decode(chunk.value, { stream: true });
+          let cut;
+          while ((cut = buffer.indexOf("\n\n")) !== -1) {
+            const part = buffer.slice(0, cut);
+            buffer = buffer.slice(cut + 2);
+            if (!part.startsWith("data:")) continue;
+            const event = JSON.parse(part.slice(5)) as StreamEvent;
+            if (event.type === "user_message") {
+              accepted = true;
+              setList((list) => upsert(list, event.message));
+              if (fromComposer) {
+                setText("");
+                attachments.clearSent(turn.attachmentIds);
+              }
+            } else if (event.type === "activity")
+              setSteps((all) => upsert(all, event.step));
+            else if (event.type === "delta") setDraft((v) => v + event.text);
+            else if (event.type === "done") {
+              setList((all) => upsert(all, event.message));
+              notify("Reply saved to the conversation.");
+              completed = true;
+              previous.current = null;
+            } else if (event.type === "error") throw Error(event.message);
           }
-          if (ev.type === "done") {
-            setList((v) => [...v, ev.message]);
-            setDraft("");
-            completed = true;
-          }
-          if (ev.type === "error") throw Error(ev.message);
         }
+      } finally {
+        reader.releaseLock();
       }
       if (!completed)
-        throw Error("The reply was interrupted. Your question is saved.");
+        throw Error("The connection closed before the reply finished.");
     } catch (e) {
-      setError(message(e));
-      await load();
-      setText(question);
+      const detail = message(e);
+      setError(detail);
+      notify(detail, "error");
+      try {
+        const saved = await load();
+        if (
+          fromComposer &&
+          !accepted &&
+          saved.some((m) => m.id === turn.requestId)
+        ) {
+          setText("");
+          attachments.clearSent(turn.attachmentIds);
+        }
+      } catch {
+        /* Keep the local draft when the server is unreachable. */
+      }
     } finally {
-      setBusy(false);
-      setPending("");
+      sendingRef.current = false;
+      setSending(null);
       setDraft("");
+      setSteps([]);
     }
   }
+  function send() {
+    const ids = attachments.ready.map((s) => s.id);
+    const content =
+      text.trim() ||
+      (ids.length
+        ? "Help me understand the attached material and cite the relevant files."
+        : "");
+    if (
+      !content ||
+      busy ||
+      loading ||
+      attachments.uploading ||
+      attachments.hasErrors
+    )
+      return;
+    const prior = previous.current;
+    const turn =
+      prior?.content === content && prior.attachmentIds.join() === ids.join()
+        ? prior
+        : { requestId: crypto.randomUUID(), content, attachmentIds: ids };
+    previous.current = turn;
+    void submit(turn, true);
+  }
+  function retry(user: ChatMessage) {
+    void submit(
+      {
+        requestId: user.id,
+        content: user.content,
+        attachmentIds: (user.attachments ?? []).map((a) => a.sourceId),
+      },
+      false,
+    );
+  }
+  const pending = sending && !list.some((m) => m.id === sending.requestId);
   return (
     <div className="chat-layout">
       <div
@@ -122,69 +235,75 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
         }}
       >
         {loading ? (
-          <p className="quiet-block" role="status">
-            Reading conversation…
-          </p>
-        ) : !list.length && !pending && !busy ? (
-          <div className="conversation-start">
-            <MessagesSquare size={30} strokeWidth={1.4} />
-            <h2>What are you working through?</h2>
-            <p>
-              Ask about your question, a saved source or something you noticed
-              in the data.
-            </p>
-            <div>
-              {[
-                "Help me refine my research question",
-                "What evidence should I collect next?",
-              ].map((q) => (
-                <button
-                  key={q}
-                  onClick={() => {
-                    setText(q);
-                    input.current?.focus();
-                  }}
-                >
-                  {q}
-                  <ArrowRight size={15} />
-                </button>
-              ))}
+          <ListSkeleton label="Reading conversation…" />
+        ) : (
+          !list.length &&
+          !sending &&
+          !error && (
+            <div className="conversation-start">
+              <MessagesSquare size={30} strokeWidth={1.4} />
+              <h2>What are you working through?</h2>
+              <p>
+                Ask about a reading, attach a file or point to a figure in your
+                data.
+              </p>
+              <div>
+                {[
+                  "Help me refine my research question",
+                  "What evidence should I collect next?",
+                ].map((q) => (
+                  <button
+                    key={q}
+                    onClick={() => {
+                      setText(q);
+                      input.current?.focus();
+                    }}
+                  >
+                    {q}
+                    <ArrowRight size={15} />
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-        ) : null}
+          )
+        )}
         {list.map((m) =>
           m.role === "user" ? (
             <div className="user-turn" key={m.id}>
               <b>You</b>
               <p>{m.content}</p>
+              <SentFiles
+                files={m.attachments ?? []}
+                workspaceId={workspace.id}
+              />
             </div>
-          ) : (
-            <Reply key={m.id} m={m} base={url} workspaceId={workspace.id} />
+          ) : sending && m.replyTo === sending.requestId ? null : (
+            <Reply
+              key={m.id}
+              m={m}
+              user={list.find((u) => u.id === m.replyTo)}
+              base={base}
+              workspaceId={workspace.id}
+              retry={retry}
+              busy={busy}
+            />
           ),
         )}
         {pending && (
           <div className="user-turn">
             <b>You</b>
-            <p>{pending}</p>
+            <p>{sending.content}</p>
           </div>
         )}
-        {busy && (
+        {sending && (
           <div className="model-turn">
-            <b>Moxie</b>
-            {draft ? (
-              <Markdown>{draft}</Markdown>
-            ) : (
-              <p role="status" className="working">
-                <Loader2 className="spin" size={15} />
-                {phase}
-              </p>
-            )}
+            <ResearchActivity steps={steps} status="running" />
+            {draft && <Markdown>{draft}</Markdown>}
           </div>
         )}
-        <div ref={end} />
       </div>
       {error && (
-        <p className="error" role="alert">
+        <p className="error chat-error" role="alert">
           {error}
         </p>
       )}
@@ -192,16 +311,22 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
         className="composer"
         onSubmit={(e) => {
           e.preventDefault();
-          void send();
+          send();
         }}
       >
+        <AttachmentPreviews queue={attachments} disabled={busy} />
         <textarea
           aria-label="Message Moxie"
           ref={input}
           value={text}
           maxLength={8000}
           rows={2}
-          placeholder="Ask about this project…"
+          readOnly={Boolean(sending)}
+          placeholder={
+            attachments.items.length
+              ? "Ask about your attachments…"
+              : "Ask about this project…"
+          }
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (
@@ -210,73 +335,135 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
               !e.nativeEvent.isComposing
             ) {
               e.preventDefault();
-              void send();
+              send();
             }
           }}
         />
-        <div>
-          <button
-            type="button"
-            className={"small-action " + (web ? "active" : "")}
-            aria-pressed={web}
-            onClick={() => setWeb(!web)}
-          >
-            <Globe2 size={15} />
-            Web research
-          </button>
+        <div className="composer-toolbar">
+          <div className="composer-tools">
+            <AttachmentPicker queue={attachments} disabled={busy} />
+            <span
+              className="web-always"
+              title="Each message searches the web and attempts to read relevant pages."
+            >
+              <Globe2 size={15} /> Web research on
+            </span>
+          </div>
           <button
             className="send"
-            disabled={busy || !text.trim()}
+            disabled={
+              busy ||
+              loading ||
+              (!text.trim() && !attachments.ready.length) ||
+              attachments.uploading ||
+              attachments.hasErrors
+            }
             aria-label="Send message"
           >
             <ArrowUp size={19} />
           </button>
         </div>
+        {attachments.hasErrors && (
+          <small className="attachment-hint">
+            Retry or remove the failed files to send this message.
+          </small>
+        )}
       </form>
     </div>
   );
 }
-function Reply({
-  m,
-  base,
+
+function SentFiles({
+  files,
   workspaceId,
 }: {
-  m: ChatMessage;
-  base: string;
+  files: AttachmentRef[];
   workspaceId: string;
 }) {
-  const [state, setState] = useState("idle"),
-    [error, setError] = useState("");
+  if (!files.length) return null;
+  return (
+    <ul className="sent-files">
+      {files.map((f) => (
+        <li key={f.sourceId}>
+          <a
+            href={
+              "/workspace/" + workspaceId + "?tab=sources#source-" + f.sourceId
+            }
+          >
+            <Paperclip size={13} />
+            {f.title}
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+const kindLabel: Record<NonNullable<CitationRef["evidenceKind"]>, string> = {
+  snippet: "Search snippet",
+  page: "Page text",
+  document: "Document",
+  attachment: "Attachment",
+  dataset: "Dataset",
+  note: "Field note",
+};
+function Reply({
+  m,
+  user,
+  base,
+  workspaceId,
+  retry,
+  busy,
+}: {
+  m: ChatMessage;
+  user?: ChatMessage;
+  base: string;
+  workspaceId: string;
+  retry: (m: ChatMessage) => void;
+  busy: boolean;
+}) {
+  const [state, setState] = useState("idle");
   const href = (c: CitationRef) =>
     c.url ||
     "/workspace/" +
       workspaceId +
       "?tab=" +
-      (c.provider === "10alytics" ? "data" : "sources") +
-      (c.sourceId ? "#source-" + c.sourceId : "");
+      (c.evidenceKind === "dataset" || c.provider === "10alytics"
+        ? "data"
+        : c.evidenceKind === "note"
+          ? "notes"
+          : "sources") +
+      (c.sourceId && c.evidenceKind !== "note" ? "#source-" + c.sourceId : "");
   const linked = m.content.replace(/\[S(\d+)\](?!\()/g, (match, n) => {
-    const c = m.citations.find((x) => x.index === Number(n));
-    return c
-      ? "[S" + n + "](<" + href(c).replace(/[<>\s]/g, encodeURIComponent) + ">)"
+    const ref = m.citations.find((c) => c.index === Number(n));
+    return ref
+      ? "[S" +
+          n +
+          "](<" +
+          href(ref).replace(/[<>\s]/g, encodeURIComponent) +
+          ">)"
       : match;
   });
   return (
     <article className="model-turn">
-      <div className="turn-meta">
-        <b>Moxie</b>
-        {m.provider && (
-          <small title={m.modelUsed ?? ""}>
+      {(m.activity?.length > 0 || m.runStatus) && (
+        <ResearchActivity steps={m.activity ?? []} status={m.runStatus} />
+      )}
+      {m.provider && (
+        <div className="turn-meta">
+          <small>
             {m.provider} · {m.modelUsed}
           </small>
-        )}
-      </div>
-      <Markdown>{linked}</Markdown>
-      {m.toolTraces.map((t: ToolTrace, i) => (
-        <small key={i} className="trace">
-          {t.provider} ·{" "}
-          {t.status === "error" ? "unavailable" : (t.count ?? 0) + " results"}
-        </small>
-      ))}
+        </div>
+      )}
+      {linked && <Markdown>{linked}</Markdown>}
+      {!m.activity?.length &&
+        m.toolTraces?.map((t, i) => (
+          <small className="trace" key={i}>
+            {t.provider} ·{" "}
+            {t.status === "error" ? "unavailable" : (t.count ?? 0) + " results"}
+          </small>
+        ))}
       {m.citations.length > 0 && (
         <details className="references">
           <summary>Source references ({m.citations.length})</summary>
@@ -287,46 +474,54 @@ function Reply({
               target={c.url ? "_blank" : undefined}
               rel="noreferrer"
             >
-              [S{c.index}] {c.title}
+              [S{c.index}] {c.title}{" "}
+              {c.evidenceKind && <small>{kindLabel[c.evidenceKind]}</small>}
             </a>
           ))}
         </details>
       )}
-      <button
-        className="save-note"
-        disabled={state !== "idle"}
-        onClick={async () => {
-          setState("busy");
-          setError("");
-          try {
-            await request(base + "/notes", "POST", {
-              title:
-                m.content
-                  .replace(/[#*_]/g, "")
-                  .split("\n")
-                  .find((l) => l.trim())
-                  ?.slice(0, 90) || "Conversation note",
-              content: linked,
-              tags: ["conversation"],
-            });
-            setState("saved");
-          } catch (e) {
-            setState("idle");
-            setError(message(e));
-          }
-        }}
-      >
-        {state === "saved" ? <Check size={14} /> : <BookmarkPlus size={14} />}{" "}
-        {state === "saved"
-          ? "Saved to field notes"
-          : state === "busy"
-            ? "Saving…"
-            : "Save to notes"}
-      </button>
-      {error && (
-        <p className="error" role="alert">
-          {error}
-        </p>
+      {m.runStatus === "failed" && user && (
+        <button
+          className="small-action"
+          disabled={busy}
+          onClick={() => retry(user)}
+        >
+          <RotateCcw size={14} />
+          Retry reply
+        </button>
+      )}
+      {m.content && m.runStatus !== "failed" && m.runStatus !== "running" && (
+        <button
+          className="save-note"
+          disabled={state !== "idle"}
+          onClick={async () => {
+            setState("busy");
+            try {
+              await request(base + "/notes", "POST", {
+                title:
+                  m.content
+                    .replace(/[#*_]/g, "")
+                    .split("\n")
+                    .find((l) => l.trim())
+                    ?.slice(0, 90) || "Conversation note",
+                content: linked,
+                tags: ["conversation"],
+              });
+              setState("saved");
+              notify("Reply saved to field notes.");
+            } catch (e) {
+              setState("idle");
+              notify(message(e), "error");
+            }
+          }}
+        >
+          {state === "saved" ? <Check size={14} /> : <BookmarkPlus size={14} />}{" "}
+          {state === "saved"
+            ? "Saved to field notes"
+            : state === "busy"
+              ? "Saving…"
+              : "Save to notes"}
+        </button>
       )}
     </article>
   );

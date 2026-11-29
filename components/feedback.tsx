@@ -14,6 +14,7 @@ export function notify(text: string, kind: Kind = "success") {
   );
 }
 export function notifyAfterNavigation(text: string) {
+  document.documentElement.dataset.navigating = "true";
   try {
     sessionStorage.setItem(
       flashKey,
