@@ -26,6 +26,15 @@ async function guest() {
 }
 const cookie = await guest();
 const otherGuest = await guest();
+async function originCheck(origin) {
+  return fetch(new URL("/api/access", base), {
+    method: "POST",
+    headers: { Origin: origin, "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "guest" }),
+  });
+}
+assert.equal((await originCheck(base.origin)).status, 200);
+assert.equal((await originCheck("https://outside.example")).status, 403);
 const listing = await api("/api/datasets");
 const { datasets } = await listing.json();
 assert.equal(datasets.filter((d) => d.kind === "education").length, 4);

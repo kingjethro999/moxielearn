@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { notify, notifyAfterNavigation } from "./feedback";
+import { notify, navigateWithNotice } from "./feedback";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { createAuthClient } from "@neon/auth/next";
 import { GuestEntry } from "./entry";
@@ -81,12 +81,12 @@ export function AccountForm({
           );
       }
       await request("/api/access", "POST", { action: "claim" });
-      notifyAfterNavigation(
+      navigateWithNotice(
         mode === "signin"
           ? "Signed in. Welcome back."
           : "Your account is ready.",
+        nextPath,
       );
-      window.location.assign(nextPath);
     } catch (e) {
       setError(message(e));
       notify(message(e), "error");

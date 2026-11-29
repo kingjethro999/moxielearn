@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { notify, notifyAfterNavigation } from "./feedback";
+import { notify, navigateWithNotice } from "./feedback";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { request, message } from "@/lib/client";
 
@@ -28,12 +28,12 @@ export function GuestEntry({
           setError("");
           try {
             await request("/api/access", "POST", { action });
-            notifyAfterNavigation(
+            navigateWithNotice(
               action === "claim"
                 ? "Projects linked to your account."
                 : "Your research desk is ready.",
+              href,
             );
-            window.location.assign(href);
           } catch (e) {
             setError(message(e));
             notify(message(e), "error");

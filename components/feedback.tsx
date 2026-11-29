@@ -13,16 +13,27 @@ export function notify(text: string, kind: Kind = "success") {
     }),
   );
 }
-export function notifyAfterNavigation(text: string) {
+export function navigateWithNotice(
+  text: string,
+  href: string,
+  replace = false,
+) {
   document.documentElement.dataset.navigating = "true";
   try {
     sessionStorage.setItem(
       flashKey,
-      JSON.stringify({ text, time: Date.now() }),
+      JSON.stringify({
+        text,
+        path: new URL(href, location.href).pathname,
+        time: Date.now(),
+      }),
     );
   } catch {
     notify(text);
   }
+  // End the previous authentication session's cached layout on this navigation.
+  if (replace) window.location.replace(href);
+  else window.location.assign(href);
 }
 export function Feedback() {
   const [items, setItems] = useState<Toast[]>([]);
@@ -39,6 +50,7 @@ export function Feedback() {
       sessionStorage.removeItem(flashKey);
       if (
         typeof pending?.text === "string" &&
+        pending.path === location.pathname &&
         Date.now() - pending.time < 60_000
       )
         notify(pending.text);
