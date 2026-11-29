@@ -1,0 +1,418 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useSearchParams, useRouter } from "next/navigation";
+import {
+  ArrowRight,
+  BookOpen,
+  ChevronRight,
+  FileSpreadsheet,
+  FolderOpen,
+  LibraryBig,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { categories, collections, collectionFor } from "@/lib/collections";
+import { message, request } from "@/lib/client";
+import type { Workspace } from "@/lib/types";
+import { Dialog } from "./dialog";
+import { Explorer } from "./explorer";
+import { watchProjects } from "@/lib/project-updates";
+import { Plate } from "./brand";
+
+type FormSpec = { file?: string; existing?: Workspace };
+export function Dashboard() {
+  const params = useSearchParams(),
+    router = useRouter();
+  const collection = params.get("view") === "collection";
+  const [rows, setRows] = useState<Workspace[]>([]),
+    [loading, setLoading] = useState(true),
+    [error, setError] = useState(""),
+    [query, setQuery] = useState("");
+  const [form, setForm] = useState<FormSpec | null>(() =>
+    collectionFor(params.get("new")) ? { file: params.get("new")! } : null,
+  );
+  const [remove, setRemove] = useState<Workspace | null>(null),
+    [deleting, setDeleting] = useState(false),
+    [deleteError, setDeleteError] = useState("");
+  const load = useCallback(async () => {
+    try {
+      const r = await request<{ workspaces: Workspace[] }>("/api/workspaces");
+      setRows(r.workspaces);
+      setError("");
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useEffect(() => {
+    void Promise.resolve().then(load);
+    return watchProjects(load);
+  }, [load]);
+  function closeForm() {
+    setForm(null);
+    if (params.has("new")) router.replace("/dashboard");
+  }
+  const filtered = rows.filter((r) =>
+    (r.title + " " + r.category + " " + r.topic)
+      .toLowerCase()
+      .includes(query.toLowerCase()),
+  );
+  return (
+    <div className="desk-grid">
+      <aside className="rail">
+        <nav aria-label="Desk navigation">
+          <Link
+            href="/dashboard"
+            className={!collection ? "selected" : ""}
+            aria-current={!collection ? "page" : undefined}
+          >
+            <BookOpen />
+            My projects
+          </Link>
+          <Link
+            href="/dashboard?view=collection"
+            className={collection ? "selected" : ""}
+            aria-current={collection ? "page" : undefined}
+          >
+            <LibraryBig />
+            Data collection
+          </Link>
+        </nav>
+        <div className="rail-bottom">
+          <span className="mono">10alytics</span>
+          <small>Education Track · SDG 12</small>
+        </div>
+      </aside>
+      <main id="main" className="desk-main">
+        {collection ? (
+          <>
+            <div className="page-title">
+              <div>
+                <h1>Data collection</h1>
+                <p>
+                  Read the four Education Track datasets and start a project
+                  with one.
+                </p>
+              </div>
+            </div>
+            <Explorer onStart={(file) => setForm({ file })} />
+          </>
+        ) : (
+          <>
+            <div className="page-title">
+              <div>
+                <h1>
+                  My research desk<span>.</span>
+                </h1>
+                <p>
+                  Your projects, their sources and the questions you’re working
+                  through.
+                </p>
+              </div>
+              <button className="action primary" onClick={() => setForm({})}>
+                <Plus size={17} />
+                New project
+              </button>
+            </div>
+            <div className="desk-feature">
+              <div>
+                <small className="mono">
+                  <FileSpreadsheet size={14} />
+                  Education Track
+                </small>
+                <h2>
+                  Where does schooling
+                  <br />
+                  translate into <em>learning?</em>
+                </h2>
+                <Link href="/dashboard?view=collection" className="action pale">
+                  Open the data collection <ArrowRight size={16} />
+                </Link>
+              </div>
+              <Plate variant="sargassum" />
+            </div>
+            <section className="projects">
+              <div className="section-head">
+                <h2>
+                  Projects <span className="count">{rows.length}</span>
+                </h2>
+                <label className="search">
+                  <Search size={16} />
+                  <input
+                    aria-label="Search projects"
+                    type="search"
+                    placeholder="Find a project"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </label>
+              </div>
+              {loading ? (
+                <p role="status" className="quiet-block">
+                  Loading projects…
+                </p>
+              ) : error ? (
+                <div role="alert" className="quiet-block error">
+                  {error}{" "}
+                  <button className="link" onClick={load}>
+                    Retry
+                  </button>
+                </div>
+              ) : !filtered.length ? (
+                <div className="empty-row">
+                  <FolderOpen size={25} />
+                  <div>
+                    <h3>
+                      {query
+                        ? "No matching projects"
+                        : "Your first project starts here"}
+                    </h3>
+                    <p>
+                      {query
+                        ? "Try a different title or topic."
+                        : "Start with a question or pick a dataset from the collection."}
+                    </p>
+                  </div>
+                  {!query && (
+                    <button
+                      className="icon-button"
+                      aria-label="Create your first project"
+                      onClick={() => setForm({})}
+                    >
+                      <Plus size={19} />
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <ul className="project-list">
+                  {filtered.map((r) => (
+                    <li key={r.id}>
+                      <Link href={"/workspace/" + r.id}>
+                        <span className="book-icon">
+                          <BookOpen size={20} />
+                        </span>
+                        <span>
+                          <strong>{r.title}</strong>
+                          <small>
+                            {r.category} ·{" "}
+                            {new Date(r.updatedAt).toLocaleDateString(
+                              undefined,
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              },
+                            )}
+                          </small>
+                        </span>
+                        <ChevronRight size={16} />
+                      </Link>
+                      <button
+                        className="icon-button"
+                        aria-label={"Edit " + r.title}
+                        onClick={() => setForm({ existing: r })}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        className="icon-button destructive"
+                        aria-label={"Delete " + r.title}
+                        onClick={() => {
+                          setRemove(r);
+                          setDeleteError("");
+                        }}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </>
+        )}
+      </main>
+      {form && (
+        <ProjectForm
+          spec={form}
+          onClose={closeForm}
+          onDone={(ws, newProject) => {
+            closeForm();
+            if (newProject) router.push("/workspace/" + ws.id);
+            else void load();
+          }}
+        />
+      )}
+      {remove && (
+        <Dialog
+          title="Delete project?"
+          onClose={() => {
+            if (!deleting) setRemove(null);
+          }}
+        >
+          <p>
+            Deleting “{remove.title}” removes its conversation, notes, saved
+            sources and study sets.
+          </p>
+          {deleteError && (
+            <p role="alert" className="error">
+              {deleteError}
+            </p>
+          )}
+          <div className="dialog-actions">
+            <button
+              className="action outline"
+              onClick={() => setRemove(null)}
+              disabled={deleting}
+            >
+              Keep project
+            </button>
+            <button
+              className="action danger"
+              disabled={deleting}
+              onClick={async () => {
+                setDeleting(true);
+                try {
+                  await request("/api/workspaces/" + remove.id, "DELETE");
+                  setRows(rows.filter((r) => r.id !== remove.id));
+                  setRemove(null);
+                } catch (e) {
+                  setDeleteError(message(e));
+                } finally {
+                  setDeleting(false);
+                }
+              }}
+            >
+              {deleting ? "Deleting…" : "Delete project"}
+            </button>
+          </div>
+        </Dialog>
+      )}
+    </div>
+  );
+}
+function ProjectForm({
+  spec,
+  onClose,
+  onDone,
+}: {
+  spec: FormSpec;
+  onClose: () => void;
+  onDone: (row: Workspace, newProject: boolean) => void;
+}) {
+  const existing = spec.existing,
+    starter = collectionFor(spec.file);
+  const [title, setTitle] = useState(existing?.title ?? starter?.field ?? ""),
+    [description, setDescription] = useState(
+      existing?.description ?? starter?.question ?? "",
+    ),
+    [category, setCategory] = useState(
+      existing?.category ?? (starter ? "Data analysis" : categories[0]),
+    ),
+    [file, setFile] = useState(existing?.activeDataset ?? starter?.file ?? "");
+  const [busy, setBusy] = useState(false),
+    [error, setError] = useState("");
+  return (
+    <Dialog
+      title={existing ? "Edit project" : "New project"}
+      onClose={() => {
+        if (!busy) onClose();
+      }}
+    >
+      <form
+        className="stack-form"
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (!title.trim() || busy) return;
+          setBusy(true);
+          setError("");
+          try {
+            const result = await request<{ workspace: Workspace }>(
+              existing ? "/api/workspaces/" + existing.id : "/api/workspaces",
+              existing ? "PATCH" : "POST",
+              {
+                title: title.trim(),
+                description,
+                category,
+                activeDataset: file || null,
+              },
+            );
+            onDone(result.workspace, !existing);
+          } catch (e) {
+            setError(message(e));
+            setBusy(false);
+          }
+        }}
+      >
+        <label>
+          Project title
+          <input
+            required
+            maxLength={200}
+            autoFocus
+            placeholder="e.g. School access in Nigeria"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label>
+          What are you investigating? <small>Optional</small>
+          <textarea
+            rows={3}
+            maxLength={4000}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Write down the question you want to answer."
+          />
+        </label>
+        <div className="form-pair">
+          <label>
+            Project type
+            <select
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              {[...new Set([category, ...categories])].map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Dataset
+            <select value={file} onChange={(e) => setFile(e.target.value)}>
+              <option value="">No dataset</option>
+              {collections.map((c) => (
+                <option value={c.file} key={c.file}>
+                  {c.field}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        <div className="dialog-actions">
+          <button
+            type="button"
+            className="action outline"
+            onClick={onClose}
+            disabled={busy}
+          >
+            Cancel
+          </button>
+          <button disabled={busy || !title.trim()} className="action primary">
+            {busy ? "Saving…" : existing ? "Save changes" : "Create project"}
+            <ArrowRight size={15} />
+          </button>
+        </div>
+      </form>
+    </Dialog>
+  );
+}

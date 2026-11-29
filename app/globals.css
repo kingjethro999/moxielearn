@@ -1,0 +1,101 @@
+@import "katex/dist/katex.min.css";
+@import "tailwindcss";
+
+@theme {
+  --color-canvas: #ffffff;
+  --color-subtle: #f8fafc;
+  --color-muted: #f1f5f9;
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+  --color-ink: #0f172a;
+  --color-ink-2: #475569;
+  --color-ink-3: #94a3b8;
+  --color-brand: #1d4ed8;
+  --color-brand-hover: #1e40af;
+  --color-brand-tint: #eff6ff;
+  --color-verified: #0f766e;
+  --color-verified-tint: #f0fdfa;
+  --color-warn: #b45309;
+  --color-warn-tint: #fffbeb;
+  --color-danger: #b91c1c;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+/* Slim, quiet scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+/* Markdown body inside chat / notes / guides */
+.md {
+  font-size: 0.925rem;
+  line-height: 1.65;
+  color: var(--color-ink);
+}
+.md > * + * {
+  margin-top: 0.75em;
+}
+.md h1, .md h2, .md h3, .md h4 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-top: 1.25em;
+}
+.md h1 { font-size: 1.25rem; }
+.md h2 { font-size: 1.1rem; }
+.md h3 { font-size: 1rem; }
+.md p { margin-top: 0.6em; }
+.md ul, .md ol { padding-left: 1.4em; }
+.md ul { list-style: disc; }
+.md ol { list-style: decimal; }
+.md li + li { margin-top: 0.25em; }
+.md a { color: var(--color-brand); text-decoration: underline; text-underline-offset: 2px; }
+.md code {
+  font-family: var(--font-mono);
+  font-size: 0.82em;
+  background: var(--color-muted);
+  border: 1px solid var(--color-line);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.md pre {
+  background: var(--color-subtle);
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+}
+.md pre code {
+  background: transparent;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+}
+.md blockquote {
+  border-left: 3px solid var(--color-line-strong);
+  padding-left: 0.9em;
+  color: var(--color-ink-2);
+}
+.md table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.md th, .md td {
+  border: 1px solid var(--color-line);
+  padding: 0.4em 0.7em;
+  text-align: left;
+}
+.md th { background: var(--color-subtle); font-weight: 600; }
+.md hr { border: none; border-top: 1px solid var(--color-line); margin: 1.25em 0; }
+
+/* KaTeX display math breathing room */
+.katex-display { margin: 0.9em 0; overflow-x: auto; overflow-y: hidden; }

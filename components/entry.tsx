@@ -1,0 +1,49 @@
+"use client";
+import { useState } from "react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { request, message } from "@/lib/client";
+
+export function GuestEntry({
+  label = "Try as a guest",
+  href = "/dashboard",
+  primary = false,
+}: {
+  label?: string;
+  href?: string;
+  primary?: boolean;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  return (
+    <span className="entry-wrap">
+      <button
+        type="button"
+        className={primary ? "action primary" : "action text-action"}
+        disabled={busy}
+        onClick={async () => {
+          setBusy(true);
+          setError("");
+          try {
+            await request("/api/access", "POST", { action: "guest" });
+            window.location.assign(href);
+          } catch (e) {
+            setError(message(e));
+            setBusy(false);
+          }
+        }}
+      >
+        {label}
+        {busy ? (
+          <Loader2 size={16} className="spin" />
+        ) : (
+          <ArrowRight size={16} />
+        )}
+      </button>
+      {error && (
+        <small role="alert" className="error">
+          {error}
+        </small>
+      )}
+    </span>
+  );
+}

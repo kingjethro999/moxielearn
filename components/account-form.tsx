@@ -1,0 +1,223 @@
+"use client";
+import { useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
+import { createAuthClient } from "@neon/auth/next";
+import { GuestEntry } from "./entry";
+import { message, request } from "@/lib/client";
+import { collectionFor } from "@/lib/collections";
+
+const client = createAuthClient();
+type Mode = "signin" | "signup" | "verify";
+export function AccountForm() {
+  const params = useSearchParams();
+  const collection = collectionFor(params.get("collection"));
+  const nextPath = collection
+    ? "/dashboard?new=" + encodeURIComponent(collection.file)
+    : "/dashboard";
+  const [mode, setMode] = useState<Mode>(
+    params.get("mode") === "signup" ? "signup" : "signin",
+  );
+  const [name, setName] = useState(""),
+    [email, setEmail] = useState(""),
+    [password, setPassword] = useState(""),
+    [otp, setOtp] = useState("");
+  const [visible, setVisible] = useState(false),
+    [busy, setBusy] = useState(false),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const title =
+    mode === "signup"
+      ? "Start your notebook."
+      : mode === "verify"
+        ? "Check your inbox."
+        : "Welcome back.";
+  function switchMode(m: Mode) {
+    setMode(m);
+    setError("");
+    setNotice("");
+  }
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const address = email.trim();
+      if (mode === "verify") {
+        const result = await client.emailOtp.verifyEmail({
+          email: address,
+          otp,
+        });
+        if (result.error)
+          throw new Error(
+            result.error.message || "Check the verification code.",
+          );
+      }
+      if (mode === "signup") {
+        const result = await client.signUp.email({
+          name: name.trim(),
+          email: address,
+          password,
+        });
+        if (result.error)
+          throw new Error(
+            result.error.message || "Could not create your account.",
+          );
+        if (!result.data?.token) {
+          setMode("verify");
+          return;
+        }
+      } else {
+        const result = await client.signIn.email({ email: address, password });
+        if (result.error?.code === "EMAIL_NOT_VERIFIED") {
+          setMode("verify");
+          return;
+        }
+        if (result.error)
+          throw new Error(
+            result.error.message || "Check your email and password.",
+          );
+      }
+      await request("/api/access", "POST", { action: "claim" });
+      window.location.assign(nextPath);
+    } catch (e) {
+      setError(message(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <div className="access-form">
+      <h1>{title}</h1>
+      <p>
+        {mode === "signup"
+          ? "An account keeps your projects with you across devices."
+          : mode === "verify"
+            ? "Enter the verification code sent to " + email + "."
+            : "Sign in to pick up your research where you left it."}
+      </p>
+      <form onSubmit={submit}>
+        {mode === "signup" && (
+          <label>
+            Your name
+            <input
+              required
+              autoComplete="name"
+              maxLength={120}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+        )}
+        {mode !== "verify" ? (
+          <>
+            <label>
+              Email address
+              <input
+                type="email"
+                required
+                value={email}
+                autoComplete="email"
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </label>
+            <label>
+              Password
+              <span className="input-with-button">
+                <input
+                  required
+                  type={visible ? "text" : "password"}
+                  minLength={mode === "signup" ? 8 : 1}
+                  maxLength={128}
+                  autoComplete={
+                    mode === "signup" ? "new-password" : "current-password"
+                  }
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                />
+                <button
+                  type="button"
+                  aria-label={visible ? "Hide password" : "Show password"}
+                  aria-pressed={visible}
+                  onClick={() => setVisible(!visible)}
+                >
+                  {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </span>
+            </label>
+          </>
+        ) : (
+          <label>
+            Verification code
+            <input
+              required
+              autoComplete="one-time-code"
+              inputMode="numeric"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value)}
+            />
+          </label>
+        )}
+        {error && (
+          <p className="error" role="alert">
+            {error}
+          </p>
+        )}
+        {notice && <p role="status">{notice}</p>}
+        <button className="action primary" disabled={busy}>
+          {mode === "signup"
+            ? "Create account"
+            : mode === "verify"
+              ? "Verify and sign in"
+              : "Sign in"}
+          {busy ? (
+            <Loader2 className="spin" size={16} />
+          ) : (
+            <ArrowRight size={16} />
+          )}
+        </button>
+      </form>
+      {mode === "verify" ? (
+        <button
+          className="link"
+          disabled={busy}
+          onClick={async () => {
+            setBusy(true);
+            try {
+              const r = await client.emailOtp.sendVerificationOtp({
+                email: email.trim(),
+                type: "email-verification",
+              });
+              if (r.error) throw Error(r.error.message);
+              setNotice("A new code is on its way.");
+            } catch (e) {
+              setError(message(e));
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          Send another code
+        </button>
+      ) : (
+        <p className="switch-mode">
+          {mode === "signup"
+            ? "Already have an account? "
+            : "New to Moxie Learn? "}
+          <button
+            className="link"
+            onClick={() => switchMode(mode === "signup" ? "signin" : "signup")}
+          >
+            {mode === "signup" ? "Sign in" : "Create an account"}
+          </button>
+        </p>
+      )}
+      <div className="guest-line">
+        <GuestEntry href={nextPath} />
+        <small>Guest projects stay accessible in this browser.</small>
+      </div>
+    </div>
+  );
+}

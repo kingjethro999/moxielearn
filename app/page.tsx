@@ -1,0 +1,139 @@
+import Link from "next/link";
+import {
+  ArrowDown,
+  ArrowRight,
+  ArrowUpRight,
+  Bookmark,
+  FileSpreadsheet,
+  Layers3,
+  MessagesSquare,
+} from "lucide-react";
+import { Brand, Plate } from "@/components/brand";
+import { GuestEntry } from "@/components/entry";
+import { collections } from "@/lib/collections";
+
+export default function Landing() {
+  return (
+    <div className="public-page">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <header className="site-head">
+        <Brand />
+        <nav aria-label="Main navigation">
+          <a href="#notebook">The notebook</a>
+          <a href="#collection">Data collection</a>
+          <Link href="/auth" className="sign-link">
+            Sign in <ArrowUpRight size={15} />
+          </Link>
+        </nav>
+      </header>
+      <main id="main">
+        <section className="hero">
+          <div className="hero-copy">
+            <h1>
+              A field notebook
+              <br />
+              for <em>curious minds.</em>
+            </h1>
+            <p>
+              Bring a question, a paper or a dataset. Work through it with Moxie
+              and keep the evidence beside your thinking.
+            </p>
+            <div className="actions">
+              <Link href="/auth?mode=signup" className="action primary">
+                Start a notebook <ArrowRight size={17} />
+              </Link>
+              <GuestEntry />
+            </div>
+          </div>
+          <div className="hero-art">
+            <Plate priority />
+            <div className="plate-credit">
+              <span>From the field collection</span>
+              <a
+                href="https://www.metmuseum.org/art/collection/search/285421"
+                target="_blank"
+                rel="noreferrer"
+              >
+                The Met Open Access <ArrowUpRight size={12} />
+              </a>
+            </div>
+          </div>
+        </section>
+        <section id="notebook" className="workflow">
+          <h2>
+            Inside your <em>notebook</em>
+          </h2>
+          <div className="workflow-entries">
+            {[
+              {
+                Icon: MessagesSquare,
+                title: "Follow a question",
+                text: "Shape a research plan and keep a conversation going as your thinking changes.",
+              },
+              {
+                Icon: Bookmark,
+                title: "Keep the evidence",
+                text: "Read a source, inspect the numbers and save the passage or observation you need.",
+              },
+              {
+                Icon: Layers3,
+                title: "Study what you found",
+                text: "Turn your own material into flashcards, a practice quiz or a study guide.",
+              },
+            ].map(({ Icon, title, text }) => (
+              <article key={title}>
+                <Icon size={24} strokeWidth={1.5} />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+        <section id="collection" className="collection-section">
+          <div>
+            <h2>
+              The education
+              <br />
+              <em>collection.</em>
+            </h2>
+            <p>
+              Four datasets from the 10alytics Education Track. Investigate
+              where learning materials could do the most good under SDG 12.
+            </p>
+            <GuestEntry
+              label="Explore the data"
+              href="/dashboard?view=collection"
+            />
+          </div>
+          <div className="collection-index">
+            {collections.map((c) => (
+              <Link
+                key={c.file}
+                href={"/auth?collection=" + encodeURIComponent(c.file)}
+              >
+                <FileSpreadsheet size={20} />
+                <span>
+                  {c.title}
+                  <small>{c.field} · CSV</small>
+                </span>
+                <ArrowUpRight size={17} />
+              </Link>
+            ))}
+          </div>
+        </section>
+      </main>
+      <footer className="site-foot">
+        <Brand />
+        <span>An academic workspace by King Jethro</span>
+        <a href="/model">
+          Our research model <ArrowUpRight size={14} />
+        </a>
+        <a href="#main" aria-label="Back to top">
+          <ArrowDown size={15} style={{ transform: "rotate(180deg)" }} />
+        </a>
+      </footer>
+    </div>
+  );
+}
