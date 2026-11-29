@@ -7,10 +7,12 @@ export function GuestEntry({
   label = "Try as a guest",
   href = "/dashboard",
   primary = false,
+  action = "guest",
 }: {
   label?: string;
   href?: string;
   primary?: boolean;
+  action?: "guest" | "claim";
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -24,7 +26,7 @@ export function GuestEntry({
           setBusy(true);
           setError("");
           try {
-            await request("/api/access", "POST", { action: "guest" });
+            await request("/api/access", "POST", { action });
             window.location.assign(href);
           } catch (e) {
             setError(message(e));

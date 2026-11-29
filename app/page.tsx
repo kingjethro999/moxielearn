@@ -45,7 +45,7 @@ export default function Landing() {
             </div>
           </div>
           <div className="hero-art">
-            <Plate priority />
+            <Plate preload />
             <div className="plate-credit">
               <span>From the field collection</span>
               <a

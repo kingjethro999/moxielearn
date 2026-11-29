@@ -12,10 +12,10 @@ export function Brand({ href = "/" }: { href?: string }) {
 }
 export function Plate({
   variant = "spiraea",
-  priority = false,
+  preload = false,
 }: {
   variant?: "spiraea" | "rhodomenia" | "sargassum";
-  priority?: boolean;
+  preload?: boolean;
 }) {
   const names = {
     spiraea: "Spiraea aruncus",
@@ -30,7 +30,7 @@ export function Plate({
         fill
         sizes="(max-width: 720px) 92vw, 48vw"
         unoptimized
-        priority={priority}
+        preload={preload}
       />
       <i className="fiducial f1" aria-hidden />
       <i className="fiducial f2" aria-hidden />

@@ -10,7 +10,7 @@ export async function POST(
 ) {
   const { id } = await params;
   const viewer = await identity();
-  if (!(await ownedWorkspace(id)))
+  if (!(await ownedWorkspace(id, viewer)))
     return Response.json({ error: "Project not found." }, { status: 404 });
   if (viewer?.kind !== "account" || !viewer.email)
     return Response.json(

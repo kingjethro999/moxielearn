@@ -592,6 +592,11 @@ textarea {
   font-size: 13px;
   text-align: center;
 }
+.recover-link {
+  justify-self: end;
+  font-size: 13px;
+  margin-top: -8px;
+}
 .guest-line {
   margin-top: 26px;
   padding-top: 16px;
@@ -1050,18 +1055,28 @@ textarea {
   align-items: flex-end;
   height: 110px;
   border-bottom: 1px solid #9babbe;
-  margin: 16px 0;
+  margin: 16px 0 0;
 }
 .data-bars div {
   width: 80%;
   max-width: 56px;
   background: #839ecb;
   min-width: 0;
+  justify-self: center;
   border-radius: 2px 2px 0 0;
 }
 .data-bars div[data-selected="true"] {
   background: var(--brand);
 }
+.chart-years {
+  display: grid;
+  margin: 4px 0 16px;
+  color: var(--secondary);
+  font: 11px/1.4 var(--font-geist-mono);
+}
+.chart-years span { justify-self: center; }
+.chart-years[data-dense="true"] span:first-child { justify-self: start; }
+.chart-years[data-dense="true"] span:last-child { justify-self: end; }
 .observation-reading {
   display: flex;
   align-items: center;

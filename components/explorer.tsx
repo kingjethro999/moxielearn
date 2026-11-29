@@ -64,6 +64,13 @@ export function Explorer({
     max = Math.max(...points.map((x) => x.value), 1),
     selected = points.find((p) => p.year === year) ?? last;
   const label = data?.metrics[metric] ?? "";
+  const timeGrid =
+    first && last
+      ? {
+          gridTemplateColumns:
+            "repeat(" + (last.year - first.year + 1) + ", minmax(0, 1fr))",
+        }
+      : undefined;
   const selection =
     selected && data
       ? { file, entity: data.entity, indicator: label, year: selected.year }
@@ -133,6 +140,7 @@ export function Explorer({
                 value={data.entity}
                 disabled={save === "busy"}
                 onChange={(e) => {
+                  if (e.target.value === data.entity) return;
                   setEntity(e.target.value);
                   setData(null);
                   setYear(null);
@@ -169,21 +177,16 @@ export function Explorer({
             <figcaption>
               <strong>{data.entity}</strong>
               <span className="mono">
-                {first ? first.year + " – " + last!.year : "No observations"}
+                {first
+                  ? "0 to " +
+                    fmt.format(max) +
+                    (item.unit === "%" ? "%" : " " + item.unit.toLowerCase())
+                  : "No observations"}
               </span>
             </figcaption>
             {selected && first && last ? (
               <>
-                <div
-                  className="data-bars"
-                  aria-hidden
-                  style={{
-                    gridTemplateColumns:
-                      "repeat(" +
-                      (last.year - first.year + 1) +
-                      ", minmax(0, 1fr))",
-                  }}
-                >
+                <div className="data-bars" aria-hidden style={timeGrid}>
                   {points.map((p) => (
                     <div
                       key={p.year}
@@ -192,15 +195,38 @@ export function Explorer({
                       style={{
                         gridColumn: p.year - first.year + 1,
                         gridRow: 1,
-                        height: Math.max((p.value / max) * 100, 1) + "%",
+                        height: (p.value / max) * 100 + "%",
                       }}
                     />
                   ))}
+                </div>
+                <div
+                  className="chart-years"
+                  data-dense={last.year - first.year > 7}
+                  aria-hidden
+                  style={timeGrid}
+                >
+                  {points
+                    .filter(
+                      (point) =>
+                        last.year - first.year <= 7 ||
+                        point === first ||
+                        point === last,
+                    )
+                    .map((point) => (
+                      <span
+                        key={point.year}
+                        style={{ gridColumn: point.year - first.year + 1 }}
+                      >
+                        {point.year}
+                      </span>
+                    ))}
                 </div>
                 <div className="observation-reading">
                   <label>
                     Observation year
                     <select
+                      aria-label="Observation year"
                       value={selected.year}
                       disabled={save === "busy"}
                       onChange={(e) => {

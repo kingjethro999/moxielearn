@@ -33,7 +33,7 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 4. In **Conversation**, ask “What can I conclude from the two identical observations, and what would I need to test a shared-textbook pilot?” Turn on **Web research** to search. Open a numbered source reference and save a useful answer to notes.
 5. Generate **Flashcards**, a **Practice quiz** or a **Study guide** in the **Study room**. Try revealing a card, answering a question or downloading Markdown. Return to **My desk** to rename or delete the project.
 
-Sign in from the same guest browser to keep its projects under your account. Account projects reopen from another browser. A guest who clears the access cookie loses access to those projects. Project creation and note saving also work when a model provider is unavailable.
+Sign in from the same guest browser to keep its projects under your account. Account projects reopen from another browser. **Forgot password?** requests a recovery code through Neon Auth. A guest who clears the access cookie loses access to those projects. Project creation and note saving also work when a model provider is unavailable.
 
 ## Supplied data and SDG 12
 
@@ -99,6 +99,8 @@ pnpm test:smoke
 ```
 
 The smoke check creates two guest identities and one disposable project, verifies the education data and project isolation, edits a note and removes its test project. Set `MOXIE_TEST_ORIGIN` to check another local port. It makes no model calls.
+
+Run `periderm scan --local` from the project root to review reliability, accessibility and deployment concerns. It writes its findings to `.periderm/last-report.md`. Check reported fetch failures at their call sites, where the reader and model fallback logic lives. Public policies describe how the MVP handles notebook data and copyright requests. [Privacy](app/privacy/page.tsx) · [Terms](app/terms/page.tsx)
 
 ## Coming next
 

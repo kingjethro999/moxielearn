@@ -28,13 +28,19 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
     [rows, setRows] = useState<StudyArtifact[]>([]),
     [id, setId] = useState(""),
     [kind, setKind] = useState<StudyArtifact["kind"]>("flashcards"),
+    [canEmail, setCanEmail] = useState(false),
     [busy, setBusy] = useState(false),
     [loading, setLoading] = useState(true),
     [error, setError] = useState("");
   const load = useCallback(async () => {
     try {
-      const r = await request<{ artifacts: StudyArtifact[] }>(url);
+      const r = await request<{
+        artifacts: StudyArtifact[];
+        canEmail: boolean;
+      }>(url);
       setRows(r.artifacts);
+      setCanEmail(r.canEmail);
+      if (r.artifacts.length) setKind(r.artifacts[0].kind);
       setId(r.artifacts[0]?.id ?? "");
     } catch (e) {
       setError(message(e));
@@ -45,7 +51,8 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
   useEffect(() => {
     void Promise.resolve().then(load);
   }, [load]);
-  const active = rows.find((a) => a.id === id);
+  const matching = rows.filter((a) => a.kind === kind);
+  const active = matching.find((a) => a.id === id) ?? matching[0];
   return (
     <section className="study-main">
       <p>Practice with the material you’ve collected in this notebook.</p>
@@ -54,6 +61,7 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
           <button
             key={k.id}
             aria-pressed={kind === k.id}
+            disabled={busy || loading}
             onClick={() => setKind(k.id)}
           >
             <k.icon size={16} style={{ display: "inline", marginRight: 7 }} />
@@ -113,23 +121,34 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
             Saved study sets
             <select
               aria-label="Saved study sets"
-              value={id}
+              value={active.id}
               onChange={(e) => setId(e.target.value)}
             >
-              {rows.map((a) => (
+              {matching.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.title} · {new Date(a.createdAt).toLocaleString()}
                 </option>
               ))}
             </select>
           </label>
-          <Artifact key={active.id} item={active} ws={workspace.id} />
+          <Artifact
+            key={active.id}
+            item={active}
+            ws={workspace.id}
+            canEmail={canEmail}
+          />
         </>
       ) : (
         <div className="empty-row">
           <Layers size={25} />
           <div>
-            <h3>No study set yet</h3>
+            <h3>
+              {kind === "quiz"
+                ? "No practice quiz yet"
+                : kind === "guide"
+                  ? "No study guide yet"
+                  : "No flashcards yet"}
+            </h3>
             <p>
               Attach a dataset, write a note or collect a source, then choose
               what to generate.
@@ -140,7 +159,15 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
     </section>
   );
 }
-function Artifact({ item, ws }: { item: StudyArtifact; ws: string }) {
+function Artifact({
+  item,
+  ws,
+  canEmail,
+}: {
+  item: StudyArtifact;
+  ws: string;
+  canEmail: boolean;
+}) {
   const p = item.payload,
     [email, setEmail] = useState(""),
     [busy, setBusy] = useState(false);
@@ -171,26 +198,28 @@ function Artifact({ item, ws }: { item: StudyArtifact; ws: string }) {
           <Download size={15} />
           Download Markdown
         </button>
-        <button
-          className="small-action"
-          disabled={busy}
-          onClick={async () => {
-            setBusy(true);
-            try {
-              await request("/api/workspaces/" + ws + "/email", "POST", {
-                artifactId: item.id,
-              });
-              setEmail("Sent to your account email.");
-            } catch (e) {
-              setEmail(message(e));
-            } finally {
-              setBusy(false);
-            }
-          }}
-        >
-          <Mail size={15} />
-          {busy ? "Sending…" : "Email me a copy"}
-        </button>
+        {canEmail && (
+          <button
+            className="small-action"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              try {
+                await request("/api/workspaces/" + ws + "/email", "POST", {
+                  artifactId: item.id,
+                });
+                setEmail("Sent to your account email.");
+              } catch (e) {
+                setEmail(message(e));
+              } finally {
+                setBusy(false);
+              }
+            }}
+          >
+            <Mail size={15} />
+            {busy ? "Sending…" : "Email me a copy"}
+          </button>
+        )}
       </div>
       {email && <p role="status">{email}</p>}
     </article>

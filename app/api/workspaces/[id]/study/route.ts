@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { studyArtifacts } from "@/lib/db/schema";
 import { ownedWorkspace } from "@/lib/workspaces";
+import { identity } from "@/lib/session";
 import { desc, eq } from "drizzle-orm";
 import { z } from "zod";
 import { completeMoxie } from "@/lib/ai/router";
@@ -14,7 +15,8 @@ type Params = { params: Promise<{ id: string }> };
 
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
-  if (!(await ownedWorkspace(id))) {
+  const viewer = await identity();
+  if (!(await ownedWorkspace(id, viewer))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
   }
   const rows = await db
@@ -22,7 +24,10 @@ export async function GET(_req: Request, { params }: Params) {
     .from(studyArtifacts)
     .where(eq(studyArtifacts.workspaceId, id))
     .orderBy(desc(studyArtifacts.createdAt));
-  return NextResponse.json({ artifacts: rows });
+  const canEmail = Boolean(
+    viewer?.email && process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD,
+  );
+  return NextResponse.json({ artifacts: rows, canEmail });
 }
 
 const postSchema = z.object({
@@ -47,7 +52,13 @@ export async function POST(req: Request, { params }: Params) {
   const ws = await ownedWorkspace(id);
   if (!ws) return NextResponse.json({ error: "Not found" }, { status: 404 });
 
-  const { kind, title } = postSchema.parse(await req.json());
+  const input = postSchema.safeParse(await req.json().catch(() => null));
+  if (!input.success)
+    return NextResponse.json(
+      { error: "Choose flashcards, a quiz or a guide." },
+      { status: 400 },
+    );
+  const { kind, title } = input.data;
   const context = await gatherStudyContext(id);
   if (!context.trim()) {
     return NextResponse.json(
