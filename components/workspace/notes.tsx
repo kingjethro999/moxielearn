@@ -29,7 +29,9 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
         try {
           const raw = sessionStorage.getItem(key);
           if (raw) restored = JSON.parse(raw);
-        } catch {}
+        } catch {
+          restored = null;
+        }
         if (
           restored &&
           (!restored.id || notes.some((n) => n.id === restored.id))
@@ -49,16 +51,27 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
       active = false;
     };
   }, [url, key, reload]);
+  function clearDraft() {
+    try {
+      sessionStorage.removeItem(key);
+    } catch {
+      setError("This tab could not clear its local draft.");
+    }
+  }
   function change(d: Draft) {
     setDraft(d);
     setDirty(true);
     try {
       sessionStorage.setItem(key, JSON.stringify(d));
-    } catch {}
+    } catch {
+      setError(
+        "This browser cannot keep a draft. Use Save note before leaving the page.",
+      );
+    }
   }
   function select(d: Draft) {
     if (dirty && !window.confirm("Discard your unsaved note changes?")) return;
-    sessionStorage.removeItem(key);
+    clearDraft();
     setDirty(false);
     setPreview(false);
     setDraft(d);
@@ -76,7 +89,7 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
       setRows((v) => [note, ...v.filter((n) => n.id !== note.id)]);
       setDraft(note);
       setDirty(false);
-      sessionStorage.removeItem(key);
+      clearDraft();
     } catch (e) {
       setError(message(e));
     } finally {
@@ -226,7 +239,7 @@ export default function NotesTab({ workspace }: { workspace: Workspace }) {
                   setRows(next);
                   setDraft(next[0] ?? null);
                   setDirty(false);
-                  sessionStorage.removeItem(key);
+                  clearDraft();
                   setRemoving(false);
                 } catch (e) {
                   setError(message(e));

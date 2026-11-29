@@ -111,7 +111,11 @@ export default function StudyTab({ workspace }: { workspace: Workspace }) {
         <>
           <label className="dataset-choice">
             Saved study sets
-            <select value={id} onChange={(e) => setId(e.target.value)}>
+            <select
+              aria-label="Saved study sets"
+              value={id}
+              onChange={(e) => setId(e.target.value)}
+            >
               {rows.map((a) => (
                 <option key={a.id} value={a.id}>
                   {a.title} · {new Date(a.createdAt).toLocaleString()}

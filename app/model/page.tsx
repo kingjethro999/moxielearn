@@ -26,8 +26,14 @@ async function filename() {
   }
 }
 async function Files() {
- const file=await filename();
- return file ? <p className="model-file"><a href={hub+"/blob/main/"+encodeURIComponent(file)}>View the GGUF file <ArrowUpRight size={14}/></a></p>:null;
+  const file = await filename();
+  return file ? (
+    <p className="model-file">
+      <a href={hub + "/blob/main/" + encodeURIComponent(file)}>
+        View the GGUF file <ArrowUpRight size={14} />
+      </a>
+    </p>
+  ) : null;
 }
 export default function ModelPage() {
   return (

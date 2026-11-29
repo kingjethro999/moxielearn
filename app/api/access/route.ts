@@ -1,3 +1,4 @@
+import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db, workspaces } from "@/lib/db";
 import { authServer } from "@/lib/auth";
@@ -41,6 +42,18 @@ export async function POST(request: Request) {
           { error: "Sign-out failed. Please retry." },
           { status: 502 },
         );
+    }
+    const jar = await cookies();
+    for (const item of jar.getAll()) {
+      if (item.name.startsWith("__Secure-neon-auth.")) {
+        jar.set(item.name, "", {
+          path: "/",
+          httpOnly: true,
+          secure: true,
+          sameSite: "lax",
+          maxAge: 0,
+        });
+      }
     }
     await clearGuest();
   } else return Response.json({ error: "Unknown action." }, { status: 400 });

@@ -1,3 +1,4 @@
+import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, workspaces } from "@/lib/db";
 import { identity } from "@/lib/session";

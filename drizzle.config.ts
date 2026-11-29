@@ -1,7 +1,8 @@
-import "dotenv/config";
+import { config as loadEnv } from "dotenv";
 import { defineConfig } from "drizzle-kit";
 import { ensureReliableNodeNetworking } from "./lib/network";
 
+loadEnv({ path: [".env.local", ".env"], quiet: true });
 ensureReliableNodeNetworking();
 
 export default defineConfig({

@@ -24,8 +24,8 @@ export function watchProjects(refresh: () => void) {
     };
     let version: string | undefined;
     sub.onChange((snapshot) => {
-      if (stopped || snapshot.status !== "live") return;
-      const next = JSON.stringify(snapshot.rows);
+      if (stopped || snapshot.status !== "live" || !snapshot.data) return;
+      const next = JSON.stringify(snapshot.data);
       if (next !== version) {
         version = next;
         refresh();

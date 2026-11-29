@@ -2165,3 +2165,22 @@ summary {
     font-size: 14px;
   }
 }
+
+.policy-page {
+  max-width: 720px;
+  margin: 40px auto 70px;
+}
+.policy-page h1 {
+  font: 400 clamp(46px, 5vw, 74px)/1.07 var(--display);
+  letter-spacing: -0.03em;
+}
+.policy-page h2 {
+  font-size: 19px;
+  font-weight: 560;
+  margin: 26px 0 8px;
+}
+.policy-page p {
+  line-height: 1.7;
+  color: var(--secondary);
+  margin: 7px 0;
+}

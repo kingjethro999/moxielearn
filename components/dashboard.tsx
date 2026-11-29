@@ -372,6 +372,7 @@ function ProjectForm({
         <label>
           What are you investigating? <small>Optional</small>
           <textarea
+            aria-label="What are you investigating?"
             rows={3}
             maxLength={4000}
             value={description}
@@ -383,6 +384,7 @@ function ProjectForm({
           <label>
             Project type
             <select
+              aria-label="Project type"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
             >
@@ -393,7 +395,11 @@ function ProjectForm({
           </label>
           <label>
             Dataset
-            <select value={file} onChange={(e) => setFile(e.target.value)}>
+            <select
+              aria-label="Dataset"
+              value={file}
+              onChange={(e) => setFile(e.target.value)}
+            >
               <option value="">No dataset</option>
               {collections.map((c) => (
                 <option value={c.file} key={c.file}>

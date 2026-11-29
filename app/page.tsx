@@ -131,6 +131,8 @@ export default function Landing() {
         <Link href="/model">
           Our research model <ArrowUpRight size={14} />
         </Link>
+        <Link href="/privacy">Privacy</Link>
+        <Link href="/terms">Terms</Link>
         <a href="#challenge">Our approach</a>
         <a href="#comparison">Compare tools</a>
         <a href="#roadmap">Roadmap</a>

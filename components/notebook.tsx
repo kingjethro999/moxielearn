@@ -161,6 +161,7 @@ export function Notebook() {
             <label className="dataset-choice">
               Project dataset
               <select
+                aria-label="Project dataset"
                 value={ws.activeDataset ?? ""}
                 disabled={saving}
                 onChange={async (e) => {

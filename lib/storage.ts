@@ -1,3 +1,4 @@
+import "server-only";
 import {
   S3Client,
   PutObjectCommand,
@@ -69,7 +70,7 @@ export async function putObject(
         (err, r) =>
           err || !r
             ? reject(Error("Image storage is unavailable."))
-            : resolve(r.public_id),
+            : resolve(r.format + ":" + r.public_id),
       );
       stream.end(body);
     });
@@ -77,9 +78,17 @@ export async function putObject(
   }
   throw Error("File storage is unavailable.");
 }
+function cloudAsset(key: string) {
+  const value = key.slice("cloudinary:".length),
+    separator = value.indexOf(":");
+  return separator < 0
+    ? { id: value, format: value.split(".").at(-1) || "png" }
+    : { id: value.slice(separator + 1), format: value.slice(0, separator) };
+}
 export async function presignGet(key: string, expiresIn = 120) {
   if (key.startsWith("cloudinary:")) {
-    return cloudinary.utils.private_download_url(key.slice(11), "", {
+    const asset = cloudAsset(key);
+    return cloudinary.utils.private_download_url(asset.id, asset.format, {
       resource_type: "image",
       type: "authenticated",
       expires_at: Math.floor(Date.now() / 1000) + expiresIn,
@@ -107,7 +116,7 @@ export async function readObject(key: string) {
 }
 export async function removeObject(key: string) {
   if (key.startsWith("cloudinary:")) {
-    await cloudinary.uploader.destroy(key.slice(11), {
+    await cloudinary.uploader.destroy(cloudAsset(key).id, {
       type: "authenticated",
       resource_type: "image",
       invalidate: true,

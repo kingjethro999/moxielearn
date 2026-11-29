@@ -117,6 +117,7 @@ export function Explorer({
             <label>
               Country or region
               <select
+                aria-label="Country or region"
                 value={data.entity}
                 onChange={(e) => {
                   setEntity(e.target.value);
@@ -131,6 +132,7 @@ export function Explorer({
             <label>
               Indicator
               <select
+                aria-label="Indicator"
                 value={metric}
                 onChange={(e) => {
                   setMetric(Number(e.target.value));

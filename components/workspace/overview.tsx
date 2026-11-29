@@ -83,6 +83,7 @@ export default function OverviewTab({
               <label key={m.id}>
                 <input
                   type="checkbox"
+                  aria-label={m.title}
                   checked={m.done}
                   disabled={busy}
                   onChange={async () => {

@@ -1,3 +1,4 @@
+import "server-only";
 import { createNeonAuth } from "@neon/auth/next/server";
 
 export function authServer() {

@@ -104,6 +104,7 @@ export function AccountForm() {
             Your name
             <input
               required
+              aria-label="Your name"
               autoComplete="name"
               maxLength={120}
               value={name}
