@@ -15,7 +15,7 @@ export function measurement(
   const unitLabel = ["Years", "Children"].includes(unit)
     ? unit.toLowerCase()
     : unit;
-  return number + (unit === "%" ? "" : " ") + unitLabel;
+  return number + (unit.startsWith("%") ? "" : " ") + unitLabel;
 }
 
 export function ObservationChart({

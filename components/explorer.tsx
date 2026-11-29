@@ -17,6 +17,7 @@ import { message, request } from "@/lib/client";
 import { SearchSelect } from "./search-select";
 import { ObservationChart, measurement } from "./observation-chart";
 import { notify } from "./feedback";
+import { GuestEntry } from "./entry";
 
 type Slice = {
   file: string;
@@ -47,11 +48,13 @@ export function Explorer({
   workspaceId,
   onStart,
   initialYear,
+  publicView = false,
 }: {
   file?: string;
   workspaceId?: string;
   onStart?: (file: string, observation?: ObservationSelection) => void;
   initialYear?: number;
+  publicView?: boolean;
 }) {
   const [file, setFile] = useState<string>(fixed || collections[0].file);
   const [entity, setEntity] = useState("Nigeria");
@@ -94,6 +97,7 @@ export function Explorer({
     selected && data
       ? { file, entity: data.entity, indicator: label, year: selected.year }
       : undefined;
+  const Heading = publicView ? "h1" : "h2";
   function reset() {
     setSave("idle");
     setSaveError("");
@@ -128,7 +132,7 @@ export function Explorer({
       )}
       <div className="section-head">
         <div>
-          <h2>{item.title}</h2>
+          <Heading>{item.title}</Heading>
           <p>{item.description}</p>
           {data && (
             <div className="source-meta">
@@ -359,6 +363,23 @@ export function Explorer({
               >
                 Start a project <ArrowRight size={15} />
               </button>
+            )}
+            {publicView && (
+              <GuestEntry
+                primary
+                label="Start a project"
+                href={
+                  "/dashboard?" +
+                  new URLSearchParams({
+                    new: file,
+                    ...(selection && {
+                      entity: selection.entity,
+                      indicator: selection.indicator,
+                      year: String(selection.year),
+                    }),
+                  })
+                }
+              />
             )}
           </div>
           {saveError && (

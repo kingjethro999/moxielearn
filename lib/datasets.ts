@@ -6,6 +6,7 @@ import { z } from "zod";
 import {
   collectionDirectory,
   collectionFor,
+  collectionUrl,
   collections,
   type Collection,
 } from "./collections";
@@ -168,7 +169,7 @@ export async function observationNote(
     data.unit === "Years" || data.unit === "Children"
       ? data.unit.toLowerCase()
       : data.unit;
-  const measured = value + (unit === "%" ? "%" : " " + unit);
+  const measured = value + (unit.startsWith("%") ? "" : " ") + unit;
   const citation =
     item.kind === "education"
       ? data.publisher + " · " + file
@@ -191,7 +192,10 @@ export async function observationNote(
       "](" +
       data.sourceUrl +
       ")" +
-      retrieved,
+      retrieved +
+      (item.kind === "public"
+        ? "\n\n[Download the dataset CSV](" + collectionUrl(file) + ")"
+        : ""),
     tags: ["dataset"],
   };
 }

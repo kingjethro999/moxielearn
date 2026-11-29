@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
+import indicators from "../lib/public-indicators.json" with { type: "json" };
 
 const base = new URL(process.env.MOXIE_TEST_ORIGIN || "http://localhost:3000");
 async function api(path, { method = "GET", cookie, body } = {}) {
@@ -39,15 +40,31 @@ const listing = await api("/api/datasets");
 const { datasets } = await listing.json();
 assert.equal(datasets.filter((d) => d.kind === "education").length, 4);
 const catalog = datasets.filter((d) => d.kind === "public");
-assert.equal(
-  catalog.length,
-  8,
-  "Import the eight public datasets with pnpm datasets:import",
+assert.deepEqual(
+  catalog.map((d) => d.file).sort(),
+  indicators.map((d) => d.file).sort(),
+  "Refresh the public collection with pnpm datasets:import",
 );
-assert.equal(new Set(catalog.map((d) => d.category)).size, 8);
+assert.deepEqual(
+  new Set(catalog.map((d) => d.category)),
+  new Set(indicators.map((d) => d.category)),
+);
 assert.ok(
   catalog.every(
     (d) => d.rows > 0 && d.sourceUrl.startsWith("https://") && d.retrievedAt,
+  ),
+);
+const directory = await api("/datasets");
+assert.equal(directory.status, 200);
+const directoryHtml = await directory.text();
+assert.match(directoryHtml, /Search datasets/);
+assert.match(directoryHtml, /Lower secondary school completion/);
+const inflation = await (
+  await api("/api/datasets?file=wb-consumer-price-inflation.csv&entity=Japan")
+).json();
+assert.ok(
+  inflation.rows.some(
+    (r) => r.values[0] < 0 && Number(r.rawValues[0]) === r.values[0],
   ),
 );
 const sample = catalog.find((d) => d.file === "wb-life-expectancy.csv");
@@ -161,7 +178,13 @@ try {
     },
   });
   assert.equal(publicNote.status, 201);
-  assert.ok((await publicNote.json()).note.content.includes(sample.sourceUrl));
+  const publicNoteText = (await publicNote.json()).note.content;
+  assert.ok(publicNoteText.includes(sample.sourceUrl));
+  assert.ok(
+    publicNoteText.includes(
+      "/api/datasets?file=" + sample.file + "&format=csv",
+    ),
+  );
   const unknown = randomUUID();
   for (const ids of [
     Array.from({ length: 11 }, () => randomUUID()),
@@ -184,7 +207,9 @@ try {
     404,
   );
   console.log(
-    "Passed the 12-dataset catalog, public CSV, source precision, missing-data, file limits, ownership and notebook persistence checks.",
+    "Passed the " +
+      datasets.length +
+      "-dataset catalog, anonymous browsing, public CSV, source precision, missing-data, file limits, ownership and notebook persistence checks.",
   );
   if (process.env.MOXIE_TEST_CHAT === "1") {
     const form = new FormData();

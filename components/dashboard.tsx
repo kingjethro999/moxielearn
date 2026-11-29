@@ -45,13 +45,23 @@ export function Dashboard() {
     [loading, setLoading] = useState(true),
     [error, setError] = useState(""),
     [query, setQuery] = useState("");
-  const [form, setForm] = useState<FormSpec | null>(() =>
-    collectionFor(params.get("new"))
-      ? { file: params.get("new")! }
-      : pathFor(params.get("path"))
-        ? { purpose: pathFor(params.get("path"))! }
-        : null,
-  );
+  const [form, setForm] = useState<FormSpec | null>(() => {
+    const dataset = collectionFor(params.get("new"));
+    if (dataset) {
+      const entity = params.get("entity");
+      const indicator = params.get("indicator");
+      const year = params.get("year");
+      return {
+        file: dataset.file,
+        observation:
+          entity && indicator && year && /^\d{4}$/.test(year)
+            ? { file: dataset.file, entity, indicator, year: Number(year) }
+            : undefined,
+      };
+    }
+    const purpose = pathFor(params.get("path"));
+    return purpose ? { purpose } : null;
+  });
   const [remove, setRemove] = useState<Workspace | null>(null),
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState("");

@@ -97,14 +97,13 @@ export default function Landing() {
               <em>collection.</em>
             </h2>
             <p>
-              Start with four datasets from the 10alytics Education Track. The
-              research desk also holds eight public datasets on health, work,
-              natural resources and more.
+              Start with the four 10alytics Education Track files. Explore
+              school completion, youth employment and research spending in the
+              public dataset library.
             </p>
-            <GuestEntry
-              label="Explore the data"
-              href="/dashboard?view=collection"
-            />
+            <Link className="action text-action" href="/datasets">
+              Browse public datasets <ArrowRight size={16} />
+            </Link>
           </div>
           <div className="collection-index">
             {collections
@@ -112,7 +111,7 @@ export default function Landing() {
               .map((c) => (
                 <Link
                   key={c.file}
-                  href={"/auth?collection=" + encodeURIComponent(c.file)}
+                  href={{ pathname: "/datasets", query: { file: c.file } }}
                 >
                   <FileSpreadsheet size={20} />
                   <span>
