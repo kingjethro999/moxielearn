@@ -29,6 +29,7 @@ export function Plate({
         alt={"Cyanotype impression of " + names[variant] + " by Anna Atkins"}
         fill
         sizes="(max-width: 720px) 92vw, 48vw"
+        unoptimized
         priority={priority}
       />
       <i className="fiducial f1" aria-hidden />

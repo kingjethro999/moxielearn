@@ -22,7 +22,8 @@ import { Explorer } from "./explorer";
 import { watchProjects } from "@/lib/project-updates";
 import { Plate } from "./brand";
 
-type FormSpec = { file?: string; existing?: Workspace };
+import { pathFor, paths, type ProjectPath } from "@/lib/paths";
+type FormSpec = { file?: string; existing?: Workspace; purpose?: ProjectPath };
 export function Dashboard() {
   const params = useSearchParams(),
     router = useRouter();
@@ -32,7 +33,11 @@ export function Dashboard() {
     [error, setError] = useState(""),
     [query, setQuery] = useState("");
   const [form, setForm] = useState<FormSpec | null>(() =>
-    collectionFor(params.get("new")) ? { file: params.get("new")! } : null,
+    collectionFor(params.get("new"))
+      ? { file: params.get("new")! }
+      : pathFor(params.get("path"))
+        ? { purpose: pathFor(params.get("path"))! }
+        : null,
   );
   const [remove, setRemove] = useState<Workspace | null>(null),
     [deleting, setDeleting] = useState(false),
@@ -54,7 +59,7 @@ export function Dashboard() {
   }, [load]);
   function closeForm() {
     setForm(null);
-    if (params.has("new")) router.replace("/dashboard");
+    if (params.has("new") || params.has("path")) router.replace("/dashboard");
   }
   const filtered = rows.filter((r) =>
     (r.title + " " + r.category + " " + r.topic)
@@ -311,7 +316,12 @@ function ProjectForm({
       existing?.description ?? starter?.question ?? "",
     ),
     [category, setCategory] = useState(
-      existing?.category ?? (starter ? "Data analysis" : categories[0]),
+      existing?.category ??
+        (spec.purpose
+          ? paths[spec.purpose].category
+          : starter
+            ? "Data analysis"
+            : categories[0]),
     ),
     [file, setFile] = useState(existing?.activeDataset ?? starter?.file ?? "");
   const [busy, setBusy] = useState(false),

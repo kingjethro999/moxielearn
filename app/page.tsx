@@ -8,8 +8,11 @@ import {
   Layers3,
   MessagesSquare,
 } from "lucide-react";
+import { LandingNav } from "@/components/landing-nav";
 import { Brand, Plate } from "@/components/brand";
 import { GuestEntry } from "@/components/entry";
+import { Challenge, Comparison, Roadmap } from "@/components/landing-story";
+import { UseCases } from "@/components/use-cases";
 import { collections } from "@/lib/collections";
 
 export default function Landing() {
@@ -20,13 +23,7 @@ export default function Landing() {
       </a>
       <header className="site-head">
         <Brand />
-        <nav aria-label="Main navigation">
-          <a href="#notebook">The notebook</a>
-          <a href="#collection">Data collection</a>
-          <Link href="/auth" className="sign-link">
-            Sign in <ArrowUpRight size={15} />
-          </Link>
-        </nav>
+        <LandingNav />
       </header>
       <main id="main">
         <section className="hero">
@@ -91,6 +88,7 @@ export default function Landing() {
             ))}
           </div>
         </section>
+        <Challenge />
         <section id="collection" className="collection-section">
           <div>
             <h2>
@@ -123,13 +121,19 @@ export default function Landing() {
             ))}
           </div>
         </section>
+        <UseCases />
+        <Comparison />
+        <Roadmap />
       </main>
       <footer className="site-foot">
         <Brand />
         <span>An academic workspace by King Jethro</span>
-        <a href="/model">
+        <Link href="/model">
           Our research model <ArrowUpRight size={14} />
-        </a>
+        </Link>
+        <a href="#challenge">Our approach</a>
+        <a href="#comparison">Compare tools</a>
+        <a href="#roadmap">Roadmap</a>
         <a href="#main" aria-label="Back to top">
           <ArrowDown size={15} style={{ transform: "rotate(180deg)" }} />
         </a>

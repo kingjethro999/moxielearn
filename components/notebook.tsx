@@ -25,6 +25,8 @@ import NotesTab from "./workspace/notes";
 import StudyTab from "./workspace/study";
 import OverviewTab from "./workspace/overview";
 
+import { projectIdentity } from "@/lib/paths";
+
 const sections = [
   { id: "overview", name: "Project plan", icon: ListChecks },
   { id: "chat", name: "Conversation", icon: MessagesSquare },
@@ -123,7 +125,11 @@ export function Notebook() {
         </div>
         <div className="project-heading">
           <h1>{active.id === "overview" ? ws.title : active.name}</h1>
-          {active.id === "overview" && <p>{ws.category}</p>}
+          {active.id === "overview" && (
+            <p>
+              {projectIdentity(ws.category)} · {ws.category}
+            </p>
+          )}
         </div>
         {active.id === "overview" && (
           <>
