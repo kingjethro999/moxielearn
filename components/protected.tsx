@@ -1,3 +1,4 @@
+import { DeskSkeleton } from "@/components/skeletons";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { identity } from "@/lib/session";
@@ -17,13 +18,7 @@ async function Access({ children }: { children: React.ReactNode }) {
 }
 export function Protected({ children }: { children: React.ReactNode }) {
   return (
-    <Suspense
-      fallback={
-        <p className="loading" role="status">
-          Opening your notebook…
-        </p>
-      }
-    >
+    <Suspense fallback={<DeskSkeleton />}>
       <Access>{children}</Access>
     </Suspense>
   );

@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { notify, notifyAfterNavigation } from "./feedback";
 import { ArrowRight, Eye, EyeOff, Loader2 } from "lucide-react";
 import { createAuthClient } from "@neon/auth/next";
 import { GuestEntry } from "./entry";
@@ -64,12 +65,14 @@ export function AccountForm({
           );
         if (!result.data?.token) {
           setMode("verify");
+          notify("Check your inbox for a verification code.", "info");
           return;
         }
       } else {
         const result = await client.signIn.email({ email: address, password });
         if (result.error?.code === "EMAIL_NOT_VERIFIED") {
           setMode("verify");
+          notify("Check your inbox for a verification code.", "info");
           return;
         }
         if (result.error)
@@ -78,9 +81,15 @@ export function AccountForm({
           );
       }
       await request("/api/access", "POST", { action: "claim" });
+      notifyAfterNavigation(
+        mode === "signin"
+          ? "Signed in. Welcome back."
+          : "Your account is ready.",
+      );
       window.location.assign(nextPath);
     } catch (e) {
       setError(message(e));
+      notify(message(e), "error");
     } finally {
       setBusy(false);
     }
@@ -216,8 +225,10 @@ export function AccountForm({
               });
               if (r.error) throw Error(r.error.message);
               setNotice("A new code is on its way.");
+              notify("Verification code requested.");
             } catch (e) {
               setError(message(e));
+              notify(message(e), "error");
             } finally {
               setBusy(false);
             }
@@ -275,6 +286,7 @@ function PasswordRecovery({
         });
         if (result.error)
           throw Error(result.error.message || "Check the code and try again.");
+        notify("Password updated.");
         onBack(address, true);
       } else {
         const result = await client.emailOtp.requestPasswordReset({
@@ -285,9 +297,11 @@ function PasswordRecovery({
             result.error.message || "Could not request a code. Try again.",
           );
         setSent(true);
+        notify("Recovery code requested.");
       }
     } catch (e) {
       setError(message(e));
+      notify(message(e), "error");
     } finally {
       setBusy(false);
     }

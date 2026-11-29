@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { notify, notifyAfterNavigation } from "./feedback";
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
 import { Brand } from "./brand";
@@ -45,9 +46,11 @@ export function DeskHeader({
                 setBusy(true);
                 try {
                   await request("/api/access", "POST", { action: "leave" });
-                  window.location.reload();
+                  notifyAfterNavigation("Signed out.");
+                  window.location.assign("/auth");
                 } catch (e) {
                   setError(message(e));
+                  notify(message(e), "error");
                   setBusy(false);
                 }
               }}

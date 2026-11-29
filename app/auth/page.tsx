@@ -1,3 +1,4 @@
+import { ListSkeleton } from "@/components/skeletons";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { Brand, Plate } from "@/components/brand";
@@ -62,7 +63,7 @@ export default function AuthPage({
       </header>
       <main className="access-grid">
         <div className="form-page">
-          <Suspense fallback={<p>Opening account access…</p>}>
+          <Suspense fallback={<ListSkeleton label="Opening account access…" />}>
             <Access query={searchParams} />
           </Suspense>
         </div>

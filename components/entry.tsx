@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { notify, notifyAfterNavigation } from "./feedback";
 import { ArrowRight, Loader2 } from "lucide-react";
 import { request, message } from "@/lib/client";
 
@@ -27,9 +28,15 @@ export function GuestEntry({
           setError("");
           try {
             await request("/api/access", "POST", { action });
+            notifyAfterNavigation(
+              action === "claim"
+                ? "Projects linked to your account."
+                : "Your research desk is ready.",
+            );
             window.location.assign(href);
           } catch (e) {
             setError(message(e));
+            notify(message(e), "error");
             setBusy(false);
           }
         }}
