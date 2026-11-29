@@ -51,6 +51,31 @@ export async function datasetEvidence(
   if (!file) return "";
   const data = await loadDataset(file, question);
   if (!data) return "";
+  if (data.format === "table") {
+    return JSON.stringify({
+      title: data.title,
+      publisher: data.publisher,
+      sourceUrl: data.sourceUrl,
+      task: data.task,
+      coverage: data.coverage,
+      totalRows: data.rows,
+      columns: data.columns,
+      targetColumns: data.targetColumns,
+      classLabels: data.classLabels,
+      sample: data.sample
+        .slice(0, 5)
+        .map((row) =>
+          Object.fromEntries(
+            Object.entries(row).map(([key, value]) => [
+              key,
+              value.slice(0, 550),
+            ]),
+          ),
+        ),
+      scope:
+        "Only the displayed examples are in context. Cite the source and distinguish examples from dataset-wide results.",
+    });
+  }
   return JSON.stringify({
     file,
     title: data.title,

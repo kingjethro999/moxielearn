@@ -1,0 +1,46 @@
+.benchmark-rows {
+  margin-top: 18px;
+  max-width: 100%;
+  overflow: auto;
+  max-height: 28rem;
+  border-block: 1px solid var(--line);
+}
+.benchmark-rows table {
+  min-width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.875rem;
+}
+.benchmark-rows :is(th, td) {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.benchmark-rows th {
+  position: sticky;
+  top: 0;
+  background: var(--canvas, white);
+  white-space: nowrap;
+}
+.benchmark-rows td {
+  min-width: 6ch;
+  max-width: 56ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.benchmark-rows td details {
+  min-width: min(36ch, 55vw);
+}
+.benchmark-rows td summary {
+  cursor: pointer;
+}
+.benchmark-pages {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 18px;
+}
+.benchmark-pages output {
+  margin-right: auto;
+  font-size: 0.875rem;
+}

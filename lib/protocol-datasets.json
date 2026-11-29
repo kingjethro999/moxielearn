@@ -1,0 +1,200 @@
+[
+  {
+    "file": "iana-tls-cipher-suites.csv",
+    "indicator": "tls-parameters/tls-parameters-4",
+    "title": "TLS cipher suites",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up registered cipher suite values, their names and the IETF recommendation field.",
+    "sourceUrl": "https://www.iana.org/assignments/tls-parameters/tls-parameters.xhtml#tls-parameters-4",
+    "dataUrl": "https://www.iana.org/assignments/tls-parameters/tls-parameters-4.csv",
+    "keyColumn": "Value"
+  },
+  {
+    "file": "iana-dnssec-algorithms.csv",
+    "indicator": "dns-sec-alg-numbers/dns-sec-alg-numbers-1",
+    "title": "DNSSEC algorithm numbers",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare registered DNSSEC signing algorithms and their use in DNS records.",
+    "sourceUrl": "https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers.xhtml#dns-sec-alg-numbers-1",
+    "dataUrl": "https://www.iana.org/assignments/dns-sec-alg-numbers/dns-sec-alg-numbers-1.csv",
+    "keyColumn": "Number"
+  },
+  {
+    "file": "iana-jose-algorithms.csv",
+    "indicator": "jose/web-signature-encryption-algorithms",
+    "title": "JSON Web Signature and Encryption algorithms",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up JOSE algorithm identifiers, their intended operations and standards references.",
+    "sourceUrl": "https://www.iana.org/assignments/jose/jose.xhtml#web-signature-encryption-algorithms",
+    "dataUrl": "https://www.iana.org/assignments/jose/web-signature-encryption-algorithms.csv",
+    "keyColumn": "Algorithm Name"
+  },
+  {
+    "file": "iana-cose-algorithms.csv",
+    "indicator": "cose/algorithms",
+    "title": "COSE algorithms",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Study the algorithm identifiers registered for CBOR Object Signing and Encryption.",
+    "sourceUrl": "https://www.iana.org/assignments/cose/cose.xhtml#algorithms",
+    "dataUrl": "https://www.iana.org/assignments/cose/algorithms.csv",
+    "keyColumn": "Name"
+  },
+  {
+    "file": "iana-oauth-client-auth.csv",
+    "indicator": "oauth-parameters/token-endpoint-auth-method",
+    "title": "OAuth token endpoint authentication methods",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up registered methods for authenticating a client at an OAuth token endpoint.",
+    "sourceUrl": "https://www.iana.org/assignments/oauth-parameters/oauth-parameters.xhtml#token-endpoint-auth-method",
+    "dataUrl": "https://www.iana.org/assignments/oauth-parameters/token-endpoint-auth-method.csv",
+    "keyColumn": "Token Endpoint Authentication Method Name"
+  },
+  {
+    "file": "iana-http-authentication.csv",
+    "indicator": "http-authschemes/authschemes",
+    "title": "HTTP authentication schemes",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare the authentication scheme names used by HTTP and their specifications.",
+    "sourceUrl": "https://www.iana.org/assignments/http-authschemes/http-authschemes.xhtml#authschemes",
+    "dataUrl": "https://www.iana.org/assignments/http-authschemes/authschemes.csv",
+    "keyColumn": "Authentication Scheme Name"
+  },
+  {
+    "file": "iana-ssh-public-keys.csv",
+    "indicator": "ssh-parameters/ssh-parameters-19",
+    "title": "SSH public key algorithm names",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Study how SSH names public key formats and links each registration to a specification.",
+    "sourceUrl": "https://www.iana.org/assignments/ssh-parameters/ssh-parameters.xhtml#ssh-parameters-19",
+    "dataUrl": "https://www.iana.org/assignments/ssh-parameters/ssh-parameters-19.csv",
+    "keyColumn": "Public Key Algorithm Name"
+  },
+  {
+    "file": "iana-openpgp-algorithms.csv",
+    "indicator": "openpgp/openpgp-public-key-algorithms",
+    "title": "OpenPGP public key algorithms",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up numeric OpenPGP algorithm identifiers and their public standards references.",
+    "sourceUrl": "https://www.iana.org/assignments/openpgp/openpgp.xhtml#openpgp-public-key-algorithms",
+    "dataUrl": "https://www.iana.org/assignments/openpgp/openpgp-public-key-algorithms.csv",
+    "keyColumn": "ID"
+  },
+  {
+    "file": "iana-kerberos-encryption.csv",
+    "indicator": "kerberos-parameters/kerberos-parameters-1",
+    "title": "Kerberos encryption types",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare the encryption type identifiers and status information in the Kerberos registry.",
+    "sourceUrl": "https://www.iana.org/assignments/kerberos-parameters/kerberos-parameters.xhtml#kerberos-parameters-1",
+    "dataUrl": "https://www.iana.org/assignments/kerberos-parameters/kerberos-parameters-1.csv",
+    "keyColumn": "etype"
+  },
+  {
+    "file": "iana-rpki-objects.csv",
+    "indicator": "rpki/signed-objects",
+    "title": "RPKI signed object types",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Study the registered object types used in public key infrastructure for Internet routing.",
+    "sourceUrl": "https://www.iana.org/assignments/rpki/rpki.xhtml#signed-objects",
+    "dataUrl": "https://www.iana.org/assignments/rpki/signed-objects.csv",
+    "keyColumn": "Name"
+  },
+  {
+    "file": "iana-acme-validation.csv",
+    "indicator": "acme/acme-validation-methods",
+    "title": "ACME certificate validation methods",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare the validation methods registered for automated certificate management.",
+    "sourceUrl": "https://www.iana.org/assignments/acme/acme.xhtml#acme-validation-methods",
+    "dataUrl": "https://www.iana.org/assignments/acme/acme-validation-methods.csv",
+    "keyColumn": "Label"
+  },
+  {
+    "file": "iana-dane-tlsa.csv",
+    "indicator": "dane-parameters/certificate-usages",
+    "title": "DANE TLSA certificate usages",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up TLSA certificate usage values and their meanings in DNS-based authentication.",
+    "sourceUrl": "https://www.iana.org/assignments/dane-parameters/dane-parameters.xhtml#certificate-usages",
+    "dataUrl": "https://www.iana.org/assignments/dane-parameters/certificate-usages.csv",
+    "keyColumn": "Value"
+  },
+  {
+    "file": "iana-caa-properties.csv",
+    "indicator": "pkix-parameters/caa-properties",
+    "title": "Certificate Authority Authorization properties",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Study the property tags that DNS CAA records use to express certificate issuance policy.",
+    "sourceUrl": "https://www.iana.org/assignments/pkix-parameters/pkix-parameters.xhtml#caa-properties",
+    "dataUrl": "https://www.iana.org/assignments/pkix-parameters/caa-properties.csv",
+    "keyColumn": "Tag"
+  },
+  {
+    "file": "iana-sasl-mechanisms.csv",
+    "indicator": "sasl-mechanisms/sasl-mechanisms-1",
+    "title": "SASL authentication mechanisms",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare registered Simple Authentication and Security Layer mechanism names and their usage status.",
+    "sourceUrl": "https://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms.xhtml#sasl-mechanisms-1",
+    "dataUrl": "https://www.iana.org/assignments/sasl-mechanisms/sasl-mechanisms-1.csv",
+    "keyColumn": "Mechanism"
+  },
+  {
+    "file": "iana-webauthn-attestation.csv",
+    "indicator": "webauthn/webauthn-attestation-statement-format-ids",
+    "title": "WebAuthn attestation formats",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare registered formats for attestation statements returned by authenticators.",
+    "sourceUrl": "https://www.iana.org/assignments/webauthn/webauthn.xhtml#webauthn-attestation-statement-format-ids",
+    "dataUrl": "https://www.iana.org/assignments/webauthn/webauthn-attestation-statement-format-ids.csv",
+    "keyColumn": "WebAuthn Attestation Statement Format Identifier"
+  },
+  {
+    "file": "iana-eap-methods.csv",
+    "indicator": "eap-numbers/eap-numbers-4",
+    "title": "Extensible Authentication Protocol methods",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Look up registered EAP method type numbers and standards references.",
+    "sourceUrl": "https://www.iana.org/assignments/eap-numbers/eap-numbers.xhtml#eap-numbers-4",
+    "dataUrl": "https://www.iana.org/assignments/eap-numbers/eap-numbers-4.csv",
+    "keyColumn": "Value"
+  },
+  {
+    "file": "iana-jwt-claims.csv",
+    "indicator": "jwt/claims",
+    "title": "JSON Web Token claims",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Study registered JWT claim names, descriptions and references.",
+    "sourceUrl": "https://www.iana.org/assignments/jwt/jwt.xhtml#claims",
+    "dataUrl": "https://www.iana.org/assignments/jwt/claims.csv",
+    "keyColumn": "Claim Name"
+  },
+  {
+    "file": "iana-hash-names.csv",
+    "indicator": "hash-function-text-names/hash-function-text-names-1",
+    "title": "Hash function textual names",
+    "category": "Cybersecurity",
+    "task": "Standards registry",
+    "description": "Compare registered textual names for hash functions and their references.",
+    "sourceUrl": "https://www.iana.org/assignments/hash-function-text-names/hash-function-text-names.xhtml#hash-function-text-names-1",
+    "dataUrl": "https://www.iana.org/assignments/hash-function-text-names/hash-function-text-names-1.csv",
+    "keyColumn": "Hash Function Name"
+  }
+]

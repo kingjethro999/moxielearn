@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import Papa from "papaparse";
 import { randomUUID } from "node:crypto";
 import indicators from "../lib/public-indicators.json" with { type: "json" };
 import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
 import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
+import security from "../lib/security-indicators.json" with { type: "json" };
+import benchmarks from "../lib/benchmark-datasets.json" with { type: "json" };
+import protocols from "../lib/protocol-datasets.json" with { type: "json" };
 
 const base = new URL(process.env.MOXIE_TEST_ORIGIN || "http://localhost:3000");
 async function api(path, { method = "GET", cookie, body } = {}) {
@@ -42,7 +46,14 @@ const listing = await api("/api/datasets");
 const { datasets } = await listing.json();
 assert.ok(datasets.every((d) => d.kind === "public"));
 const catalog = datasets.filter((d) => d.kind === "public");
-const expectedDatasets = [...indicators, ...atmosphere, ...eurostat];
+const expectedDatasets = [
+  ...indicators,
+  ...atmosphere,
+  ...eurostat,
+  ...security,
+  ...benchmarks,
+  ...protocols,
+];
 assert.deepEqual(
   catalog.map((d) => d.file).sort(),
   expectedDatasets.map((d) => d.file).sort(),
@@ -66,6 +77,21 @@ const rowCount = (html) =>
 assert.equal(rowCount(directoryHtml), 15);
 const lastPage = await api("/datasets?page=" + Math.ceil(catalog.length / 15));
 assert.equal(rowCount(await lastPage.text()), ((catalog.length - 1) % 15) + 1);
+const tablePath = "/api/datasets?file=uci-iris.csv";
+const iris = await (await api(tablePath)).json();
+assert.equal(iris.format, "table");
+assert.equal(iris.firstYear, null);
+const irisCSV = Papa.parse(
+  await (await api(tablePath + "&format=csv")).text(),
+).data;
+assert.deepEqual(iris.columns, irisCSV[0]);
+assert.equal(iris.total, irisCSV.length - 1);
+assert.deepEqual(iris.rows, irisCSV.slice(1, 9));
+assert.deepEqual(
+  (await (await api(tablePath + "&offset=8")).json()).rows,
+  irisCSV.slice(9, 17),
+);
+assert.equal((await api(tablePath + "&offset=-1")).status, 400);
 const euroView = await (
   await api("/api/datasets?file=eurostat-gender-pay-gap.csv&entity=Germany")
 ).json();
@@ -232,6 +258,11 @@ try {
   assert.equal((await api(datasetsPath, { cookie: otherGuest })).status, 404);
   const addDataset = (input, who = cookie) =>
     api(datasetsPath, { method: "POST", cookie: who, body: input });
+  assert.equal((await addDataset({ file: iris.file })).status, 200);
+  assert.equal(
+    (await (await api(path, { cookie })).json()).workspace.activeDataset,
+    iris.file,
+  );
   assert.equal((await addDataset({ file: "unpublished.csv" })).status, 404);
   assert.equal(
     (await addDataset({ url: "https://example.org/files/iris.csv" })).status,

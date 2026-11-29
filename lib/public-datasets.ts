@@ -19,7 +19,28 @@ export async function publicSnapshot(file: string) {
     .select({ ...metadata, series: snapshots.series })
     .from(snapshots)
     .where(eq(snapshots.file, file));
-  return row;
+  if (!row || row.profile.format === "table") return;
+  return {
+    ...row,
+    profile: row.profile,
+    series: row.series as Record<string, CountrySeries>,
+  };
+}
+
+export async function benchmarkRows(file: string, offset: number | "all") {
+  const [row] = await db
+    .select({
+      ...metadata,
+      rows:
+        offset === "all"
+          ? sql<string[][]>`${snapshots.series} -> 'rows'`
+          : sql<
+              string[][]
+            >`jsonb_path_query_array(${snapshots.series}, ${"$.rows[" + offset + " to " + (offset + 7) + "]"}::jsonpath)`,
+    })
+    .from(snapshots)
+    .where(eq(snapshots.file, file));
+  if (row?.profile.format === "table") return { ...row, profile: row.profile };
 }
 
 export async function publicCountry(file: string, requestedEntity: string) {
@@ -36,5 +57,6 @@ export async function publicCountry(file: string, requestedEntity: string) {
     })
     .from(snapshots)
     .where(eq(snapshots.file, file));
-  return row;
+  if (row && row.profile.format !== "table")
+    return { ...row, profile: row.profile };
 }

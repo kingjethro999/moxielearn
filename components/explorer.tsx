@@ -20,6 +20,7 @@ import { SearchSelect } from "./search-select";
 import { ObservationChart, measurement } from "./observation-chart";
 import { notify } from "./feedback";
 import { GuestEntry } from "./entry";
+import { BenchmarkExplorer } from "./benchmark-explorer";
 
 type Slice = {
   file: string;
@@ -48,20 +49,48 @@ type Slice = {
 };
 const exact = new Intl.NumberFormat("en", { maximumSignificantDigits: 18 });
 
-export function Explorer({
-  file: fixed,
-  workspaceId,
-  onStart,
-  initialYear,
-  publicView = false,
-}: {
+type ExplorerProps = {
   file?: string;
   workspaceId?: string;
   onStart?: (file: string, observation?: ObservationSelection) => void;
   initialYear?: number;
   publicView?: boolean;
-}) {
-  const [file, setFile] = useState<string>(fixed || collections[0].file);
+};
+
+export function Explorer({ file: fixed, ...props }: ExplorerProps) {
+  const [selected, setSelected] = useState(collections[0].file);
+  const item = collectionFor(fixed ?? selected)!;
+  return (
+    <section className="explorer">
+      {!fixed && (
+        <SearchSelect
+          className="collection-picker"
+          label="Choose a dataset"
+          value={item.file}
+          options={collections.map((c) => ({
+            value: c.file,
+            label: c.title,
+            detail: c.category + " · " + c.publisher,
+          }))}
+          onChange={setSelected}
+        />
+      )}
+      {item.format === "table" ? (
+        <BenchmarkExplorer key={item.file} file={item.file} {...props} />
+      ) : (
+        <IndicatorExplorer key={item.file} file={item.file} {...props} />
+      )}
+    </section>
+  );
+}
+
+function IndicatorExplorer({
+  file,
+  workspaceId,
+  onStart,
+  initialYear,
+  publicView = false,
+}: ExplorerProps & { file: string }) {
   const [entity, setEntity] = useState("Nigeria");
   const [metric, setMetric] = useState(0);
   const [year, setYear] = useState<number | null>(initialYear ?? null);
@@ -122,27 +151,7 @@ export function Explorer({
     reset();
   }
   return (
-    <section className="explorer">
-      {!fixed && (
-        <SearchSelect
-          className="collection-picker"
-          label="Choose a dataset"
-          value={file}
-          disabled={save === "busy"}
-          options={collections.map((c) => ({
-            value: c.file,
-            label: c.title,
-            detail: c.category + " · " + c.publisher,
-          }))}
-          onChange={(v) => {
-            setFile(v);
-            setEntity("Nigeria");
-            setMetric(0);
-            setYear(null);
-            reset();
-          }}
-        />
-      )}
+    <>
       <div className="section-head">
         <div>
           <Heading>{item.title}</Heading>
@@ -468,6 +477,6 @@ export function Explorer({
           </p>
         </>
       )}
-    </section>
+    </>
   );
 }

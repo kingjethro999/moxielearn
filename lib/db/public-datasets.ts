@@ -1,27 +1,43 @@
 import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
-export interface PublicDatasetProfile {
+interface DatasetCredit {
   title: string;
   category: string;
   indicator: string;
-  metric: string;
-  unit: string;
-  sourceUnit?: string;
   publisher: string;
   definition: string;
   sourceOrganization: string;
   sourceUrl: string;
   dataUrl: string;
-  entityDataUrls?: Record<string, string>;
-  hasObservationStatus?: boolean;
   license: string;
   licenseUrl: string;
-  entities: string[];
   observationCount: number;
+}
+
+export interface IndicatorProfile extends DatasetCredit {
+  format?: "series";
+  metric: string;
+  unit: string;
+  sourceUnit?: string;
+  entityDataUrls?: Record<string, string>;
+  hasObservationStatus?: boolean;
+  entities: string[];
   firstYear: number;
   lastYear: number;
   stats: { min: number; max: number; mean: number; observed: number };
 }
+
+export interface BenchmarkProfile extends DatasetCredit {
+  format: "table";
+  task: string;
+  coverage: string;
+  columns: string[];
+  targetColumns?: string[];
+  classLabels?: Record<string, string[]>;
+  revision?: string;
+}
+
+export type PublicDatasetProfile = IndicatorProfile | BenchmarkProfile;
 
 export interface CountrySeries {
   code: string;
@@ -32,7 +48,9 @@ export interface CountrySeries {
 export const publicDatasetSnapshots = pgTable("public_dataset_snapshots", {
   file: text("file").primaryKey(),
   profile: jsonb("profile").$type<PublicDatasetProfile>().notNull(),
-  series: jsonb("series").$type<Record<string, CountrySeries>>().notNull(),
+  series: jsonb("series")
+    .$type<Record<string, CountrySeries> | { rows: string[][] }>()
+    .notNull(),
   fingerprint: text("fingerprint").notNull(),
   sourceUpdatedAt: timestamp("source_updated_at", {
     withTimezone: true,

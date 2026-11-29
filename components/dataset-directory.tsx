@@ -197,9 +197,7 @@ export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
                     </Link>
                   </th>
                   <td className="library-type">{d.type}</td>
-                  <td>
-                    {d.firstYear}–{d.lastYear}
-                  </td>
+                  <td>{d.coverage ?? d.firstYear + "–" + d.lastYear}</td>
                   <td className="library-rows">{count.format(d.rows)}</td>
                   <td>
                     <a

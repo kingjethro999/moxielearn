@@ -43,9 +43,21 @@ async function Collection({ query }: { query: Query }) {
         Public <em>datasets.</em>
       </h1>
       <p className="library-intro">
-        Explore World Bank and Eurostat indicators, NASA temperature records and
-        NOAA atmospheric measurements. Each dataset includes the publisher’s
-        definition, a chart and a downloadable CSV.
+        Explore public indicators,{" "}
+        <Link
+          className="link"
+          href={{ pathname: "/datasets", query: { subject: "AI, ML & LLMs" } }}
+        >
+          AI and machine learning benchmarks
+        </Link>
+        , and{" "}
+        <Link
+          className="link"
+          href={{ pathname: "/datasets", query: { subject: "Cybersecurity" } }}
+        >
+          cybersecurity datasets
+        </Link>
+        . Inspect the rows, download a CSV or start a project.
       </p>
       {warning && <p role="status">{warning}</p>}
       <DatasetDirectory
@@ -53,7 +65,8 @@ async function Collection({ query }: { query: Query }) {
           file: d.file,
           title: d.title,
           category: d.category,
-          type: measurementType(d.unit),
+          type: d.task ?? measurementType(d.unit),
+          coverage: d.coverage,
           publisher: d.publisher,
           organization: d.sourceOrganization ?? "",
           indicator: d.indicator,

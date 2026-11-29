@@ -121,8 +121,8 @@ export function Dashboard() {
               <div>
                 <h1>Data collection</h1>
                 <p>
-                  Choose a place and year, inspect a published measurement and
-                  carry it into a project.
+                  Explore published measurements and benchmark examples, then
+                  take a dataset into a project.
                 </p>
               </div>
             </div>

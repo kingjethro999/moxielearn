@@ -1,0 +1,403 @@
+[
+  {
+    "file": "eu-security-strong-passwords.csv",
+    "indicator": "E_SECMSPSW",
+    "table": "isoc_cisce_ra",
+    "title": "Strong password authentication",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How widely do enterprises use strong passwords?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: strong password authentication.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMSPSW",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-software-updates.csv",
+    "indicator": "E_SECMKSUD",
+    "table": "isoc_cisce_ra",
+    "title": "Updating enterprise software",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of enterprises keep their software up to date?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: keeping the software (including operating systems) up-to-date.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMKSUD",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-biometric-access.csv",
+    "indicator": "E_SECMUIBM",
+    "table": "isoc_cisce_ra",
+    "title": "Biometric authentication at work",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Where do enterprises use biometric authentication?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: authentication via biometric methods implemented by the enterprise.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMUIBM",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-encryption.csv",
+    "indicator": "E_SECMDENC",
+    "table": "isoc_cisce_ra",
+    "title": "Enterprise data encryption",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How common is encryption for business data or email?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: encryption techniques for data, documents or e-mails.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMDENC",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-offsite-backups.csv",
+    "indicator": "E_SECMOSBU",
+    "table": "isoc_cisce_ra",
+    "title": "Off-site enterprise backups",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often do enterprises keep backups in a separate location?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: data backup to a separate location (including backup to the cloud).",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMOSBU",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-network-access-control.csv",
+    "indicator": "E_SECMNAC",
+    "table": "isoc_cisce_ra",
+    "title": "Enterprise network access controls",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Which countries report widespread use of network access controls?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: network access control (management of access by devices and users to the enterprise's network).",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMNAC",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-business-vpn.csv",
+    "indicator": "E_SECMVPN",
+    "table": "isoc_cisce_ra",
+    "title": "Enterprise VPN use",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How common are VPNs among enterprises?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: VPN (Virtual Private Network extends a private network across a public network to enable secure exchange of data over public network).",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMVPN",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-security-logging.csv",
+    "indicator": "E_SECMLOG",
+    "table": "isoc_cisce_ra",
+    "title": "Keeping logs for incident analysis",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of businesses retain logs for incident analysis?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: maintaining log files for analysis after security incidents.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMLOG",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-risk-assessments.csv",
+    "indicator": "E_SECMRASS",
+    "table": "isoc_cisce_ra",
+    "title": "ICT security risk assessments",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often do businesses assess ICT security risks?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: ICT risk assessment, i.e. periodically assessment of probability and consequences of ICT security incidents.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMRASS",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-multifactor.csv",
+    "indicator": "E_SECMDUO",
+    "table": "isoc_cisce_ra",
+    "title": "Multi-factor authentication at work",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Where do employers use more than one authentication mechanism?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. ICT security measure used: combination of at least two authentication mechanisms (e.g. user-defined password, one-time password (OTP), code generated via a security token or received via a smartphone, biometric methods).",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECMDUO",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-written-security-policy.csv",
+    "indicator": "E_SECPOL2",
+    "table": "isoc_cisce_ra",
+    "title": "Documented ICT security procedures",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of businesses document their ICT security procedures?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises have document(s) on measures, practices or procedures on ICT security.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECPOL2",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-staff-training.csv",
+    "indicator": "E_SECAWCTP",
+    "table": "isoc_cisce_ra",
+    "title": "Compulsory cybersecurity training",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How common is compulsory cybersecurity training for staff?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises make persons employed aware of their obligations in ICT security related issues by compulsory training courses or viewing compulsory material.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SECAWCTP",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-security-outsourcing.csv",
+    "indicator": "E_ITSEC3EXT",
+    "table": "isoc_cisce_ra",
+    "title": "Outsourcing ICT security work",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Where do external suppliers carry out ICT security work?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. The ICT security related activities are carried out by external suppliers.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_ITSEC3EXT",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-service-failures.csv",
+    "indicator": "E_SEC2IUSVF",
+    "table": "isoc_cisce_ic",
+    "title": "Service outages from equipment or software failures",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often do hardware or software failures interrupt ICT services?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises experienced ICT security related incidents leading to: unavailability of ICT services due to hardware or software failures.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SEC2IUSVF",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-attack-outages.csv",
+    "indicator": "E_SEC2IUSVA",
+    "table": "isoc_cisce_ic",
+    "title": "Service outages following external attacks",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of firms experienced service outages following external attacks?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises experienced ICT security related incidents leading to: unavailability of ICT services due to attack from outside (e.g. Ransomware attacks, Denial of Service attacks).",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SEC2IUSVA",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-data-corruption.csv",
+    "indicator": "E_SEC2IDCDA",
+    "table": "isoc_cisce_ic",
+    "title": "Data loss or corruption after a security incident",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Where did firms report data corruption following a security incident?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises experienced ICT security related incidents leading to: destruction or corruption of data due to infection of malicious software or unauthorised intrusion.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SEC2IDCDA",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-accidental-disclosure.csv",
+    "indicator": "E_SEC2ICNFF",
+    "table": "isoc_cisce_ic",
+    "title": "Accidental disclosure by employees",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often did employees unintentionally disclose confidential data?",
+    "description": "Share of enterprises with 10 or more people employed in the surveyed non-financial activities. Enterprises experienced ICT security related incidents leading to: disclosure of confidential data due to unintentional actions by own employees.",
+    "filters": {
+      "freq": "A",
+      "size_emp": "GE10",
+      "nace_r2": "C10-S951_X_K",
+      "indic_is": "E_SEC2ICNFF",
+      "unit": "PC_ENT"
+    }
+  },
+  {
+    "file": "eu-security-identity-theft.csv",
+    "indicator": "I_SECOIT",
+    "table": "isoc_cisci_pb",
+    "title": "People reporting online identity theft",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of people reported online identity theft?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Online identity theft (somebody stealing individuals' personal data and impersonating individuals e.g. shopping under an individual's name).",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_SECOIT",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-phishing-messages.csv",
+    "indicator": "I_SECPHI",
+    "table": "isoc_cisci_pb",
+    "title": "People receiving phishing messages",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How common were fraudulent messages in the survey?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Receiving fraudulent messages ('phishing').",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_SECPHI",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-account-takeovers.csv",
+    "indicator": "I_SECSNH",
+    "table": "isoc_cisci_pb",
+    "title": "Unauthorised posting from personal accounts",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often did people report unauthorised posting from their accounts?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Social network or e-mail account being hacked and content being posted or sent without individuals' knowledge.",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_SECSNH",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-personal-backups.csv",
+    "indicator": "I_SAV2",
+    "table": "isoc_cisci_f",
+    "title": "People making backup copies of their files",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "What share of people made backup copies of their files?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Individuals who make back-up copies of their files on any external storage device or to internet storage space, automatically or manually.",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_SAV2",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-tracking-protection.csv",
+    "indicator": "I_USLCOOK",
+    "table": "isoc_cisci_prv20",
+    "title": "Use of anti-tracking software",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Where do people use tools that limit tracking?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Individuals use software that limits the ability to track their activities on the internet.",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_USLCOOK",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-location-privacy.csv",
+    "indicator": "I_MAPS_RRGL",
+    "table": "isoc_cisci_prv20",
+    "title": "Restricting access to location data",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "How often do people restrict access to their location data?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Individuals manage access to personal data on the internet (3 months): restricted or refused access to the geographical location.",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_MAPS_RRGL",
+      "unit": "PC_IND"
+    }
+  },
+  {
+    "file": "eu-security-website-security-checks.csv",
+    "indicator": "I_MAPS_CWSC",
+    "table": "isoc_cisci_prv20",
+    "title": "Checking a website before sharing personal data",
+    "category": "Cybersecurity",
+    "unit": "%",
+    "question": "Do people check website security before giving personal details?",
+    "description": "Share of individuals in the Eurostat household ICT survey. Individuals manage access to personal data on the internet (3 months): checked that the website where personal data provided was secure.",
+    "filters": {
+      "freq": "A",
+      "ind_type": "IND_TOTAL",
+      "indic_is": "I_MAPS_CWSC",
+      "unit": "PC_IND"
+    }
+  }
+]

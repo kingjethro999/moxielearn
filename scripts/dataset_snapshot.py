@@ -1,6 +1,25 @@
 """Build the metadata consumed by the public explorer and CSV exporter."""
 
 import math
+import time
+from http.client import IncompleteRead
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+
+def publisher_file(url):
+    """Retry transient transport failures while reading a publisher's small files."""
+    for attempt in range(3):
+        try:
+            with urlopen(url, timeout=45) as response:
+                return response.read(), response.headers
+        except HTTPError as exc:
+            if exc.code not in (408, 429, 500, 502, 503, 504) or attempt == 2:
+                raise
+        except (OSError, IncompleteRead):
+            if attempt == 2:
+                raise
+        time.sleep(2**attempt)
 
 
 def dataset_snapshot(file, profile, series, source_updated_at):
@@ -28,4 +47,26 @@ def dataset_snapshot(file, profile, series, source_updated_at):
         },
         "series": series,
         "sourceUpdatedAt": source_updated_at.isoformat(),
+    }
+
+
+def table_snapshot(entry, columns, rows, updated, details):
+    if (
+        not rows
+        or not all(columns)
+        or len(set(columns)) != len(columns)
+        or any(len(row) != len(columns) for row in rows)
+    ):
+        raise ValueError("The source table has missing records or inconsistent columns")
+    return {
+        "file": entry["file"],
+        "profile": {
+            **{k: entry[k] for k in ("title", "category", "indicator", "task")},
+            **details,
+            "format": "table",
+            "columns": columns,
+            "observationCount": len(rows),
+        },
+        "series": {"rows": rows},
+        "sourceUpdatedAt": updated.isoformat(),
     }

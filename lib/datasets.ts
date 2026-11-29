@@ -31,7 +31,6 @@ function publicMetadata(
     indicator: profile.indicator,
     title: profile.title,
     category: profile.category,
-    unit: profile.unit,
     publisher: profile.publisher,
     sourceUrl: profile.sourceUrl,
     dataUrl: profile.dataUrl,
@@ -39,12 +38,22 @@ function publicMetadata(
     sourceOrganization: profile.sourceOrganization,
     retrievedAt: retrievedAt.toISOString(),
     sourceUpdatedAt: sourceUpdatedAt.toISOString(),
-    sourceUnit: profile.sourceUnit,
     license: profile.license,
     licenseUrl: profile.licenseUrl,
-    entityCount: profile.entities.length,
-    firstYear: profile.firstYear,
-    lastYear: profile.lastYear,
+    ...(profile.format === "table"
+      ? {
+          unit: profile.task === "Standards registry" ? "entries" : "examples",
+          firstYear: null,
+          lastYear: null,
+          entityCount: undefined,
+        }
+      : {
+          unit: profile.unit,
+          sourceUnit: profile.sourceUnit,
+          entityCount: profile.entities.length,
+          firstYear: profile.firstYear,
+          lastYear: profile.lastYear,
+        }),
   };
 }
 
@@ -91,6 +100,7 @@ function publicRows(
 }
 
 function columnsFor(profile: PublicDatasetProfile) {
+  if (profile.format === "table") return profile.columns;
   return [
     "Entity",
     "Code",
@@ -112,7 +122,7 @@ export async function observationNote(
 ) {
   const { file, entity, indicator, year } = selection;
   const item = collectionFor(file);
-  if (!item) return null;
+  if (!item || item.format === "table") return null;
   const data = await datasetSlice(file, entity);
   if (data.entity !== entity) return null;
   const metric = data.metrics.indexOf(indicator);
@@ -166,6 +176,11 @@ export async function listDatasets() {
             ...publicMetadata(file, row),
             rows: row.profile.observationCount,
             columns: columnsFor(row.profile),
+            ...(row.profile.format === "table" && {
+              format: row.profile.format,
+              task: row.profile.task,
+              coverage: row.profile.coverage,
+            }),
           },
         ]
       : [];
@@ -181,6 +196,18 @@ export async function listDatasets() {
 export async function loadDataset(file: string, question = "") {
   const item = collectionFor(file);
   if (!item) return null;
+  if (item.format === "table") {
+    const table = await datasetTable(file, 0);
+    if (!table) return null;
+    return {
+      ...table,
+      format: "table" as const,
+      rows: table.total,
+      sample: table.rows.map((row) =>
+        Object.fromEntries(table.columns.map((name, i) => [name, row[i]])),
+      ),
+    };
+  }
   const namedObservations: Record<string, (number | string)[][]> = {};
   const { publicSnapshot } = await import("./public-datasets");
   const data = await publicSnapshot(file);
@@ -212,11 +239,38 @@ export async function loadDataset(file: string, question = "") {
   }
   return {
     ...publicMetadata(file, data),
+    format: "series" as const,
     columns: columnsFor(data.profile),
     rows: observationCount,
     sample,
     stats: { [metric]: stats },
     namedObservations,
+  };
+}
+
+export async function datasetTable(file: string, offset: number) {
+  const { benchmarkRows } = await import("./public-datasets");
+  const data = await benchmarkRows(file, offset);
+  if (!data) return null;
+  const {
+    coverage,
+    task,
+    columns,
+    targetColumns,
+    classLabels,
+    observationCount,
+  } = data.profile;
+  return {
+    ...publicMetadata(file, data),
+    format: "table" as const,
+    coverage,
+    task,
+    columns,
+    targetColumns,
+    classLabels,
+    rows: data.rows,
+    offset,
+    total: observationCount,
   };
 }
 
@@ -246,6 +300,13 @@ export async function datasetSlice(file: string, requestedEntity?: string) {
 }
 
 export async function datasetCsv(item: Collection) {
+  if (item.format === "table") {
+    const { benchmarkRows } = await import("./public-datasets");
+    const data = await benchmarkRows(item.file, "all");
+    return data
+      ? Papa.unparse({ fields: data.profile.columns, data: data.rows })
+      : null;
+  }
   const { publicSnapshot } = await import("./public-datasets");
   const data = await publicSnapshot(item.file);
   if (!data) return null;

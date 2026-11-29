@@ -1,6 +1,9 @@
 import indicators from "./public-indicators.json";
 import atmosphere from "./atmosphere-datasets.json";
 import eurostat from "./eurostat-datasets.json";
+import security from "./security-indicators.json";
+import benchmarks from "./benchmark-datasets.json";
+import protocols from "./protocol-datasets.json";
 
 export interface Collection {
   file: string;
@@ -14,7 +17,9 @@ export interface Collection {
   kind: "public";
   publisher: string;
   sourceUrl: string;
-  geography: "economy" | "country" | "region";
+  geography?: "economy" | "country" | "region";
+  format?: "table";
+  task?: string;
 }
 
 export const collections: Collection[] = [
@@ -34,25 +39,38 @@ export const collections: Collection[] = [
     geography: "region" as const,
     field: entry.category,
   })),
-  ...eurostat.map(
-    ({ file, title, unit, category, question, description, indicator }) => ({
-      file,
-      title,
-      unit,
-      category,
-      question,
-      description,
-      indicator,
-      kind: "public" as const,
-      geography: "country" as const,
-      field: category,
-      publisher: "Eurostat",
-      sourceUrl:
-        "https://ec.europa.eu/eurostat/databrowser/view/" +
-        indicator +
-        "/default/table?lang=en",
-    }),
-  ),
+  ...[...eurostat, ...security].map((entry) => ({
+    ...entry,
+    kind: "public" as const,
+    geography: "country" as const,
+    field: entry.category,
+    publisher: "Eurostat",
+    sourceUrl:
+      "https://ec.europa.eu/eurostat/databrowser/view/" +
+      ("table" in entry ? entry.table : entry.indicator) +
+      "/default/table?lang=en",
+  })),
+  ...benchmarks.map((entry) => ({
+    ...entry,
+    kind: "public" as const,
+    format: "table" as const,
+    unit: "examples",
+    field: entry.title,
+    question: entry.description,
+    publisher: entry.uciId ? "UCI Machine Learning Repository" : "Hugging Face",
+    sourceUrl: entry.uciId
+      ? "https://archive.ics.uci.edu/dataset/" + entry.uciId
+      : "https://huggingface.co/datasets/" + entry.repository,
+  })),
+  ...protocols.map((entry) => ({
+    ...entry,
+    kind: "public" as const,
+    format: "table" as const,
+    publisher: "IANA",
+    unit: "entries",
+    field: entry.title,
+    question: entry.description,
+  })),
 ];
 export const categories = [
   "Research project",

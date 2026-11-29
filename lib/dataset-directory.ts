@@ -6,8 +6,9 @@ export type DirectoryEntry = {
   publisher: string;
   organization: string;
   indicator: string;
-  firstYear: number;
-  lastYear: number;
+  firstYear: number | null;
+  lastYear: number | null;
+  coverage?: string;
   rows: number;
 };
 
@@ -63,12 +64,16 @@ export function measurementType(unit: string) {
 const byText = new Intl.Collator("en", { sensitivity: "base", numeric: true })
   .compare;
 
+function searchText(text: string) {
+  return text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
 export function directoryPage(
   items: DirectoryEntry[],
   params: Pick<URLSearchParams, "get">,
 ) {
   const query = params.get("q") ?? "";
-  const terms = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const terms = searchText(query).trim().split(/\s+/).filter(Boolean);
   const choices = (field: "category" | "type" | "publisher") =>
     [...new Set(items.map((item) => item[field]))].sort(byText);
   const subjects = choices("category"),
@@ -93,16 +98,22 @@ export function directoryPage(
       (publisher && d.publisher !== publisher)
     )
       return false;
-    const fields = [
-      d.title,
-      d.category,
-      d.type,
-      d.publisher,
-      d.organization,
-      d.indicator,
-    ]
-      .join(" ")
-      .toLowerCase();
+    const fields = searchText(
+      [
+        d.title,
+        d.category,
+        d.type,
+        d.publisher,
+        d.organization,
+        d.indicator,
+        d.category === "AI, ML & LLMs"
+          ? "artificial intelligence machine learning AI/ML"
+          : "",
+        d.publisher === "Hugging Face"
+          ? "large language models natural language processing NLP"
+          : "",
+      ].join(" "),
+    );
     return terms.every((term) => fields.includes(term));
   });
   matched.sort((a, b) => {
@@ -121,10 +132,10 @@ export function directoryPage(
         order = byText(a.publisher, b.publisher);
         break;
       case "newest":
-        order = b.lastYear - a.lastYear;
+        order = (b.lastYear ?? -1) - (a.lastYear ?? -1);
         break;
       case "oldest":
-        order = a.firstYear - b.firstYear;
+        order = (a.firstYear ?? Infinity) - (b.firstYear ?? Infinity);
         break;
       case "most-rows":
         order = b.rows - a.rows;

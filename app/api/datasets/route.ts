@@ -3,6 +3,7 @@ import {
   loadDataset,
   datasetSlice,
   datasetCsv,
+  datasetTable,
 } from "@/lib/datasets";
 import { collectionFor } from "@/lib/collections";
 
@@ -31,6 +32,13 @@ export async function GET(req: Request) {
               "Content-Disposition": 'attachment; filename="' + item.file + '"',
             },
           });
+    }
+    if (item.format === "table") {
+      const rawOffset = search.get("offset") ?? "0";
+      if (!/^\d{1,8}$/.test(rawOffset))
+        return Response.json({ error: "Invalid row offset." }, { status: 400 });
+      const data = await datasetTable(file, Number(rawOffset));
+      return data ? Response.json(data) : unavailable();
     }
     const data = await datasetSlice(file, search.get("entity") ?? undefined);
     return Response.json(data);

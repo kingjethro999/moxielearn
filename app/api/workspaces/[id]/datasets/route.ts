@@ -142,13 +142,15 @@ export async function POST(req: Request, { params }: Params) {
         p.definition +
         "\n\n" +
         p.observationCount +
-        " observations, " +
-        p.firstYear +
-        "–" +
-        p.lastYear +
-        ". Unit: " +
-        p.unit +
-        ".",
+        (p.format === "table"
+          ? " rows · " + p.coverage + ". Columns: " + p.columns.join(", ") + "."
+          : " observations, " +
+            p.firstYear +
+            "–" +
+            p.lastYear +
+            ". Unit: " +
+            p.unit +
+            "."),
       metadata: { catalogFile: item.file },
     };
   } else {

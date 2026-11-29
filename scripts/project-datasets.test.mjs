@@ -6,15 +6,35 @@ import { directoryPage, measurementType } from "../lib/dataset-directory.ts";
 import indicators from "../lib/public-indicators.json" with { type: "json" };
 import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
 import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
-const catalog = [...indicators, ...atmosphere, ...eurostat];
+import security from "../lib/security-indicators.json" with { type: "json" };
+import benchmarks from "../lib/benchmark-datasets.json" with { type: "json" };
+import protocols from "../lib/protocol-datasets.json" with { type: "json" };
+const catalog = [
+  ...indicators,
+  ...atmosphere,
+  ...eurostat,
+  ...security,
+  ...benchmarks,
+  ...protocols,
+];
 const directory = catalog.map((d, i) => ({
   ...d,
-  type: measurementType(d.unit),
-  publisher: d.publisher || (d.filters ? "Eurostat" : "World Bank Group"),
+  type: d.task ?? measurementType(d.unit),
+  publisher:
+    d.publisher ||
+    (d.uciId
+      ? "UCI Machine Learning Repository"
+      : d.repository
+        ? "Hugging Face"
+        : d.keyColumn
+          ? "IANA"
+          : d.filters
+            ? "Eurostat"
+            : "World Bank Group"),
   organization: "",
   rows: i + 10,
-  firstYear: 1980 + (i % 20),
-  lastYear: 2020 + (i % 6),
+  firstYear: d.task ? null : 1980 + (i % 20),
+  lastYear: d.task ? null : 2020 + (i % 6),
 }));
 const page = (query) => directoryPage(directory, new URLSearchParams(query));
 const matches = (question, previous = "", project = "") =>
@@ -67,13 +87,44 @@ test("search and combined facets apply to the entire catalog before sorting and 
   );
   assert.equal(
     page("sort=oldest").rows[0].firstYear,
-    Math.min(...directory.map((d) => d.firstYear)),
+    Math.min(...directory.flatMap((d) => d.firstYear ?? [])),
   );
   assert.deepEqual(
     page("sort=type")
       .rows.slice(0, 2)
       .map((d) => d.type),
-    ["Count", "Count"],
+    ["Classification", "Classification"],
+  );
+});
+
+test("the specialist collections expose distinct datasets and match their publisher IDs", () => {
+  assert.ok(page("subject=AI%2C+ML+%26+LLMs").total > 40);
+  assert.ok(page("subject=Cybersecurity").total > 20);
+  const securityTables = [...benchmarks, ...protocols].filter(
+    (d) => d.category === "Cybersecurity",
+  );
+  assert.ok(
+    new Set(securityTables.map((d) => d.uciId ?? d.sourceUrl.split("#")[0]))
+      .size > 20,
+  );
+  assert.equal(
+    page("q=webauthn&publisher=IANA").rows[0]?.file,
+    "iana-webauthn-attestation.csv",
+  );
+  assert.equal(new Set(catalog.map((d) => d.file)).size, catalog.length);
+  assert.equal(new Set(catalog.map((d) => d.indicator)).size, catalog.length);
+  assert.equal(matches("Can I use openai/gsm8k?")[0], "hf-gsm8k.csv");
+  assert.equal(matches("Spambase email features")[0], "uci-spambase.csv");
+  assert.equal(page("q=Yoruba").rows[0]?.file, "hf-belebele-yoruba.csv");
+  assert.equal(
+    matches("Which dataset tracks MFA adoption?")[0],
+    "eu-security-multifactor.csv",
+  );
+  assert.ok(
+    page("sort=newest&page=999").rows.every((d) => d.lastYear === null),
+  );
+  assert.ok(
+    page("sort=oldest&page=999").rows.every((d) => d.firstYear === null),
   );
 });
 

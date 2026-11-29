@@ -10,7 +10,7 @@ Moxie Learn is a research notebook for students. Start with a question, inspect 
 
 ## Run locally
 
-Use Node.js 24 LTS, pnpm 12.23.0 and a Neon Postgres database. Refreshing the public dataset collection also uses Python 3 and approximately 300 MB of temporary disk space. A GPU is unnecessary for the web app.
+Use Node.js 24 LTS, pnpm 12.23.0 and a Neon Postgres database. Refreshing the public catalog uses Python 3 and about 300 MB of temporary space for the World Bank archive. The benchmark importer also uses PyArrow to read publisher Parquet files. A GPU is unnecessary for the web app.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -19,6 +19,13 @@ openssl rand -base64 32
 ```
 
 Put the generated value in `NEON_AUTH_COOKIE_SECRET`. Set `DATABASE_URL` to your pooled connection and `DATABASE_URL_UNPOOLED` to the direct connection. Set at least one hosted model key for AI. If you already have a configured `.env`, keep it and put local overrides in `.env.local`. Empty local variables override the corresponding values in `.env`.
+
+To import public benchmarks, set up Python from the repository root. The importer detects this virtual environment automatically.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r scripts/dataset-requirements.txt
+```
 
 On a **new database**, create the application schema with `pnpm db:push`, then run `pnpm datasets:import`. When upgrading an existing notebook database, run the [chat activity migration](drizzle/0001_chat_activity.sql) in the Neon SQL Editor for that branch before starting the new server. The importer creates its own public snapshots table. The configured hackathon database already has the migration and imported data. For email accounts, enable Neon Auth email/password for the same branch, set its base URL, and configure localhost or your deployed HTTPS origin as trusted. Guest notebooks work with Postgres alone. For private file originals, create a private bucket named `uploads` in Neon Object Storage or configure an existing private bucket with `MOXIE_STORAGE_BUCKET`.
 
@@ -45,18 +52,23 @@ Sign in from the same guest browser to keep its projects under your account. Acc
 
 Open **Browse public datasets** or visit `/datasets`. Browse 15 datasets per page. Search by name or indicator code and combine subject, measurement type and publisher filters. Sort by name, type, subject, publisher, coverage year or number of observations. The URL keeps your filters and page when you share it or return from a dataset. Open a record to see the original definition and download the CSV. For example, `/datasets?file=nasa-surface-temperature.csv` opens the global and hemispheric temperature record.
 
-As of November 29, 2026, the public catalog contains **140 datasets across 30 subjects, with 754,048 observations**. You can browse, chart and download them without an account.
+As of November 29, 2026, the public catalog contains **231 datasets across 32 subjects, with 970,511 rows**. These include 755,637 indicator observations, 213,816 benchmark examples and 1,058 security protocol registry entries. You can browse and download the collection without an account.
 
-| Publisher                                   | Coverage                                                                                                                                                                                                                                                                                                  |
-| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| World Bank World Development Indicators     | 113 indicators and 741,251 observations across 217 economies in the November 16 archive. Subjects include migration, tourism, fisheries, food security, entrepreneurship and education. Coverage varies by indicator and economy. Survey-based series contain observations only for reported years. |
-| Eurostat sustainable development indicators | 22 series and 12,217 observations for EU-27 member countries. Explore housing costs, adult learning, workplace safety, recycling and rural broadband. Chart readings and CSVs retain the publisher’s flags for estimates, provisional figures and breaks in a time series. |
-| NASA GISS                                   | 438 global and hemispheric January–December temperature anomalies, 1880–2025. Values are relative to the 1951–1980 average.                                                                                                                                                                               |
-| NOAA Global Monitoring Laboratory           | 142 annual global mean concentrations of carbon dioxide (ppm), methane and nitrous oxide (ppb), and sulfur hexafluoride (ppt). The publisher files also report uncertainty.                                                                                                                               |
+| Publisher | Coverage |
+| --- | --- |
+| World Bank World Development Indicators | 113 indicators and 741,251 observations across 217 economies. The November 16 archive supplies the rows. Survey dates vary by indicator and economy. |
+| Eurostat | 46 series and 13,806 observations. These include 22 sustainable development indicators and 24 measures from five enterprise and household ICT survey tables. Each series retains its survey population, denominator, years and publisher status flags. |
+| UCI Machine Learning Repository | 39 complete publisher tables and 204,795 examples. Subjects include classification, regression, computer vision, clustering, spam detection, phishing detection and firewall traffic classification. |
+| Hugging Face dataset publishers | 10 complete named evaluation splits and 9,021 examples. Each entry links to the original file and dataset card at the imported revision. Structured fields such as answer choices use JSON inside the CSV. |
+| IANA | 18 complete protocol registries with 1,058 entries. Compare TLS cipher suites, DNSSEC algorithm identifiers, OAuth client authentication methods, WebAuthn attestation formats and other standards. Registered ranges and source references are preserved. |
+| NASA GISS | 438 global and hemispheric January–December temperature anomalies, 1880–2025, relative to the 1951–1980 average. |
+| NOAA Global Monitoring Laboratory | 142 annual global mean concentrations of carbon dioxide, methane, nitrous oxide and sulfur hexafluoride. |
+
+Choose **AI, ML & LLMs** for 35 UCI machine learning datasets and 10 language-model benchmarks. Try **GSM8K** for worked arithmetic problems or **Belebele** for 900 Yorùbá reading-comprehension examples. Choose **Cybersecurity** for 46 datasets. Four labeled UCI tables cover spam, phishing and firewall decisions. Another 18 tables contain IANA security protocol registrations and 24 contain Eurostat survey measures on defensive practices and incident outcomes. **Coverage** identifies a complete table, an evaluation split, a standards registry or the survey years. On a benchmark page, use **Next rows** to inspect more examples and **Download CSV** to get the entire listed table or split. [IANA protocol registries](https://www.iana.org/protocols) · [UCI Repository](https://archive.ics.uci.edu/) · [GSM8K](https://huggingface.co/datasets/openai/gsm8k) · [Belebele](https://huggingface.co/datasets/facebook/belebele) · [Eurostat ICT security](https://ec.europa.eu/eurostat/databrowser/view/isoc_cisce_ra/default/table?lang=en)
 
 For a workplace research project, search for **Firms offering formal employee training** (`IC.FRM.TRNG.ZS`). It contains 552 survey observations from 181 economies between 2002 and 2025. For a regional infrastructure comparison, **Rural high-capacity broadband coverage** (`sdg_17_60`) has 184 observations from 27 EU countries between 2019 and 2025. Choose a country and year, then select **Start a project** to keep the reading and its citation.
 
-Run `pnpm datasets:import` to refresh the catalog. To refresh specific collections, pass their names, for example `pnpm datasets:import world-bank eurostat`. The third collection, `atmosphere`, reads NASA and NOAA. The importer reads the official WDI glossary and data archive, the Eurostat Statistics API, NASA’s annual temperature column and NOAA’s reported annual means. It validates the selected collections and publishes them together in one Neon transaction. Only registered public series are available through the directory, download API, and chat suggestions. [World Bank](https://databank.worldbank.org/source/world-development-indicators) · [Eurostat sustainable development indicators](https://ec.europa.eu/eurostat/web/sdi/database) · [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/) · [NOAA atmospheric trends](https://gml.noaa.gov/ccgg/trends/)
+Run `pnpm datasets:import` to refresh the full catalog. Pass one or more collection names (`world-bank`, `eurostat`, `atmosphere`, `benchmarks`, `protocols`) for a targeted refresh, for example `pnpm datasets:import benchmarks eurostat`. The importer validates the selected publisher records before publishing them in one Neon transaction. The public directory, download API and chat suggestions use the public registry. [World Bank](https://databank.worldbank.org/source/world-development-indicators) · [Eurostat](https://ec.europa.eu/eurostat/web/main/data/database) · [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/) · [NOAA atmospheric trends](https://gml.noaa.gov/ccgg/trends/)
 
 Dataset suggestions match the learner’s question and project topic against the available catalog. Selecting **Add** saves the reference and makes the dataset active for the next turn. Projects can keep several datasets and switch between them.
 

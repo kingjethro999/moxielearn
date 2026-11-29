@@ -1,0 +1,475 @@
+[
+  {
+    "file": "uci-abalone.csv",
+    "indicator": "UCI-1",
+    "uciId": 1,
+    "title": "Abalone age estimation",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Estimate shell age from physical measurements of sea snails."
+  },
+  {
+    "file": "uci-auto-mpg.csv",
+    "indicator": "UCI-9",
+    "uciId": 9,
+    "title": "Auto MPG",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Predict fuel efficiency from vehicle specifications and model year."
+  },
+  {
+    "file": "uci-automobile.csv",
+    "indicator": "UCI-10",
+    "uciId": 10,
+    "title": "Automobile prices",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Model vehicle prices from engine, body and manufacturing attributes."
+  },
+  {
+    "file": "uci-balance-scale.csv",
+    "indicator": "UCI-12",
+    "uciId": 12,
+    "title": "Balance Scale",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Predict which way a balance tips from the weights and their distances on each side."
+  },
+  {
+    "file": "uci-breast-cancer-wisconsin.csv",
+    "indicator": "UCI-17",
+    "uciId": 17,
+    "title": "Wisconsin diagnostic measurements",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Benchmark binary classifiers on computed cell-nucleus measurements."
+  },
+  {
+    "file": "uci-car-evaluation.csv",
+    "indicator": "UCI-19",
+    "uciId": 19,
+    "title": "Car Evaluation",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Classify vehicle acceptability from price, capacity and safety ratings."
+  },
+  {
+    "file": "uci-dermatology.csv",
+    "indicator": "UCI-33",
+    "uciId": 33,
+    "title": "Dermatology classification",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Compare multiclass predictions from clinical and histopathological attributes."
+  },
+  {
+    "file": "uci-glass.csv",
+    "indicator": "UCI-42",
+    "uciId": 42,
+    "title": "Glass Identification",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Classify glass samples using refractive index and elemental composition."
+  },
+  {
+    "file": "uci-heart-disease.csv",
+    "indicator": "UCI-45",
+    "uciId": 45,
+    "title": "Heart Disease",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Compare classification methods on the published Cleveland clinical records."
+  },
+  {
+    "file": "uci-image-segmentation.csv",
+    "indicator": "UCI-50",
+    "uciId": 50,
+    "title": "Image Segmentation",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Classify regions of outdoor images from numerical colour and shape measurements."
+  },
+  {
+    "file": "uci-ionosphere.csv",
+    "indicator": "UCI-52",
+    "uciId": 52,
+    "title": "Ionosphere radar returns",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Classify radar returns using their recorded signal features."
+  },
+  {
+    "file": "uci-iris.csv",
+    "indicator": "UCI-53",
+    "uciId": 53,
+    "title": "Iris flower measurements",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Classify three iris species using petal and sepal measurements."
+  },
+  {
+    "file": "uci-letter-recognition.csv",
+    "indicator": "UCI-59",
+    "uciId": 59,
+    "title": "Letter Recognition",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Recognise capital letters using statistical features extracted from character images."
+  },
+  {
+    "file": "uci-page-blocks.csv",
+    "indicator": "UCI-78",
+    "uciId": 78,
+    "title": "Page Blocks",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Identify text, pictures and other regions on scanned document pages."
+  },
+  {
+    "file": "uci-optical-digits.csv",
+    "indicator": "UCI-80",
+    "uciId": 80,
+    "title": "Optical handwritten digits",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Recognise handwritten digits from block-level pixel counts."
+  },
+  {
+    "file": "uci-pen-digits.csv",
+    "indicator": "UCI-81",
+    "uciId": 81,
+    "title": "Pen-based handwritten digits",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Classify digits from sampled pen trajectories."
+  },
+  {
+    "file": "uci-tic-tac-toe.csv",
+    "indicator": "UCI-101",
+    "uciId": 101,
+    "title": "Tic-Tac-Toe Endgame",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Predict a game outcome from the nine squares of a completed board."
+  },
+  {
+    "file": "uci-wine.csv",
+    "indicator": "UCI-109",
+    "uciId": 109,
+    "title": "Wine cultivar recognition",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Classify wine cultivars from chemical measurements."
+  },
+  {
+    "file": "uci-zoo.csv",
+    "indicator": "UCI-111",
+    "uciId": 111,
+    "title": "Zoo animal traits",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Predict animal classes from recorded physical traits."
+  },
+  {
+    "file": "uci-german-credit.csv",
+    "indicator": "UCI-144",
+    "uciId": 144,
+    "title": "Statlog German Credit",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Evaluate credit-risk classification and misclassification costs on the historical benchmark."
+  },
+  {
+    "file": "uci-gamma-telescope.csv",
+    "indicator": "UCI-159",
+    "uciId": 159,
+    "title": "MAGIC Gamma Telescope",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Separate simulated gamma-ray events from background using telescope image features."
+  },
+  {
+    "file": "uci-mammographic-masses.csv",
+    "indicator": "UCI-161",
+    "uciId": 161,
+    "title": "Mammographic Masses",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Study how missing imaging descriptors affect a binary classification benchmark."
+  },
+  {
+    "file": "uci-concrete-strength.csv",
+    "indicator": "UCI-165",
+    "uciId": 165,
+    "title": "Concrete Compressive Strength",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Predict measured compressive strength from mixture components and age."
+  },
+  {
+    "file": "uci-wine-quality.csv",
+    "indicator": "UCI-186",
+    "uciId": 186,
+    "title": "Wine Quality",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Predict sensory quality scores from the physicochemical properties of Portuguese wines."
+  },
+  {
+    "file": "uci-cardiotocography.csv",
+    "indicator": "UCI-193",
+    "uciId": 193,
+    "title": "Cardiotocography classifications",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Compare fetal-state labels with numerical cardiotocogram measurements."
+  },
+  {
+    "file": "uci-energy-efficiency.csv",
+    "indicator": "UCI-242",
+    "uciId": 242,
+    "title": "Building Energy Efficiency",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Predict heating and cooling loads from simulated building geometry."
+  },
+  {
+    "file": "uci-banknotes.csv",
+    "indicator": "UCI-267",
+    "uciId": 267,
+    "title": "Banknote Authentication",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Classify genuine and forged banknotes from wavelet features of digitised images."
+  },
+  {
+    "file": "uci-bike-sharing.csv",
+    "indicator": "UCI-275",
+    "uciId": 275,
+    "title": "Bike Sharing",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Model bicycle rental counts using calendar and weather features."
+  },
+  {
+    "file": "uci-wholesale-customers.csv",
+    "indicator": "UCI-292",
+    "uciId": 292,
+    "title": "Wholesale customer spending",
+    "category": "AI, ML & LLMs",
+    "task": "Clustering",
+    "description": "Group wholesale customers by their annual spending across product categories."
+  },
+  {
+    "file": "uci-student-performance.csv",
+    "indicator": "UCI-320",
+    "uciId": 320,
+    "title": "Student Performance",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Study how course and survey attributes relate to final grades."
+  },
+  {
+    "file": "uci-facebook-metrics.csv",
+    "indicator": "UCI-368",
+    "uciId": 368,
+    "title": "Facebook post engagement",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Predict engagement with published posts using post type, timing and page metrics."
+  },
+  {
+    "file": "uci-rice.csv",
+    "indicator": "UCI-545",
+    "uciId": 545,
+    "title": "Rice variety recognition",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Distinguish Cammeo and Osmancik rice using grain-shape features."
+  },
+  {
+    "file": "uci-seoul-bikes.csv",
+    "indicator": "UCI-560",
+    "uciId": 560,
+    "title": "Seoul Bike Sharing Demand",
+    "category": "AI, ML & LLMs",
+    "task": "Regression",
+    "description": "Forecast hourly rentals from weather, season and public-holiday records."
+  },
+  {
+    "file": "uci-student-dropout.csv",
+    "indicator": "UCI-697",
+    "uciId": 697,
+    "title": "Student dropout and academic success",
+    "category": "AI, ML & LLMs",
+    "task": "Classification",
+    "description": "Compare academic outcome predictions using enrolment and semester attributes."
+  },
+  {
+    "file": "uci-raisin.csv",
+    "indicator": "UCI-850",
+    "uciId": 850,
+    "title": "Raisin variety recognition",
+    "category": "AI, ML & LLMs",
+    "task": "Computer vision",
+    "description": "Classify two raisin varieties from measurements extracted from images."
+  },
+  {
+    "file": "uci-spambase.csv",
+    "indicator": "UCI-94",
+    "uciId": 94,
+    "title": "Spambase email features",
+    "category": "Cybersecurity",
+    "task": "Spam detection",
+    "description": "Classify emails from word, character and capital-letter frequencies."
+  },
+  {
+    "file": "uci-phishing-websites.csv",
+    "indicator": "UCI-327",
+    "uciId": 327,
+    "title": "Phishing Websites feature benchmark",
+    "category": "Cybersecurity",
+    "task": "Phishing detection",
+    "description": "Evaluate website classification using coded site characteristics and a published class label."
+  },
+  {
+    "file": "hf-gsm8k.csv",
+    "indicator": "openai/gsm8k",
+    "repository": "openai/gsm8k",
+    "config": "main",
+    "split": "test",
+    "dataFile": "main/test-00000-of-00001.parquet",
+    "title": "GSM8K grade-school mathematics",
+    "category": "AI, ML & LLMs",
+    "task": "Mathematical reasoning",
+    "description": "Evaluate arithmetic reasoning against worked solutions to grade-school word problems."
+  },
+  {
+    "file": "hf-arc-challenge.csv",
+    "indicator": "allenai/ai2_arc",
+    "repository": "allenai/ai2_arc",
+    "config": "ARC-Challenge",
+    "split": "validation",
+    "dataFile": "ARC-Challenge/validation-00000-of-00001.parquet",
+    "title": "AI2 Reasoning Challenge",
+    "category": "AI, ML & LLMs",
+    "task": "Question answering",
+    "description": "Evaluate multiple-choice science reasoning on the ARC Challenge questions."
+  },
+  {
+    "file": "hf-qasc.csv",
+    "indicator": "allenai/qasc",
+    "repository": "allenai/qasc",
+    "config": "default",
+    "split": "validation",
+    "dataFile": "data/validation-00000-of-00001.parquet",
+    "title": "QASC science question composition",
+    "category": "AI, ML & LLMs",
+    "task": "Question answering",
+    "description": "Study how combining two facts supports an answer to a science question."
+  },
+  {
+    "file": "hf-quartz.csv",
+    "indicator": "allenai/quartz",
+    "repository": "allenai/quartz",
+    "config": "default",
+    "split": "validation",
+    "dataFile": "data/validation-00000-of-00001.parquet",
+    "title": "QuaRTz qualitative reasoning",
+    "category": "AI, ML & LLMs",
+    "task": "Question answering",
+    "description": "Test whether a model can infer the direction of a qualitative relationship."
+  },
+  {
+    "file": "hf-commonsenseqa.csv",
+    "indicator": "tau/commonsense_qa",
+    "repository": "tau/commonsense_qa",
+    "config": "default",
+    "split": "validation",
+    "dataFile": "data/validation-00000-of-00001.parquet",
+    "title": "CommonsenseQA",
+    "category": "AI, ML & LLMs",
+    "task": "Question answering",
+    "description": "Score multiple-choice answers that require everyday background knowledge."
+  },
+  {
+    "file": "hf-asset.csv",
+    "indicator": "facebook/asset",
+    "repository": "facebook/asset",
+    "config": "simplification",
+    "split": "test",
+    "dataFile": "simplification/test-00000-of-00001.parquet",
+    "title": "ASSET text simplification",
+    "category": "AI, ML & LLMs",
+    "task": "Text generation",
+    "description": "Compare sentence simplifications with multiple human-written references."
+  },
+  {
+    "file": "hf-svamp.csv",
+    "indicator": "ChilleD/SVAMP",
+    "repository": "ChilleD/SVAMP",
+    "config": "default",
+    "split": "test",
+    "dataFile": "data/test-00000-of-00001.parquet",
+    "title": "SVAMP arithmetic variations",
+    "category": "AI, ML & LLMs",
+    "task": "Mathematical reasoning",
+    "description": "Test arithmetic reasoning on variations of elementary word problems."
+  },
+  {
+    "file": "hf-belebele-yoruba.csv",
+    "indicator": "facebook/belebele",
+    "repository": "facebook/belebele",
+    "config": "yor_Latn",
+    "split": "test",
+    "dataFile": "data/yor_Latn.jsonl",
+    "title": "Belebele reading comprehension in Yorùbá",
+    "category": "AI, ML & LLMs",
+    "task": "Multilingual NLP",
+    "description": "Evaluate Yorùbá reading comprehension using passages and multiple-choice questions."
+  },
+  {
+    "file": "hf-mbpp.csv",
+    "indicator": "google-research-datasets/mbpp",
+    "repository": "google-research-datasets/mbpp",
+    "config": "sanitized",
+    "split": "validation",
+    "dataFile": "sanitized/validation-00000-of-00001.parquet",
+    "title": "Mostly Basic Python Problems",
+    "category": "AI, ML & LLMs",
+    "task": "Code generation",
+    "description": "Study short Python programming tasks with reference solutions and tests from the curated configuration."
+  },
+  {
+    "file": "hf-boolq.csv",
+    "indicator": "google/boolq",
+    "repository": "google/boolq",
+    "config": "default",
+    "split": "validation",
+    "dataFile": "data/validation-00000-of-00001.parquet",
+    "title": "BoolQ reading comprehension",
+    "category": "AI, ML & LLMs",
+    "task": "Question answering",
+    "description": "Answer yes-or-no questions grounded in a short passage."
+  },
+  {
+    "file": "uci-website-phishing-features.csv",
+    "indicator": "UCI-379",
+    "uciId": 379,
+    "title": "Website Phishing three-class benchmark",
+    "category": "Cybersecurity",
+    "task": "Phishing detection",
+    "description": "Compare legitimate, suspicious and phishing labels using nine coded website features in the UCI-379 study."
+  },
+  {
+    "file": "uci-firewall-decisions.csv",
+    "indicator": "UCI-542",
+    "uciId": 542,
+    "archiveFile": "internet+firewall+data.zip",
+    "member": "log2.csv",
+    "title": "Internet Firewall Data",
+    "category": "Cybersecurity",
+    "task": "Traffic classification",
+    "description": "Study firewall decisions alongside port numbers, packet counts, session duration and byte totals in anonymized university traffic logs."
+  }
+]

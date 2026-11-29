@@ -1,5 +1,6 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
+import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { Client } from "@neondatabase/serverless";
@@ -7,16 +8,30 @@ import { ensureReliableNodeNetworking } from "../lib/network.ts";
 import indicators from "../lib/public-indicators.json" with { type: "json" };
 import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
 import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
+import security from "../lib/security-indicators.json" with { type: "json" };
+import benchmarks from "../lib/benchmark-datasets.json" with { type: "json" };
+import protocols from "../lib/protocol-datasets.json" with { type: "json" };
 
 const catalogs = new Map([
   ["world-bank", indicators],
   ["atmosphere", atmosphere],
-  ["eurostat", eurostat],
+  ["eurostat", [...eurostat, ...security]],
+  ["benchmarks", benchmarks],
+  ["protocols", protocols],
 ]);
 
 async function fetchCollection(filename, catalog) {
   const script = fileURLToPath(new URL(filename, import.meta.url));
-  const { stdout } = await promisify(execFile)("python3", [script], {
+  const virtualenv = fileURLToPath(
+    new URL(
+      process.platform === "win32"
+        ? "../.venv/Scripts/python.exe"
+        : "../.venv/bin/python3",
+      import.meta.url,
+    ),
+  );
+  const python = existsSync(virtualenv) ? virtualenv : "python3";
+  const { stdout } = await promisify(execFile)(python, [script], {
     maxBuffer: 64 * 1024 * 1024,
   });
   const snapshots = JSON.parse(stdout);
@@ -108,18 +123,22 @@ async function refresh() {
   }
   for (const { file, profile } of snapshots) {
     const status = changed.has(file) ? "published" : "kept existing snapshot";
+    const coverage =
+      profile.format === "table"
+        ? profile.coverage
+        : profile.entities.length +
+          " location(s) · " +
+          profile.firstYear +
+          "–" +
+          profile.lastYear;
     console.log(
       file +
         ": " +
         status +
         " · " +
         profile.observationCount +
-        " observations · " +
-        profile.entities.length +
-        (profile.entities.length === 1 ? " location · " : " locations · ") +
-        profile.firstYear +
-        "–" +
-        profile.lastYear,
+        " rows · " +
+        coverage,
     );
   }
 }

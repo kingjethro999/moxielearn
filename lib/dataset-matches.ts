@@ -38,13 +38,17 @@ const aliases: Record<string, string> = {
   vaccinations: "immunization",
   vaccination: "immunization",
   vaccinated: "immunization",
+  mfa: "multifactor",
+  cybersec: "cybersecurity",
 };
 function terms(input: string) {
   return new Set(
     (
       input
-        .normalize("NFKC")
+        .normalize("NFKD")
+        .replace(/\p{M}/gu, "")
         .toLowerCase()
+        .replace(/\bmulti[- ]factor\b/g, "multifactor")
         .match(/[\p{L}\p{N}]+/gu) ?? []
     )
       .map((word) => aliases[word] ?? word)
@@ -101,7 +105,7 @@ export function datasetMatches(
   }
   const normalized = question.normalize("NFKC").toLowerCase();
   const codes = new Set<string>(
-    normalized.match(/[a-z0-9]+(?:[._-][a-z0-9]+)*/g) ?? [],
+    normalized.match(/[a-z0-9]+(?:[._/-][a-z0-9]+)*/g) ?? [],
   );
   const ranked = records
     .map((r) => {

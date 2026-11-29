@@ -1,4 +1,4 @@
-"""Read one annual EU-27 measure per SDG table from Eurostat's JSON-stat API."""
+"""Read registered EU-27 indicators from Eurostat's JSON-stat API."""
 
 import json
 import sys
@@ -7,11 +7,10 @@ from datetime import datetime
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlencode
-from urllib.request import urlopen
 
-from dataset_snapshot import dataset_snapshot
+from dataset_snapshot import dataset_snapshot, publisher_file
 
-CATALOG = Path(__file__).resolve().parents[1] / "lib" / "eurostat-datasets.json"
+REGISTRY = Path(__file__).resolve().parents[1] / "lib"
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 EU27 = "AT BE BG CY CZ DE DK EE EL ES FI FR HR HU IE IT LT LU LV MT NL PL PT RO SE SI SK".split()
 
@@ -36,11 +35,11 @@ class DefinitionText(HTMLParser):
 
 
 def load(entry):
-    code, filters = entry["indicator"], entry["filters"]
+    code, filters = entry.get("table", entry["indicator"]), entry["filters"]
     query = urlencode({"lang": "en", **filters, "geo": EU27}, doseq=True)
     url = API + code + "?" + query
-    with urlopen(url, timeout=60) as response:
-        data = json.load(response, parse_float=str)
+    content, _ = publisher_file(url)
+    data = json.loads(content, parse_float=str)
 
     dimensions = data["dimension"]
     ids = data["id"]
@@ -80,13 +79,13 @@ def load(entry):
     if sum(len(s["points"]) for s in series.values()) != len(values):
         raise ValueError(f"{code}: unaccounted observations")
     definition = DefinitionText()
-    definition.feed(info["description"])
+    definition.feed(info.get("description", ""))
     definition.close()
     publisher_text = " ".join("".join(definition.parts).split())
     profile = {k: entry[k] for k in ("title", "category", "indicator", "unit")}
     profile.update(
         metric=entry["title"],
-        definition=entry["description"] + " This extract covers EU-27 member countries. " + publisher_text,
+        definition=(entry["description"] + " This extract covers EU-27 member countries. " + publisher_text).strip(),
         sourceUnit=dimensions["unit"]["category"]["label"][filters["unit"]],
         publisher="Eurostat",
         sourceOrganization="Eurostat, " + data["label"] + " (" + code + ").",
@@ -103,7 +102,12 @@ def load(entry):
 if __name__ == "__main__":
     try:
         with ThreadPoolExecutor(max_workers=3) as pool:
-            results = list(pool.map(load, json.loads(CATALOG.read_text(encoding="utf-8"))))
+            entries = [
+                entry
+                for file in ("eurostat-datasets.json", "security-indicators.json")
+                for entry in json.loads((REGISTRY / file).read_text(encoding="utf-8"))
+            ]
+            results = list(pool.map(load, entries))
         json.dump(results, sys.stdout, sort_keys=True, separators=(",", ":"), allow_nan=False)
     except Exception as exc:
         sys.exit(f"Eurostat import: {exc}")
