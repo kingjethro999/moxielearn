@@ -35,7 +35,7 @@ async function refresh() {
     );
   }
 
-  // Each row contains one complete release. All eight replacements commit together.
+  // Each row contains a complete series. Publish the whole release atomically.
   const results = await sql
     .transaction([
       sql`SELECT pg_advisory_xact_lock(hashtext('moxie.public_dataset_snapshots'))`,

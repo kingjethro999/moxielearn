@@ -70,5 +70,149 @@
     "unit": "%",
     "question": "Where is the proportion of land covered by forest changing?",
     "description": "Track the percentage of each country's land area classified as forest."
+  },
+  {
+    "file": "wb-education-spending.csv",
+    "indicator": "SE.XPD.TOTL.GD.ZS",
+    "title": "Public spending on education",
+    "category": "Education",
+    "unit": "% of GDP",
+    "question": "How much of national output do governments spend on education?",
+    "description": "Compare government education expenditure as a share of GDP."
+  },
+  {
+    "file": "wb-lower-secondary-completion.csv",
+    "indicator": "SE.SEC.CMPT.LO.ZS",
+    "title": "Lower secondary school completion",
+    "category": "Education",
+    "unit": "%",
+    "question": "Where has lower secondary completion changed?",
+    "description": "Compare new entrants to the last grade of lower secondary school with the population at the official entry age for that grade."
+  },
+  {
+    "file": "wb-adult-literacy.csv",
+    "indicator": "SE.ADT.LITR.ZS",
+    "title": "Adult literacy",
+    "category": "Education",
+    "unit": "%",
+    "question": "Where do surveys record changes in adult literacy?",
+    "description": "Explore the share of people aged 15 and over who can read and write a short statement about everyday life."
+  },
+  {
+    "file": "wb-youth-outside-work-and-education.csv",
+    "indicator": "SL.UEM.NEET.ZS",
+    "title": "Youth outside work, education or training",
+    "category": "Employment",
+    "unit": "%",
+    "question": "What share of young people are outside employment, education and training?",
+    "description": "Follow the ILO indicator for the transition between school and work."
+  },
+  {
+    "file": "wb-research-spending.csv",
+    "indicator": "GB.XPD.RSDV.GD.ZS",
+    "title": "Research and development spending",
+    "category": "Research",
+    "unit": "% of GDP",
+    "question": "Which economies devote a growing share of GDP to research and development?",
+    "description": "Trace research and development expenditure relative to the size of each economy."
+  },
+  {
+    "file": "wb-researchers-per-million.csv",
+    "indicator": "SP.POP.SCIE.RD.P6",
+    "title": "Researchers per million people",
+    "category": "Research",
+    "unit": "researchers per million people",
+    "question": "How large is the research workforce relative to the population?",
+    "description": "Compare the number of people working in research and development per million residents."
+  },
+  {
+    "file": "wb-fixed-broadband.csv",
+    "indicator": "IT.NET.BBND.P2",
+    "title": "Fixed broadband subscriptions",
+    "category": "Technology",
+    "unit": "subscriptions per 100 people",
+    "question": "How has fixed broadband adoption changed?",
+    "description": "Track fixed broadband subscriptions per 100 people across reporting economies."
+  },
+  {
+    "file": "wb-renewable-energy.csv",
+    "indicator": "EG.FEC.RNEW.ZS",
+    "title": "Renewable share of energy consumption",
+    "category": "Energy",
+    "unit": "%",
+    "question": "What proportion of final energy consumption comes from renewables?",
+    "description": "Compare renewable energy use across electricity, heat, transport and other end uses."
+  },
+  {
+    "file": "wb-fine-particle-exposure.csv",
+    "indicator": "EN.ATM.PM25.MC.M3",
+    "title": "Exposure to fine particle air pollution",
+    "category": "Air quality",
+    "unit": "µg/m³",
+    "question": "How has population exposure to PM2.5 changed?",
+    "description": "Explore annual population-weighted exposure to fine particulate matter in micrograms per cubic metre."
+  },
+  {
+    "file": "wb-freshwater-stress.csv",
+    "indicator": "ER.H2O.FWST.ZS",
+    "title": "Freshwater stress",
+    "category": "Water",
+    "unit": "%",
+    "question": "Where do freshwater withdrawals place the most pressure on available resources?",
+    "description": "Compare withdrawals with freshwater resources after accounting for environmental flow requirements."
+  },
+  {
+    "file": "wb-measles-immunization.csv",
+    "indicator": "SH.IMM.MEAS",
+    "title": "Measles immunization",
+    "category": "Health",
+    "unit": "%",
+    "question": "How has measles vaccination coverage changed among young children?",
+    "description": "Track the share of children aged 12 to 23 months who received a measles vaccination."
+  },
+  {
+    "file": "wb-out-of-pocket-health-spending.csv",
+    "indicator": "SH.XPD.OOPC.CH.ZS",
+    "title": "Out-of-pocket health spending",
+    "category": "Health",
+    "unit": "%",
+    "question": "What share of current health spending comes directly from households?",
+    "description": "Examine out-of-pocket payments as a percentage of current health expenditure."
+  },
+  {
+    "file": "wb-urban-population.csv",
+    "indicator": "SP.URB.TOTL.IN.ZS",
+    "title": "Urban population share",
+    "category": "Demography",
+    "unit": "%",
+    "question": "How has the urban share of the population changed?",
+    "description": "Follow the proportion of residents living in urban areas under each country's definition."
+  },
+  {
+    "file": "wb-air-passengers.csv",
+    "indicator": "IS.AIR.PSGR",
+    "title": "Air passengers carried",
+    "category": "Transport",
+    "unit": "passengers",
+    "question": "How has passenger traffic on registered air carriers changed?",
+    "description": "Compare domestic and international passenger traffic carried by airlines registered in each economy."
+  },
+  {
+    "file": "wb-manufacturing-value-added.csv",
+    "indicator": "NV.IND.MANF.ZS",
+    "title": "Manufacturing share of GDP",
+    "category": "Industry",
+    "unit": "% of GDP",
+    "question": "Where has manufacturing gained or lost economic weight?",
+    "description": "Track manufacturing value added as a share of gross domestic product."
+  },
+  {
+    "file": "wb-consumer-price-inflation.csv",
+    "indicator": "FP.CPI.TOTL.ZG",
+    "title": "Consumer price inflation",
+    "category": "Economy",
+    "unit": "%",
+    "question": "How quickly have consumer prices changed from year to year?",
+    "description": "Compare the annual percentage change in consumer prices."
   }
 ]
