@@ -329,7 +329,7 @@ function Quiz({
                   onClick={() => setAnswers((a) => ({ ...a, [q.id]: oi }))}
                   disabled={revealed}
                   className={cn(
-                    "flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
+                    "flex min-h-11 w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors",
                     revealed && isCorrect
                       ? "border-verified bg-verified-tint text-verified"
                       : revealed && chosen

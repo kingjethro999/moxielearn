@@ -79,6 +79,7 @@ export function useSourceUploads(
   { purpose = "chat", onSaved }: UploadOptions = {},
 ) {
   const [snapshot, setSnapshot] = useState<Attachment[]>([]);
+  const pickerId = useId();
   const catalog = useRef<Attachment[]>([]);
   const jobs = useRef(new Map<string, AbortController>());
 
@@ -238,6 +239,7 @@ export function useSourceUploads(
   }
   const items = snapshot.filter((item) => item.workspaceId === workspaceId);
   return {
+    pickerId,
     items,
     ready: items.flatMap((item) =>
       item.phase === "ready" && item.source ? [item.source] : [],
@@ -278,6 +280,7 @@ export function AttachmentPicker({
   return (
     <>
       <button
+        id={queue.pickerId}
         type="button"
         className="small-action"
         disabled={disabled || queue.items.length >= MAX_ATTACHMENTS}
@@ -399,7 +402,25 @@ export function AttachmentPreviews({ queue, disabled }: QueueProps) {
                 title="Remove from selection"
                 className="attachment-remove"
                 disabled={disabled}
-                onClick={() => queue.remove(item.id)}
+                onClick={(event) => {
+                  const button = event.currentTarget;
+                  const row = button.closest("li");
+                  const neighbor =
+                    row?.nextElementSibling ?? row?.previousElementSibling;
+                  const restoreFocus =
+                    event.detail === 0 || button === document.activeElement;
+                  queue.remove(item.id);
+                  if (restoreFocus)
+                    requestAnimationFrame(() => {
+                      const next = neighbor?.querySelector<HTMLButtonElement>(
+                        ".attachment-preview",
+                      );
+                      (next?.isConnected
+                        ? next
+                        : document.getElementById(queue.pickerId)
+                      )?.focus();
+                    });
+                }}
               >
                 <X size={14} aria-hidden />
               </button>

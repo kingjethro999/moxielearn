@@ -1,5 +1,12 @@
 "use client";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 
 type Point = { year: number; value: number; raw?: string; status?: string };
 const display = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
@@ -48,22 +55,30 @@ export function ObservationChart({
   const span = max - min || 1;
   const baseline = (max / span) * 100;
   const focusYear = active?.year ?? selectedYear ?? last?.year;
+  const positionTip = useCallback(
+    (year: number) => {
+      const box = buttons.current.get(year)?.getBoundingClientRect();
+      const area = frame.current?.getBoundingClientRect();
+      if (!area || !box) return;
+      const pad = Math.min(118, area.width / 2);
+      const center = horizontal
+        ? area.width * 0.62
+        : box.left - area.left + box.width / 2;
+      setPosition({
+        x: Math.max(pad, Math.min(center, area.width - pad)),
+        y: horizontal ? box.top - area.top : 0,
+      });
+    },
+    [horizontal],
+  );
   function inspect(year: number) {
-    const box = buttons.current.get(year)?.getBoundingClientRect();
-    const area = frame.current?.getBoundingClientRect();
-    if (!area || !box) return;
-    const pad = Math.min(118, area.width / 2);
-    const center = horizontal
-      ? area.width * 0.62
-      : box.left - area.left + box.width / 2;
-    setPosition({
-      x: Math.max(pad, Math.min(center, area.width - pad)),
-      y: horizontal ? box.top - area.top : 0,
-    });
+    positionTip(year);
     setHot(year);
   }
   useEffect(() => {
-    if (hot === null) return;
+    if (hot === null || !frame.current) return;
+    const observer = new ResizeObserver(() => positionTip(hot));
+    observer.observe(frame.current);
     const outside = (e: PointerEvent) => {
       if (!frame.current?.contains(e.target as Node)) setHot(null);
     };
@@ -73,10 +88,11 @@ export function ObservationChart({
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", dismiss);
     return () => {
+      observer.disconnect();
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", dismiss);
     };
-  }, [hot]);
+  }, [hot, positionTip]);
   if (!first || !last) return null;
   const years = last.year - first.year + 1;
   const track = {

@@ -1,9 +1,15 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Search,
+  SlidersHorizontal,
+} from "lucide-react";
 import { collectionUrl } from "@/lib/collections";
 import {
   directoryPage,
@@ -28,6 +34,11 @@ function directoryUrl(params: URLSearchParams) {
 export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
   const params = useSearchParams();
   const view = directoryPage(items, params);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
+  const activeFacets = [view.subject, view.type, view.publisher].filter(
+    Boolean,
+  ).length;
   const input = useRef<HTMLInputElement>(null);
   const resultHeader = useRef<HTMLDivElement>(null);
   const filtered = Boolean(
@@ -95,24 +106,36 @@ export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
             />
           </span>
         </label>
-        <SearchSelect
-          label="Subject"
-          value={view.subject}
-          options={facetOptions("All subjects", view.subjects)}
-          onChange={(subject) => update({ subject })}
-        />
-        <SearchSelect
-          label="Type"
-          value={view.type}
-          options={facetOptions("All types", view.types)}
-          onChange={(type) => update({ type })}
-        />
-        <SearchSelect
-          label="Publisher"
-          value={view.publisher}
-          options={facetOptions("All publishers", view.publishers)}
-          onChange={(publisher) => update({ publisher })}
-        />
+        <button
+          className="small-action library-filter-toggle"
+          type="button"
+          aria-expanded={filtersOpen}
+          aria-controls={filtersId}
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <SlidersHorizontal size={16} aria-hidden /> Filters
+          {activeFacets > 0 && " (" + activeFacets + ")"}
+        </button>
+        <div className="library-facets" id={filtersId} data-open={filtersOpen}>
+          <SearchSelect
+            label="Subject"
+            value={view.subject}
+            options={facetOptions("All subjects", view.subjects)}
+            onChange={(subject) => update({ subject })}
+          />
+          <SearchSelect
+            label="Type"
+            value={view.type}
+            options={facetOptions("All types", view.types)}
+            onChange={(type) => update({ type })}
+          />
+          <SearchSelect
+            label="Publisher"
+            value={view.publisher}
+            options={facetOptions("All publishers", view.publishers)}
+            onChange={(publisher) => update({ publisher })}
+          />
+        </div>
       </div>
       <div className="library-result-header" ref={resultHeader} tabIndex={-1}>
         <div className="library-count">
@@ -162,10 +185,16 @@ export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
               return (
                 <tr key={d.file}>
                   <th scope="row">
-                    <Link href={directoryUrl(detail)}>{d.title}</Link>
-                    <small>
-                      {d.category} · {d.publisher}
-                    </small>
+                    <Link
+                      className="library-record"
+                      href={directoryUrl(detail)}
+                      aria-label={d.title}
+                    >
+                      <span>{d.title}</span>
+                      <small>
+                        {d.category} · {d.publisher}
+                      </small>
+                    </Link>
                   </th>
                   <td className="library-type">{d.type}</td>
                   <td>

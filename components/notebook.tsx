@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   BookOpen,
   FileSpreadsheet,
   Layers3,
@@ -18,6 +19,7 @@ import {
 import { request, message } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
 import { ProjectData } from "./workspace/project-data";
+import { MobileNavMenu } from "./mobile-nav-menu";
 import { DeskSkeleton } from "./skeletons";
 import ChatTab from "./workspace/chat";
 import SourcesTab from "./workspace/sources";
@@ -75,6 +77,19 @@ function ProjectNotebook({ id }: { id: string }) {
       </main>
     );
   if (!ws) return <DeskSkeleton label="Opening project…" />;
+  const sectionLinks = sections.map(({ id: tab, name, icon: Icon }) => (
+    <Link
+      key={tab}
+      href={route(tab)}
+      className={tab === active.id ? "selected" : ""}
+      aria-current={tab === active.id ? "page" : undefined}
+      aria-label={name}
+      title={name}
+    >
+      <Icon aria-hidden />
+      <span>{name}</span>
+    </Link>
+  ));
   return (
     <div className={"desk-grid project-grid " + (collapsed ? "folded" : "")}>
       <aside className="rail">
@@ -86,20 +101,20 @@ function ProjectNotebook({ id }: { id: string }) {
           <BookOpen size={19} />
           <strong>{ws.title}</strong>
         </div>
-        <nav aria-label="Project sections">
-          {sections.map(({ id: tab, name, icon: Icon }) => (
-            <Link
-              key={tab}
-              href={route(tab)}
-              className={tab === active.id ? "selected" : ""}
-              aria-current={tab === active.id ? "page" : undefined}
-              title={name}
-            >
-              <Icon />
-              <span>{name}</span>
-            </Link>
-          ))}
+        <nav className="desktop-sections" aria-label="Project sections">
+          {sectionLinks}
         </nav>
+        <MobileNavMenu
+          className="project-menu"
+          label="Project sections"
+          trigger={
+            <>
+              Project sections <ChevronDown size={16} aria-hidden />
+            </>
+          }
+        >
+          <nav aria-label="Project sections">{sectionLinks}</nav>
+        </MobileNavMenu>
         <button
           className="rail-fold"
           aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}

@@ -121,6 +121,13 @@ pnpm test:smoke
 
 The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, project dataset ownership, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
 
+To check the phone layout in Chromium and WebKit, start the app with a populated test database and run the following commands. The browser check creates and removes a guest project. It exercises touch navigation, directory filters, dialog focus and the chat composer with both a shortened window and a simulated on-screen keyboard. Pass `--origin` to test another instance.
+
+```sh
+uvx --from 'playwright==1.65.2' playwright install chromium webkit
+uv run scripts/test-responsive.py
+```
+
 Run `periderm scan --local` from the project root to review reliability, accessibility and deployment concerns. It writes its findings to `.periderm/last-report.md`. Check reported fetch failures at their call sites, where the reader and model fallback logic lives. Public policies describe how the MVP handles notebook data and copyright requests. [Privacy](app/privacy/page.tsx) · [Terms](app/terms/page.tsx)
 
 ## Coming next

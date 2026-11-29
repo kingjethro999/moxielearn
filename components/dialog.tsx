@@ -18,7 +18,8 @@ export function Dialog({
     el?.showModal();
     return () => {
       el?.close();
-      if (origin instanceof HTMLElement) origin.focus();
+      if (origin instanceof HTMLElement && origin.isConnected)
+        origin.focus({ preventScroll: true });
     };
   }, []);
   return (

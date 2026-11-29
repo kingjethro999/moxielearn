@@ -109,12 +109,10 @@ export function Dashboard() {
             <LibraryBig />
             Data collection
           </Link>
-        </nav>
-        <div className="rail-bottom">
-          <Link className="link" href="/datasets">
-            Browse public datasets
+          <Link href="/datasets" aria-label="Browse public datasets">
+            <FileSpreadsheet aria-hidden /> Public datasets
           </Link>
-        </div>
+        </nav>
       </aside>
       <main id="main" className="desk-main">
         {collection ? (

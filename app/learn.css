@@ -327,7 +327,7 @@ figure {
 }
 .specimen figcaption span {
   font-family: var(--font-geist-mono);
-  font-size: 9px;
+  font-size: 12px;
   margin-top: 4px;
   color: var(--secondary);
   letter-spacing: 0.02em;
@@ -353,10 +353,11 @@ figure {
 }
 .plate-credit {
   display: flex;
+  align-items: center;
   justify-content: space-between;
   gap: 8px;
   color: var(--secondary);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.01em;
   margin-top: 10px;
 }
@@ -1675,9 +1676,6 @@ summary {
   }
   .hero-art .specimen img {
     object-position: 50% 42%;
-  }
-  .plate-credit {
-    font-size: 9px;
   }
   .workflow {
     display: block;

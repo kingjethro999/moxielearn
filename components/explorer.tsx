@@ -5,6 +5,8 @@ import {
   ArrowUpRight,
   BookmarkPlus,
   Check,
+  ChevronLeft,
+  ChevronRight,
   Download,
 } from "lucide-react";
 import {
@@ -102,6 +104,7 @@ export function Explorer({
         ];
   });
   const selected = points.find((p) => p.year === year) ?? points.at(-1);
+  const selectedIndex = selected ? points.indexOf(selected) : -1;
   const label = data?.metrics[metric] ?? "";
   const selection =
     selected && data
@@ -254,16 +257,48 @@ export function Explorer({
                   onSelect={selectYear}
                 />
                 <div className="observation-reading">
-                  <SearchSelect
-                    label="Observation year"
-                    value={String(selected.year)}
-                    disabled={save === "busy"}
-                    options={points.map((p) => ({
-                      value: String(p.year),
-                      label: String(p.year),
-                    }))}
-                    onChange={(v) => selectYear(Number(v))}
-                  />
+                  <div className="year-controls">
+                    <SearchSelect
+                      label="Observation year"
+                      value={String(selected.year)}
+                      disabled={save === "busy"}
+                      options={points.map((p) => ({
+                        value: String(p.year),
+                        label: String(p.year),
+                      }))}
+                      onChange={(v) => selectYear(Number(v))}
+                    />
+                    <div
+                      className="year-stepper"
+                      role="group"
+                      aria-label="Step through observations"
+                    >
+                      <button
+                        className="icon-button"
+                        type="button"
+                        aria-label="Previous observation"
+                        disabled={save === "busy" || selectedIndex === 0}
+                        onClick={() =>
+                          selectYear(points[selectedIndex - 1].year)
+                        }
+                      >
+                        <ChevronLeft size={17} aria-hidden />
+                      </button>
+                      <button
+                        className="icon-button"
+                        type="button"
+                        aria-label="Next observation"
+                        disabled={
+                          save === "busy" || selectedIndex === points.length - 1
+                        }
+                        onClick={() =>
+                          selectYear(points[selectedIndex + 1].year)
+                        }
+                      >
+                        <ChevronRight size={17} aria-hidden />
+                      </button>
+                    </div>
+                  </div>
                   <p aria-live="polite">
                     {data.entity}
                     {item.geography === "region" ? " · " : " reported "}

@@ -57,28 +57,29 @@ export function SearchSelect({
     const button = trigger.current!;
     function position() {
       const box = button.getBoundingClientRect();
-      const bottom = window.visualViewport
-        ? window.visualViewport.offsetTop + window.visualViewport.height
-        : innerHeight;
-      const above = bottom - box.bottom < 210 && box.top > bottom - box.bottom;
-      const space = above ? box.top : bottom - box.bottom;
-      const width = Math.min(
-        Math.max(box.width, 235),
-        document.documentElement.clientWidth - 16,
-      );
+      const viewport = window.visualViewport;
+      const left = viewport?.offsetLeft ?? 0,
+        top = viewport?.offsetTop ?? 0;
+      const viewWidth = viewport?.width ?? document.documentElement.clientWidth;
+      const viewHeight = viewport?.height ?? innerHeight;
+      const below = top + viewHeight - box.bottom,
+        above = box.top - top;
+      const flip = below < 210 && above > below;
+      const space = flip ? above : below;
+      // If the trigger is offscreen after a keyboard resize, keep the search and
+      // options together inside the visible viewport.
+      const dock =
+        space < 145 || box.bottom < top || box.top > top + viewHeight;
+      const width = Math.min(Math.max(box.width, 250), viewWidth - 16);
       Object.assign(popup.style, {
         width: width + "px",
-        maxHeight: Math.max(90, Math.min(325, space - 12)) + "px",
+        maxHeight: Math.min(325, dock ? viewHeight - 16 : space - 12) + "px",
         left:
-          Math.max(
-            8,
-            Math.min(
-              box.left,
-              document.documentElement.clientWidth - width - 8,
-            ),
-          ) + "px",
-        top: above ? "auto" : box.bottom + 5 + "px",
-        bottom: above ? innerHeight - box.top + 5 + "px" : "auto",
+          Math.max(left + 8, Math.min(box.left, left + viewWidth - width - 8)) +
+          "px",
+        top: (dock ? top + 8 : flip ? box.top - 5 : box.bottom + 5) + "px",
+        bottom: "auto",
+        transform: flip && !dock ? "translateY(-100%)" : "none",
       });
     }
     popup.showPopover?.();
@@ -95,12 +96,14 @@ export function SearchSelect({
     document.addEventListener("scroll", position, true);
     window.addEventListener("resize", position);
     window.visualViewport?.addEventListener("resize", position);
+    window.visualViewport?.addEventListener("scroll", position);
     return () => {
       popup.hidePopover?.();
       document.removeEventListener("pointerdown", outside, true);
       document.removeEventListener("scroll", position, true);
       window.removeEventListener("resize", position);
       window.visualViewport?.removeEventListener("resize", position);
+      window.visualViewport?.removeEventListener("scroll", position);
     };
   }, [open]);
   useEffect(() => {

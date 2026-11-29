@@ -1,0 +1,534 @@
+/* Keep long project titles, filenames and citations inside their own reading pane. */
+.mobile-nav-menu {
+  display: none;
+}
+.site-foot {
+  flex-wrap: wrap;
+}
+@media (min-width: 721px) and (max-width: 950px) {
+  .site-foot {
+    column-gap: 12px;
+  }
+}
+.rail,
+.rail-title,
+.account-area,
+.form-page,
+.project-plan,
+.study-main,
+.note-editor,
+.note-preview,
+.model-turn,
+.user-turn,
+.section-head > div,
+.source-reading,
+.chat-layout,
+.chat-feed,
+.composer,
+.sheet form {
+  min-inline-size: 0;
+}
+.desk-main,
+.project-main,
+.sheet,
+.notice,
+.policy-page,
+.access-form {
+  overflow-wrap: anywhere;
+}
+.crumb > a {
+  flex: none;
+}
+.rail-title strong,
+.reader-name,
+.notes-grid nav button span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.reader-name {
+  max-inline-size: 28ch;
+  white-space: nowrap;
+}
+.notes-grid nav button span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  text-align: start;
+}
+.account-area > .error {
+  max-inline-size: 32ch;
+}
+.account-area svg,
+.sent-files svg {
+  flex-shrink: 0;
+}
+.desk:has(.tab-chat) {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  height: var(--visible-height, 100dvh);
+  min-height: 0;
+  container: chat-window / size;
+}
+.project-grid:has(.tab-chat) {
+  min-height: 0;
+}
+.project-grid:has(.tab-chat) > .rail {
+  min-height: 0;
+  overflow-y: auto;
+}
+.desk .project-main.tab-chat {
+  height: 100%;
+  min-height: 0;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+.chat-feed {
+  overscroll-behavior-x: auto;
+}
+.composer {
+  flex-shrink: 0;
+}
+.composer textarea {
+  display: block;
+}
+.chat-error {
+  max-height: min(6rem, 14dvh);
+  overflow-y: auto;
+}
+.sheet {
+  max-height: min(86dvh, calc(var(--visible-height, 100dvh) - 16px));
+  overscroll-behavior: contain;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.select-popup li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mobile-menu-links {
+  overscroll-behavior: contain;
+}
+.data-figure figcaption {
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.year-controls {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+}
+.year-stepper {
+  display: none;
+  gap: 4px;
+}
+.dataset-directory .library-record {
+  display: block;
+}
+.dataset-directory .library-record:hover {
+  text-decoration: none;
+}
+.dataset-directory .library-record:hover > span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.data-figure .observation-reading > p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.sent-files li {
+  min-width: 0;
+  max-width: 100%;
+}
+.md img {
+  max-width: 100%;
+  height: auto;
+}
+.md pre,
+.dataset-table-scroll,
+.table-detail > div {
+  overscroll-behavior-inline: contain;
+}
+
+@media (max-width: 720px) {
+  .project-grid > .rail {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 3px max(16px, env(safe-area-inset-right)) 3px
+      max(16px, env(safe-area-inset-left));
+  }
+  .project-grid .rail .desktop-sections {
+    display: none;
+  }
+  .project-grid .rail .rail-back {
+    display: inline-flex;
+  }
+  .project-grid:has(.tab-chat) {
+    display: grid;
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+  }
+  .project-grid:has(.tab-chat) > .rail {
+    overflow: visible;
+  }
+  .project-grid .project-menu {
+    display: block;
+  }
+  .project-menu summary,
+  .rail .rail-back {
+    min-height: 44px;
+    align-items: center;
+    gap: 8px;
+  }
+  .project-menu summary {
+    display: flex;
+    padding-inline: 8px;
+    cursor: pointer;
+    list-style: none;
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .project-menu summary::-webkit-details-marker {
+    display: none;
+  }
+  .project-menu[open] summary {
+    color: var(--brand);
+  }
+  .project-menu[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .project-menu .mobile-menu-links {
+    position: absolute;
+    top: 100%;
+    right: 12px;
+    width: min(350px, calc(100% - 24px));
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--paper);
+  }
+  .mobile-menu-links {
+    max-height: min(52dvh, 22rem);
+    overflow-y: auto;
+  }
+  .project-menu .mobile-menu-links nav {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px;
+    overflow: visible;
+  }
+  .project-menu .mobile-menu-links nav a {
+    justify-content: flex-start;
+    min-width: 0;
+    min-height: 44px;
+    white-space: normal;
+    font-size: 13px;
+  }
+  .desk-grid:not(.project-grid) > .rail nav {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    overflow: visible;
+  }
+  .desk-grid:not(.project-grid) > .rail nav a {
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    padding-inline: 4px;
+    white-space: normal;
+  }
+  .tab-chat .crumb {
+    margin-bottom: 6px;
+  }
+  /* The back link in the phone rail already leads to the desk. */
+  .project-main .crumb > :is(a, span:first-of-type),
+  .tab-overview .crumb {
+    display: none;
+  }
+  .tab-chat .project-heading {
+    padding-bottom: 12px;
+  }
+  .project-main.tab-chat {
+    padding-top: 12px;
+  }
+  .notice-stack {
+    top: max(10px, env(safe-area-inset-top));
+    bottom: auto;
+    left: max(12px, env(safe-area-inset-left));
+    right: max(12px, env(safe-area-inset-right));
+    max-width: none;
+  }
+  .notice {
+    max-inline-size: 100%;
+  }
+  .skeleton-desk .rail {
+    display: flex;
+    flex-direction: row;
+    gap: 8px;
+  }
+  .skeleton-desk .rail span {
+    max-width: 8rem;
+    margin: 12px 0;
+  }
+  .account-area .error {
+    position: absolute;
+    z-index: 2;
+    right: 12px;
+    top: 54px;
+    padding: 5px;
+    background: var(--paper);
+  }
+}
+@media (max-width: 520px) {
+  .sheet {
+    inset: auto 0 var(--keyboard-inset, 0px);
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(
+      var(--visible-height, 100dvh) - max(10px, env(safe-area-inset-top))
+    );
+    margin: 0;
+    padding: 16px max(18px, env(safe-area-inset-right))
+      max(18px, env(safe-area-inset-bottom))
+      max(18px, env(safe-area-inset-left));
+    border-radius: 12px 12px 0 0;
+  }
+  .sheet-head {
+    position: sticky;
+    top: -16px;
+    z-index: 1;
+    align-items: center;
+    padding-block: 8px;
+    margin-top: -8px;
+    background: var(--paper);
+  }
+  .sheet .stack-form {
+    gap: 14px;
+  }
+  .sheet .dialog-actions {
+    gap: 8px;
+  }
+  .notice {
+    justify-self: stretch;
+  }
+  .notice button {
+    margin-inline-start: auto;
+  }
+  .source-panel .upload-zone {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .source-panel .upload-zone > button {
+    margin: 0;
+    grid-column: 2;
+  }
+  .source-form .action {
+    max-width: 47%;
+  }
+  .data-figure .observation-reading {
+    flex-wrap: wrap;
+  }
+  .data-figure .observation-reading > p {
+    flex-basis: 100%;
+  }
+  .dataset-directory .library-count {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 390px) {
+  .desk-grid:not(.project-grid) > .rail nav a {
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12px;
+  }
+  .composer .composer-toolbar,
+  .composer .composer-tools {
+    gap: 6px;
+  }
+  .composer .web-always {
+    font-size: 11px;
+  }
+  .desk-feature {
+    grid-template-columns: minmax(0, 1.45fr) minmax(70px, 0.55fr);
+  }
+  .desk-feature h2 {
+    font-size: clamp(29px, 8.2vw, 32px);
+  }
+}
+
+/* The visible chat window also shrinks when a keyboard only resizes the visual viewport. */
+@container chat-window (max-height: 560px) {
+  .desk-head {
+    height: 44px;
+  }
+  .desk .project-main.tab-chat {
+    padding-top: 4px;
+    padding-bottom: max(4px, env(safe-area-inset-bottom));
+  }
+  .tab-chat .crumb {
+    display: none;
+  }
+  .tab-chat .project-heading {
+    padding-bottom: 4px;
+  }
+  .tab-chat .project-heading h1 {
+    font-size: 25px;
+  }
+  .tab-chat .composer {
+    padding: 3px 6px;
+    margin-top: 3px;
+  }
+  .tab-chat .composer textarea {
+    min-height: 32px;
+    height: 32px;
+  }
+  .tab-chat .conversation-start {
+    padding-block: 8px;
+  }
+  .tab-chat .attachment-list {
+    max-height: 26cqh;
+    overflow-y: auto;
+  }
+}
+@container chat-window (max-height: 370px) {
+  .tab-chat .project-heading {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}
+@media (max-height: 560px) {
+  .sheet-head {
+    margin-bottom: 6px;
+  }
+}
+@media (pointer: coarse) and (min-width: 721px) {
+  .desk-home,
+  .crumb a,
+  .site-head nav > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .rail-back,
+  .rail-fold {
+    min-height: 44px;
+  }
+  .crumb {
+    align-items: center;
+  }
+}
+@media (pointer: coarse), (max-width: 720px) {
+  .year-stepper {
+    display: flex;
+  }
+  .year-stepper .icon-button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .public-library .library-record {
+    min-height: 44px;
+    align-content: center;
+  }
+  /* Keep reading links inline. Standalone actions get full finger targets. */
+  .desk .action,
+  .small-action,
+  .public-page .small-action,
+  .desk .small-action,
+  .rail nav a,
+  .select-trigger,
+  .select-popup li,
+  .study-kinds button,
+  .switch-path button,
+  .overview-links a,
+  .project-plan summary,
+  .research-activity summary,
+  .references summary,
+  .table-detail summary,
+  .conversation-start button,
+  .notes-grid nav button,
+  .library-pagination button,
+  .source-form .action,
+  .public-library .library-back,
+  .public-library .library-download,
+  .horizontal .metric-plot button,
+  .site-head .sign-link,
+  .site-foot a,
+  .source-meta a,
+  .evidence-plate-actions > a,
+  .access-form button.link,
+  .model-file a,
+  .library-count .link,
+  .note-editor button.link {
+    min-height: 44px;
+  }
+  .table-detail summary,
+  .references summary {
+    align-content: center;
+  }
+  .desk .icon-button,
+  .sheet .icon-button,
+  .send,
+  .notice button,
+  .attachment-card .attachment-remove,
+  .input-with-button button,
+  .site-head nav .mobile-index summary,
+  .public-library .library-download,
+  .site-foot a[aria-label="Back to top"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .attachment-problem button {
+    min-height: 44px;
+  }
+  .site-head nav .mobile-index a {
+    align-content: center;
+    min-height: 44px;
+  }
+  .site-foot a,
+  .model-file a,
+  .public-library .library-back {
+    align-items: center;
+  }
+  .brand,
+  .plate-credit a,
+  .compare-rows h3 a,
+  .road-intro a,
+  .explorer .link,
+  .references li a,
+  .research-activity small a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+  .input-with-button input {
+    padding-inline-end: 50px;
+    min-height: 48px;
+  }
+  .access-form input,
+  .stack-form :is(input, textarea),
+  .note-editor :is(input, textarea),
+  .search input,
+  .public-library .library-search input,
+  .select-popup .option-search input,
+  .source-form input,
+  .desk .composer textarea {
+    font-size: 16px;
+  }
+  .select-popup li,
+  .attachment-list {
+    touch-action: pan-x pan-y pinch-zoom;
+  }
+  .mobile-nav-menu summary:active,
+  .icon-button:active,
+  .select-popup li:active,
+  .rail nav a:active {
+    background: var(--muted);
+  }
+}

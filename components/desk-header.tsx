@@ -36,7 +36,9 @@ export function DeskHeader({
           <>
             <span className="reader">
               <UserRound size={15} />
-              {name}
+              <span className="reader-name" title={name}>
+                {name}
+              </span>
             </span>
             <button
               className="small-action"
