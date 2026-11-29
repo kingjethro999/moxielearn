@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import indicators from "../lib/public-indicators.json" with { type: "json" };
+import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
+import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
 
 const base = new URL(process.env.MOXIE_TEST_ORIGIN || "http://localhost:3000");
 async function api(path, { method = "GET", cookie, body } = {}) {
@@ -38,16 +40,17 @@ assert.equal((await originCheck(base.origin)).status, 200);
 assert.equal((await originCheck("https://outside.example")).status, 403);
 const listing = await api("/api/datasets");
 const { datasets } = await listing.json();
-assert.equal(datasets.filter((d) => d.kind === "education").length, 4);
+assert.ok(datasets.every((d) => d.kind === "public"));
 const catalog = datasets.filter((d) => d.kind === "public");
+const expectedDatasets = [...indicators, ...atmosphere, ...eurostat];
 assert.deepEqual(
   catalog.map((d) => d.file).sort(),
-  indicators.map((d) => d.file).sort(),
+  expectedDatasets.map((d) => d.file).sort(),
   "Refresh the public collection with pnpm datasets:import",
 );
 assert.deepEqual(
   new Set(catalog.map((d) => d.category)),
-  new Set(indicators.map((d) => d.category)),
+  new Set(expectedDatasets.map((d) => d.category)),
 );
 assert.ok(
   catalog.every(
@@ -58,7 +61,31 @@ const directory = await api("/datasets");
 assert.equal(directory.status, 200);
 const directoryHtml = await directory.text();
 assert.match(directoryHtml, /Search datasets/);
-assert.match(directoryHtml, /Lower secondary school completion/);
+const rowCount = (html) =>
+  (html.match(/<tbody>([\s\S]*?)<\/tbody>/)?.[1].match(/<tr>/g) ?? []).length;
+assert.equal(rowCount(directoryHtml), 15);
+const lastPage = await api("/datasets?page=" + Math.ceil(catalog.length / 15));
+assert.equal(rowCount(await lastPage.text()), ((catalog.length - 1) % 15) + 1);
+const euroView = await (
+  await api("/api/datasets?file=eurostat-gender-pay-gap.csv&entity=Germany")
+).json();
+assert.equal(euroView.entity, "Germany");
+assert.equal(euroView.entities.length, 27);
+assert.ok(
+  euroView.hasObservationStatus && euroView.rows.some((row) => row.status),
+);
+const hemisphere = await (
+  await api(
+    "/api/datasets?file=nasa-surface-temperature.csv&entity=Southern+Hemisphere",
+  )
+).json();
+assert.equal(hemisphere.entity, "Southern Hemisphere");
+assert.match(hemisphere.dataUrl, /\/SH\.Ts\+dSST\.csv$/);
+assert.ok(hemisphere.rows.some((row) => row.values[0] < 0));
+const methane = await (await api("/api/datasets?file=noaa-methane.csv")).json();
+assert.deepEqual(methane.entities, ["World"]);
+assert.equal(methane.unit, "ppb");
+assert.match(methane.sourceUrl, /noaa\.gov/);
 const inflation = await (
   await api("/api/datasets?file=wb-consumer-price-inflation.csv&entity=Japan")
 ).json();
@@ -81,23 +108,24 @@ assert.match(
   /wb-life-expectancy.csv/,
 );
 assert.ok((await exportFile.text()).includes(point.rawValues[0]));
-const series = await api(
-  "/api/datasets?file=learning_adjusted_years.csv&entity=Nigeria",
+const data = await (
+  await api(
+    "/api/datasets?file=wb-lower-secondary-completion.csv&entity=Nigeria",
+  )
+).json();
+const current = data.rows.at(-1),
+  earlier = data.rows.at(-2);
+assert.ok(current && earlier);
+assert.equal(
+  (await api("/api/datasets?file=unpublished.csv&format=csv")).status,
+  404,
 );
-const data = await series.json();
-assert.equal(data.rows.find((row) => row.year === 2017).values[0], 4.25);
-const missing = await api(
-  "/api/datasets?file=gender_edu_gap.csv&entity=Afghanistan",
-);
-const gender = await missing.json();
-const blank = gender.rows.find((row) => row.values.includes(null));
-assert.ok(blank, "Missing measurements remain null");
 assert.equal((await api("/api/workspaces")).status, 401);
 let path;
 const observation = {
   file: data.file,
   entity: "Nigeria",
-  year: 2018,
+  year: current.year,
   indicator: data.metrics[0],
 };
 try {
@@ -106,12 +134,10 @@ try {
     cookie,
     body: {
       title: "Unavailable observation",
-      activeDataset: gender.file,
+      activeDataset: data.file,
       observation: {
-        file: gender.file,
-        entity: gender.entity,
-        year: blank.year,
-        indicator: gender.metrics[blank.values.indexOf(null)],
+        ...observation,
+        year: data.firstYear - 1,
       },
     },
   });
@@ -134,25 +160,42 @@ try {
   assert.equal((await api(path, { cookie: otherGuest })).status, 404);
   const [evidence] = (await (await api(path + "/notes", { cookie })).json())
     .notes;
-  assert.match(evidence.content, /5\.0383425 years in 2018/);
-  const download = evidence.content.match(/\]\((\/datasets\/[^)]+)\)/)?.[1];
+  assert.ok(
+    evidence.content.includes(current.rawValues[0] + "% in " + current.year),
+  );
+  const download = evidence.content.match(
+    /\]\((\/api\/datasets\?[^)]+)\)/,
+  )?.[1];
   assert.ok(download, "Saved note contains a download link");
   const csv = await api(download);
   assert.equal(csv.status, 200);
-  assert.match(await csv.text(), /Nigeria,NGA,2018,5\.0383425/);
+  assert.ok(
+    (await csv.text()).includes(
+      ["Nigeria", "NGA", current.year, current.rawValues[0]].join(","),
+    ),
+  );
   const prior = await api(path + "/notes", {
     method: "POST",
     cookie,
-    body: { observation: { ...observation, year: 2017 } },
+    body: { observation: { ...observation, year: earlier.year } },
   });
   assert.equal(prior.status, 201);
-  assert.match((await prior.json()).note.content, /4\.25 years in 2017/);
+  assert.ok(
+    (await prior.json()).note.content.includes(
+      earlier.rawValues[0] + "% in " + earlier.year,
+    ),
+  );
   const saved = await api(path + "/notes", {
     method: "POST",
     cookie,
     body: {
       title: "Observed years",
-      content: "Nigeria, 2017: 4.25 learning-adjusted years.",
+      content:
+        "Nigeria, " +
+        earlier.year +
+        " completion rate: " +
+        earlier.rawValues[0] +
+        "%.",
     },
   });
   assert.equal(saved.status, 201);
@@ -185,6 +228,107 @@ try {
       "/api/datasets?file=" + sample.file + "&format=csv",
     ),
   );
+  const datasetsPath = path + "/datasets";
+  assert.equal((await api(datasetsPath, { cookie: otherGuest })).status, 404);
+  const addDataset = (input, who = cookie) =>
+    api(datasetsPath, { method: "POST", cookie: who, body: input });
+  assert.equal((await addDataset({ file: "unpublished.csv" })).status, 404);
+  assert.equal(
+    (await addDataset({ url: "https://example.org/files/iris.csv" })).status,
+    400,
+  );
+  const repeated = await Promise.all([
+    addDataset({ file: methane.file }),
+    addDataset({ file: methane.file }),
+  ]);
+  for (const response of repeated) assert.equal(response.status, 200);
+  const shelf = await (await api(datasetsPath, { cookie })).json();
+  assert.equal(shelf.saved.filter((s) => s.file === methane.file).length, 1);
+  assert.equal(
+    (await (await api(path, { cookie })).json()).workspace.activeDataset,
+    methane.file,
+  );
+  const form = new FormData();
+  form.set(
+    "file",
+    new Blob(["district,books\nNorth,17\nSouth,9\n"], { type: "text/csv" }),
+    "project-reading.csv",
+  );
+  const upload = await fetch(new URL(path + "/upload", base), {
+    method: "POST",
+    headers: { Cookie: cookie },
+    body: form,
+  });
+  assert.equal(upload.status, 201);
+  const table = (await upload.json()).source;
+  assert.deepEqual(table.metadata.table.rows, [
+    ["North", "17"],
+    ["South", "9"],
+  ]);
+  assert.equal(
+    (await addDataset({ sourceId: table.id }, otherGuest)).status,
+    404,
+  );
+  assert.equal(
+    (await api(datasetsPath + "?sourceId=" + table.id, { cookie: otherGuest }))
+      .status,
+    404,
+  );
+  assert.equal(
+    (await (await addDataset({ sourceId: table.id })).json()).workspace
+      .activeDataset,
+    "source:" + table.id,
+  );
+  assert.equal(
+    (
+      await (
+        await api(datasetsPath + "?sourceId=" + table.id, { cookie })
+      ).json()
+    ).source.metadata.table.totalRows,
+    2,
+  );
+  assert.equal((await api("/api/datasets?file=" + table.id)).status, 404);
+  if (process.env.MOXIE_TEST_CHAT === "1") {
+    for (const link of [
+      "https://www.kaggle.com/datasets/uciml/iris",
+      "https://huggingface.co/datasets/stanfordnlp/imdb",
+    ]) {
+      const res = await addDataset({ url: link });
+      assert.equal(res.status, 200);
+      const linked = await res.json();
+      const info = (
+        await (
+          await api(datasetsPath + "?sourceId=" + linked.sourceId, { cookie })
+        ).json()
+      ).source;
+      assert.equal(info.url, link);
+      assert.equal(
+        info.metadata.access,
+        "metadata",
+        "Expected a live publisher response for " + link,
+      );
+      assert.equal(
+        (await (await addDataset({ url: link })).json()).sourceId,
+        linked.sourceId,
+      );
+    }
+  }
+  await addDataset({ sourceId: table.id });
+  assert.equal(
+    (
+      await api(path + "/sources?sourceId=" + table.id, {
+        method: "DELETE",
+        cookie,
+      })
+    ).status,
+    200,
+  );
+  assert.equal(
+    (await (await api(path, { cookie })).json()).workspace.activeDataset,
+    null,
+  );
+  assert.equal((await addDataset({ sourceId: table.id })).status, 404);
+  assert.equal((await addDataset({ file: data.file })).status, 200);
   const unknown = randomUUID();
   for (const ids of [
     Array.from({ length: 11 }, () => randomUUID()),
@@ -209,7 +353,7 @@ try {
   console.log(
     "Passed the " +
       datasets.length +
-      "-dataset catalog, anonymous browsing, public CSV, source precision, missing-data, file limits, ownership and notebook persistence checks.",
+      "-dataset catalog, anonymous browsing, public CSV, source precision, project table uploads, dataset deduplication, file limits, ownership and notebook persistence checks.",
   );
   if (process.env.MOXIE_TEST_CHAT === "1") {
     const form = new FormData();

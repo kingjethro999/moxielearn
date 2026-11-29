@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { workspaceSources } from "@/lib/db/schema";
+import { workspaceSources, workspaces } from "@/lib/db/schema";
 import { ownedWorkspace } from "@/lib/workspaces";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
@@ -110,13 +110,22 @@ export async function DELETE(req: Request, { params }: Params) {
       );
     }
   }
-  await db
-    .delete(workspaceSources)
-    .where(
-      and(
-        eq(workspaceSources.id, sourceId),
-        eq(workspaceSources.workspaceId, id),
+  const catalogFile = source?.metadata.catalogFile;
+  const ref =
+    typeof catalogFile === "string" ? catalogFile : "source:" + sourceId;
+  await db.batch([
+    db
+      .delete(workspaceSources)
+      .where(
+        and(
+          eq(workspaceSources.id, sourceId),
+          eq(workspaceSources.workspaceId, id),
+        ),
       ),
-    );
+    db
+      .update(workspaces)
+      .set({ activeDataset: null, updatedAt: new Date() })
+      .where(and(eq(workspaces.id, id), eq(workspaces.activeDataset, ref))),
+  ]);
   return NextResponse.json({ ok: true });
 }

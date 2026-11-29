@@ -9,6 +9,7 @@ import {
   Plus,
   Trash2,
 } from "lucide-react";
+import { datasetLink } from "@/lib/dataset-links";
 import { Dialog } from "../dialog";
 import { Markdown } from "../markdown";
 import { notify } from "@/components/feedback";
@@ -21,7 +22,13 @@ import {
   useSourceUploads,
 } from "./chat-attachments";
 
-export default function SourcesTab({ workspace }: { workspace: Workspace }) {
+export default function SourcesTab({
+  workspace,
+  onWorkspaceChange,
+}: {
+  workspace: Workspace;
+  onWorkspaceChange: (workspace: Workspace) => void;
+}) {
   const base = "/api/workspaces/" + workspace.id;
   const [rows, setRows] = useState<WorkspaceSource[]>([]),
     [loading, setLoading] = useState(true),
@@ -76,6 +83,20 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
           e.preventDefault();
           if (busy) return;
           void action("url", async () => {
+            if (datasetLink(url.trim())) {
+              const r = await request<{
+                workspace: Workspace;
+                notice?: string;
+              }>(base + "/datasets", "POST", { url: url.trim() });
+              onWorkspaceChange(r.workspace);
+              setUrl("");
+              await load();
+              notify(
+                r.notice || "Dataset added to this project.",
+                r.notice ? "info" : "success",
+              );
+              return;
+            }
             const r = await request<{ source: WorkspaceSource }>(
               base + "/sources",
               "POST",
@@ -87,7 +108,7 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
           });
         }}
       >
-        <label htmlFor="source-url">Read a web page</label>
+        <label htmlFor="source-url">Web page or dataset link</label>
         <div>
           <Link2 size={17} />
           <input
@@ -269,6 +290,12 @@ export default function SourcesTab({ workspace }: { workspace: Workspace }) {
                     "DELETE",
                   );
                   setRows((v) => v.filter((s) => s.id !== remove.id));
+                  if (
+                    workspace.activeDataset === "source:" + remove.id ||
+                    (remove.metadata.catalogFile &&
+                      workspace.activeDataset === remove.metadata.catalogFile)
+                  )
+                    onWorkspaceChange({ ...workspace, activeDataset: null });
                   notify("Source removed from this project.");
                   setRemove(null);
                 })

@@ -1,8 +1,8 @@
 # Moxie Learn
 
-Moxie Learn is a research notebook for the **10alytics Hackathon Education Track**. A student can start with a question about school access, check a value in the supplied data, save it as evidence, discuss it with Moxie and build a study set from the same project. Researchers can keep a thesis brief, methodology and reading notes together.
+Moxie Learn is a research notebook for students. Start with a question, inspect a public dataset or bring your own table. Keep the source, discuss the evidence and turn your findings into study material. Researchers can keep a thesis brief, methodology and reading notes together.
 
-**Moxie Study** opens an assignment, **Moxie Learn** opens a personal learning project and **Moxie R&D** opens a research project. The landing page explains the challenge, compares NotebookLM, Colab and Zotero, and identifies which capabilities are planned. [Product brief](PRODUCT.md) · [Education Track brief and judging criteria](public/datasets/ABOUT.md)
+**Moxie Study** opens an assignment, **Moxie Learn** opens a personal learning project and **Moxie R&D** opens a research project. [Product brief](PRODUCT.md)
 
 ## Run locally
 
@@ -27,53 +27,38 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 
 ## Demo in two minutes
 
-1. On the landing page, scroll to **Who gets the next classroom set?** Hover over or tap the 2018 bar and select **Investigate the 2018 result**. This opens the original observation as a guest.
-2. In the explorer, **Learning-adjusted schooling**, **Nigeria** and **2018** are selected. To change them, open a selector and type part of a name or year. The chart reads 5.04 learning-adjusted years. Open **View source rows** to see the full value of 5.0383425. The CSV records the same value in 2020.
-3. Select **Start a project**, give it a title and create it. Open **Field notes** to find the 2018 observation with its original precision and a link to the CSV. In the **Data explorer**, select **2017** and save the 4.25-year observation for comparison.
-4. In **Conversation**, ask “What can I conclude from the two identical observations, and what would I need to test a shared-textbook pilot?” Expand **Research activity** while the answer streams. It shows which search ran, which pages were read, what reached the answer and whether it was saved. Open a numbered reference and save the reply to field notes.
-5. Generate **Flashcards**, a **Practice quiz** or a **Study guide** in the **Study room**. Try revealing a card, answering a question or downloading Markdown. Return to **My desk** to rename or delete the project.
+1. On the landing page, find **Who gets the next classroom set?** Inspect Nigeria’s latest reported lower secondary completion rates and choose **Explore the completion data**.
+2. Pick a year or country. The tooltip and **View source rows** show the World Bank’s published value. **Start a project** saves your selection and its source in the first field note.
+3. In **Conversation**, ask “How could I compare youth literacy and secondary school completion?” After the reply, use **Add** beside a relevant public dataset. Open **Data explorer** to inspect it. The same dataset is saved in **Source library**.
+4. Under **Data explorer → Add your own dataset**, upload a CSV or TSV, or paste a Kaggle or Hugging Face dataset page. Ask about the active dataset in your next message.
+5. In **Study room**, generate flashcards, a practice quiz or a study guide from your project. Return to **My desk** to rename or delete the project.
 
 Sign in from the same guest browser to keep its projects under your account. Account projects reopen from another browser. **Forgot password?** requests a recovery code through Neon Auth. A guest who clears the access cookie loses access to those projects. Project creation and note saving also work when a model provider is unavailable.
 
 ![Moxie Learn landing page](docs/landing.webp)
 
-## Supplied data and SDG 12
+## Public and project datasets
 
-| Education Track file | What to investigate |
+Open **Browse public datasets** or visit `/datasets`. Browse 15 datasets per page. Search by name or indicator code and combine subject, measurement type and publisher filters. Sort by name, type, subject, publisher, coverage year or number of observations. The URL keeps your filters and page when you share it or return from a dataset. Open a record to see the original definition and download the CSV. For example, `/datasets?file=nasa-surface-temperature.csv` opens the global and hemispheric temperature record.
+
+The November 29, 2026 import contains **100 public datasets across 23 subjects, with 609,288 annual observations**.
+
+| Publisher | Coverage |
 | --- | --- |
-| `basic_edu_share.csv` | Share with some or no formal education, by place and year |
-| `gender_edu_gap.csv` | Female and male enrolment indicators at primary, secondary and tertiary levels |
-| `learning_adjusted_years.csv` | How schooling translates into learning-adjusted years |
-| `out_of_school_children.csv` | Reported male and female counts of people of primary and secondary school age who are out of school |
+| World Bank World Development Indicators | 83 indicators and 601,711 observations across 217 economies. Explore education, youth employment, health, finance, water, energy, conservation and other subjects. Coverage varies by indicator. The November 16 archive supplies the country rows. |
+| Eurostat sustainable development indicators | 12 series and 6,997 annual observations for EU-27 member countries. Topics include material consumption, education, employment, wastewater, emissions and farm income. Chart readings and CSVs retain Eurostat’s observation flags, including estimates, provisional figures and breaks in a time series. |
+| NASA GISS | 438 global and hemispheric January–December temperature anomalies, 1880–2025. Values are relative to the 1951–1980 average. |
+| NOAA Global Monitoring Laboratory | 142 annual global mean concentrations of carbon dioxide (ppm), methane and nitrous oxide (ppb), and sulfur hexafluoride (ppt). The publisher files also report uncertainty. |
 
-Country, indicator and year selectors, the chart, the accessible table and the downloadable CSV use the same bundled observations. Saving a measurement reads the value from the source row on the server. When a question names a country in the active dataset, chat can reference its reported series. Blanks stay missing. Counts need denominators before they can be compared as rates. The files can help an educator choose where to investigate reusable books or sustainability curricula. Measuring the impact of that choice would require a baseline, a follow-up and evidence of which resources learners received. [Datasets](public/datasets)
+Run `pnpm datasets:import` to refresh the catalog. The importer reads the official WDI glossary and data archive, the Eurostat Statistics API, NASA’s annual temperature column and NOAA’s reported annual means. It validates the records, then publishes them in one Neon transaction. A failed import leaves the prior collection available. Only registered public series are available through the directory, download API, and chat suggestions. [World Bank](https://databank.worldbank.org/source/world-development-indicators) · [Eurostat sustainable development indicators](https://ec.europa.eu/eurostat/web/sdi/database) · [NASA GISTEMP](https://data.giss.nasa.gov/gistemp/) · [NOAA atmospheric trends](https://gml.noaa.gov/ccgg/trends/)
 
-## Public dataset library
+Dataset suggestions match the learner’s question and project topic against the available catalog. Selecting **Add** saves the reference and makes the dataset active for the next turn. Projects can keep several datasets and switch between them.
 
-Open **Browse public datasets** on the landing page or visit `/datasets`. Anyone can search by subject or publisher, open a dataset, inspect the country-year chart and download a CSV. Each series has a shareable URL, such as `/datasets?file=wb-lower-secondary-completion.csv`. **Start a project** carries the selected observation and its source into the first field note.
+**Bring your own data.** Project owners can upload CSV and TSV tables up to 20 MiB, view a row preview and discuss a bounded sample with the assistant. The original is available to the owner when object storage is configured. Kaggle and Hugging Face links save the publisher’s public metadata when available. A gated or unreachable publisher can still be kept as a link. Upload a table to work with its observations. Project uploads and links stay outside the public directory.
 
-The collection has **28 datasets**. Four are the supplied Education Track files. The other **24 World Development Indicators** contain **161,751 reported country-year observations across 217 economies**, from the World Bank’s November 16, 2026 release. Coverage varies by series. Regional aggregates are excluded.
+For an SDG 12 classroom project, completion or youth literacy rates can help identify where to investigate reusable books. Evaluating whether books improved learning also requires local distribution, use and outcome records.
 
-| Subject | Available World Bank series |
-| --- | --- |
-| Education | Public spending on education, lower secondary completion, adult literacy |
-| Employment | Unemployment, youth outside work, education or training |
-| Research | R&D spending as a share of GDP, researchers per million people |
-| Technology | Internet use, fixed broadband subscriptions |
-| Health | Life expectancy, measles immunization, out-of-pocket health spending |
-| Economy | Real GDP per capita, consumer price inflation |
-| Energy | Access to electricity, renewable share of final energy use |
-| Water | Basic drinking water, freshwater stress |
-| Environment | Forest cover |
-| Air quality | Population exposure to PM2.5 |
-| Agriculture | Cereal yield |
-| Demography | Urban population share |
-| Industry | Manufacturing share of GDP |
-| Transport | Air passengers carried by registered airlines |
-
-The importer reads each official DataBank glossary page and the WDI bulk archive. Neon stores the reported values alongside the definition, originating organization, published unit, license, and retrieval date. Select **How this indicator is measured** for those details. Charts, CSV downloads and saved notes all read the same snapshot. Run `pnpm datasets:import` to refresh the series in one transaction. A failed retrieval leaves the previous release available. [World Development Indicators](https://databank.worldbank.org/source/world-development-indicators) · [Indicator registry](lib/public-indicators.json)
-
-![Dataset explorer with a country-year reading](docs/education-explorer.webp)
+![Explorer showing a public education indicator](docs/education-explorer.webp)
 
 ## Asking a question with files
 
@@ -134,7 +119,7 @@ pnpm build
 pnpm test:smoke
 ```
 
-The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
+The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, project dataset ownership, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
 
 Run `periderm scan --local` from the project root to review reliability, accessibility and deployment concerns. It writes its findings to `.periderm/last-report.md`. Check reported fetch failures at their call sites, where the reader and model fallback logic lives. Public policies describe how the MVP handles notebook data and copyright requests. [Privacy](app/privacy/page.tsx) · [Terms](app/terms/page.tsx)
 

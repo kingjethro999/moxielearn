@@ -1,0 +1,176 @@
+[
+  {
+    "file": "eurostat-circular-material-use.csv",
+    "indicator": "sdg_12_41",
+    "title": "Circular material use",
+    "category": "Environment",
+    "unit": "%",
+    "question": "What share of material use comes from recycled material?",
+    "description": "Compare recycled materials returned to the economy as a share of total material use.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-material-footprint.csv",
+    "indicator": "sdg_12_21",
+    "title": "Material footprint per person",
+    "category": "Environment",
+    "unit": "tonnes per person",
+    "question": "How much raw material does consumption require per resident?",
+    "description": "Compare raw material consumption across all material categories in tonnes per person.",
+    "filters": {
+      "freq": "A",
+      "indic_env": "RMC",
+      "material": "TOTAL",
+      "unit": "T_HAB"
+    }
+  },
+  {
+    "file": "eurostat-early-school-leavers.csv",
+    "indicator": "sdg_04_10",
+    "title": "Early leavers from education and training",
+    "category": "Education",
+    "unit": "%",
+    "question": "Where are fewer young adults leaving education early?",
+    "description": "Study 18–24-year-olds with at most lower secondary education who are outside education and training, across all sexes.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC",
+      "wstatus": "POP",
+      "age": "Y18-24",
+      "sex": "T"
+    }
+  },
+  {
+    "file": "eurostat-tertiary-attainment.csv",
+    "indicator": "sdg_04_20",
+    "title": "Tertiary attainment at ages 25–34",
+    "category": "Education",
+    "unit": "%",
+    "question": "How many young adults have completed tertiary education?",
+    "description": "Compare attainment at ISCED levels 5–8 among all people aged 25–34.",
+    "filters": {
+      "freq": "A",
+      "sex": "T",
+      "age": "Y25-34",
+      "unit": "PC",
+      "isced11": "ED5-8"
+    }
+  },
+  {
+    "file": "eurostat-employment-rate.csv",
+    "indicator": "sdg_08_30",
+    "title": "Employment at ages 20–64",
+    "category": "Employment",
+    "unit": "%",
+    "question": "How has employment changed for working-age residents?",
+    "description": "Follow the share of the resident population aged 20–64 in employment, across all sexes.",
+    "filters": {
+      "freq": "A",
+      "indic_em": "EMP_LFS",
+      "sex": "T",
+      "age": "Y20-64",
+      "unit": "PC_POP"
+    }
+  },
+  {
+    "file": "eurostat-renewable-energy.csv",
+    "indicator": "sdg_07_40",
+    "title": "Renewables in final energy consumption",
+    "category": "Energy",
+    "unit": "%",
+    "question": "How much final energy consumption comes from renewable sources?",
+    "description": "Track renewables across all sectors as a share of gross final energy consumption.",
+    "filters": {
+      "freq": "A",
+      "nrg_bal": "REN",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-net-greenhouse-emissions.csv",
+    "indicator": "sdg_13_10",
+    "title": "Net greenhouse gas emissions per person",
+    "category": "Climate",
+    "unit": "tonnes CO₂e per person",
+    "question": "How do domestic net greenhouse gas emissions compare per resident?",
+    "description": "Compare domestic emissions including land use, land-use change and forestry, excluding memo items.",
+    "filters": {
+      "freq": "A",
+      "src_crf": "TOTXMEMO",
+      "unit": "T_HAB"
+    }
+  },
+  {
+    "file": "eurostat-research-expenditure.csv",
+    "indicator": "sdg_09_10",
+    "title": "R&D expenditure across sectors",
+    "category": "Research",
+    "unit": "% of GDP",
+    "question": "How much of GDP supports domestic research and development?",
+    "description": "Compare gross domestic research and development spending across all performing sectors.",
+    "filters": {
+      "freq": "A",
+      "sectperf": "TOTAL",
+      "unit": "PC_GDP"
+    }
+  },
+  {
+    "file": "eurostat-wastewater-treatment.csv",
+    "indicator": "sdg_06_20",
+    "title": "Secondary wastewater treatment coverage",
+    "category": "Water",
+    "unit": "%",
+    "question": "How many residents are connected to secondary wastewater treatment?",
+    "description": "Compare the share of the population connected to at least secondary wastewater treatment.",
+    "filters": {
+      "freq": "A",
+      "ww_tp": "WWT_GE2",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-poverty-exclusion.csv",
+    "indicator": "sdg_01_10",
+    "title": "Risk of poverty or social exclusion",
+    "category": "Inequality",
+    "unit": "%",
+    "question": "Where has the risk of poverty or social exclusion changed?",
+    "description": "Track the share of people of all ages at risk of poverty or social exclusion.",
+    "filters": {
+      "freq": "A",
+      "age": "TOTAL",
+      "unit": "PC"
+    }
+  },
+  {
+    "file": "eurostat-gender-pay-gap.csv",
+    "indicator": "sdg_05_20",
+    "title": "Unadjusted gender pay gap",
+    "category": "Employment",
+    "unit": "%",
+    "question": "How does the hourly earnings gap vary across countries?",
+    "description": "Compare average gross hourly earnings of women and men in industry, construction and services excluding public administration, defence and compulsory social security.",
+    "filters": {
+      "freq": "A",
+      "unit": "PC",
+      "nace_r2": "B-S_X_O"
+    }
+  },
+  {
+    "file": "eurostat-farm-income.csv",
+    "indicator": "sdg_02_20",
+    "title": "Real farm income per annual work unit",
+    "category": "Agriculture",
+    "unit": "index (2020 = 100)",
+    "question": "How has agricultural income per unit of labour changed since 2020?",
+    "description": "Track real factor income in agriculture per annual work unit at chain-linked volumes, indexed to 2020.",
+    "filters": {
+      "freq": "A",
+      "indic_agr": "RFI_AWU_CLV",
+      "unit": "CLV_I20"
+    }
+  }
+]

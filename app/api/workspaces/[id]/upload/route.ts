@@ -8,6 +8,7 @@ import {
   sourceFileFormat,
 } from "@/lib/source-files";
 import { ownedWorkspace } from "@/lib/workspaces";
+import { summarizeTable } from "@/lib/tabular-file";
 import { putObject, removeObject } from "@/lib/storage";
 
 type Source = typeof workspaceSources.$inferSelect;
@@ -91,15 +92,33 @@ export async function POST(
     if (previous) return replay(previous);
   }
 
+  let table: ReturnType<typeof summarizeTable> | undefined;
+  if (format.kind === "csv") {
+    try {
+      table = summarizeTable(
+        bytes.toString("utf8"),
+        format.mime === "text/tab-separated-values",
+      );
+    } catch {
+      return Response.json(
+        {
+          error:
+            "Choose a CSV or TSV with a header and at least one well-formed data row.",
+        },
+        { status: 400 },
+      );
+    }
+  }
   const extracted = form.get("content");
   const text = typeof extracted === "string" ? extracted : "";
   const content =
-    format.kind === "image" || format.kind === "audio"
+    table?.content ??
+    (format.kind === "image" || format.kind === "audio"
       ? ""
       : (text || (format.kind === "note" ? bytes.toString("utf8") : "")).slice(
           0,
           MAX_SOURCE_TEXT,
-        );
+        ));
   // Concurrent attempts own different objects. Only the winning row keeps its object.
   const key =
     "workspaces/" +
@@ -137,6 +156,7 @@ export async function POST(
           size: file.size,
           fileName: file.name,
           sha256: digest,
+          ...(table ? { table: table.preview } : {}),
         },
       })
       .onConflictDoNothing({ target: workspaceSources.id })

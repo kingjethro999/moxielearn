@@ -25,7 +25,7 @@ Category: ${ws.category}
 Topic: ${ws.topic || "(not specified)"}
 Description / initial idea: ${ws.description || "(not specified)"}
 
-Attached dataset evidence: ${await datasetEvidence(ws.activeDataset, [ws.title, ws.description, ws.topic].join("\n"))}
+Attached dataset evidence: ${await datasetEvidence(ws.activeDataset, [ws.title, ws.description, ws.topic].join("\n"), ws.id)}
 
 Respond with ONLY a JSON object (no markdown fences) with this exact shape:
 {

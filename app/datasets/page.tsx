@@ -8,6 +8,7 @@ import { Explorer } from "@/components/explorer";
 import { ListSkeleton } from "@/components/skeletons";
 import { collectionFor } from "@/lib/collections";
 import { listDatasets } from "@/lib/datasets";
+import { measurementType } from "@/lib/dataset-directory";
 import "./library.css";
 
 export const metadata = {
@@ -16,16 +17,19 @@ export const metadata = {
     "Explore published observations by place and year, read the sources and download data for your research.",
 };
 
-type Query = Promise<{ file?: string | string[] }>;
+type Query = Promise<Record<string, string | string[] | undefined>>;
 
 async function Collection({ query }: { query: Query }) {
-  const { file } = await query;
+  const { file, ...filters } = await query;
   const item = typeof file === "string" ? collectionFor(file) : undefined;
   if (file !== undefined && !item) notFound();
   if (item) {
     return (
       <>
-        <Link className="library-back" href="/datasets">
+        <Link
+          className="library-back"
+          href={{ pathname: "/datasets", query: filters }}
+        >
           <ArrowLeft size={15} /> All datasets
         </Link>
         <Explorer key={item.file} file={item.file} publicView />
@@ -39,9 +43,9 @@ async function Collection({ query }: { query: Query }) {
         Public <em>datasets.</em>
       </h1>
       <p className="library-intro">
-        Follow a topic from the original measurement to your notebook. Explore
-        World Bank indicators, NASA temperature records and NOAA atmospheric
-        concentrations.
+        Explore World Bank and Eurostat indicators, NASA temperature records and
+        NOAA atmospheric measurements. Each dataset includes the publisher’s
+        definition, a chart and a downloadable CSV.
       </p>
       {warning && <p role="status">{warning}</p>}
       <DatasetDirectory
@@ -49,6 +53,7 @@ async function Collection({ query }: { query: Query }) {
           file: d.file,
           title: d.title,
           category: d.category,
+          type: measurementType(d.unit),
           publisher: d.publisher,
           organization: d.sourceOrganization ?? "",
           indicator: d.indicator,

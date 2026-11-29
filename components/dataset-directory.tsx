@@ -1,81 +1,151 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { Download, Search } from "lucide-react";
+import { useSearchParams } from "next/navigation";
+import { ChevronLeft, ChevronRight, Download, Search } from "lucide-react";
 import { collectionUrl } from "@/lib/collections";
+import {
+  directoryPage,
+  sortOptions,
+  type DirectoryEntry,
+} from "@/lib/dataset-directory";
 import { notify } from "./feedback";
 import { SearchSelect } from "./search-select";
 
-type DatasetEntry = {
-  file: string;
-  title: string;
-  category: string;
-  publisher: string;
-  organization: string;
-  indicator: string;
-  firstYear: number;
-  lastYear: number;
-  rows: number;
-};
 const count = new Intl.NumberFormat("en");
+function facetOptions(label: string, names: string[]) {
+  return [
+    { value: "", label },
+    ...names.map((name) => ({ value: name, label: name })),
+  ];
+}
+function directoryUrl(params: URLSearchParams) {
+  const query = params.toString();
+  return query ? "/datasets?" + query : "/datasets";
+}
 
-export function DatasetDirectory({ items }: { items: DatasetEntry[] }) {
-  const [query, setQuery] = useState("");
-  const [subject, setSubject] = useState("");
-  const subjects = [...new Set(items.map((item) => item.category))].sort();
-  const terms = query.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
-  const visible = items.filter((d) => {
-    if (subject && d.category !== subject) return false;
-    const fields = [
-      d.title,
-      d.category,
-      d.publisher,
-      d.organization,
-      d.indicator,
-    ]
-      .join(" ")
-      .toLocaleLowerCase();
-    return terms.every((term) => fields.includes(term));
-  });
+export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
+  const params = useSearchParams();
+  const view = directoryPage(items, params);
+  const input = useRef<HTMLInputElement>(null);
+  const resultHeader = useRef<HTMLDivElement>(null);
+  const filtered = Boolean(
+    view.query.trim() || view.subject || view.type || view.publisher,
+  );
+  const rawPage = params.get("page");
+  const canonicalPage = view.page === 1 ? null : String(view.page);
+
+  useEffect(() => {
+    // Back, Forward and clearing a filter also update the search field.
+    const current = new URLSearchParams(window.location.search);
+    if (input.current) input.current.value = current.get("q") ?? "";
+  }, [view.query]);
+
+  useEffect(() => {
+    if (rawPage === null || rawPage === canonicalPage) return;
+    const current = new URLSearchParams(window.location.search);
+    if (current.toString() !== params.toString()) return;
+    if (canonicalPage) current.set("page", canonicalPage);
+    else current.delete("page");
+    window.history.replaceState(null, "", directoryUrl(current));
+  }, [rawPage, canonicalPage, params]);
+
+  function update(changes: Record<string, string>, replace = false) {
+    const current = new URLSearchParams(window.location.search);
+    current.delete("page");
+    for (const [key, value] of Object.entries(changes)) {
+      if (
+        value &&
+        !(key === "sort" && value === "name-asc") &&
+        !(key === "page" && value === "1")
+      ) {
+        current.set(key, value);
+      } else current.delete(key);
+    }
+    const url = directoryUrl(current);
+    if (replace) window.history.replaceState(null, "", url);
+    else window.history.pushState(null, "", url);
+  }
+  function goToPage(page: number) {
+    if (page === view.page) return;
+    update({ page: String(page) });
+    resultHeader.current?.focus({ preventScroll: true });
+    resultHeader.current?.scrollIntoView({ block: "start" });
+  }
+  function clearFilters() {
+    update({ q: "", subject: "", type: "", publisher: "" });
+    input.current?.focus();
+  }
+
   return (
     <section className="dataset-directory" aria-label="Dataset catalog">
       <div className="library-tools">
-        <label className="library-search">
-          <Search size={17} aria-hidden />
-          <input
-            type="search"
-            aria-label="Search datasets"
-            placeholder="Search datasets, publishers or codes"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-          />
+        <label className="library-search-field">
+          <span>Search datasets</span>
+          <span className="library-search">
+            <Search size={17} aria-hidden />
+            <input
+              ref={input}
+              type="search"
+              aria-label="Search datasets"
+              placeholder="Name, topic or indicator code"
+              defaultValue={view.query}
+              onChange={(event) => update({ q: event.target.value }, true)}
+            />
+          </span>
         </label>
         <SearchSelect
-          className="library-subject"
           label="Subject"
-          value={subject}
-          options={[
-            { value: "", label: "All subjects" },
-            ...subjects.map((name) => ({ value: name, label: name })),
-          ]}
-          onChange={setSubject}
+          value={view.subject}
+          options={facetOptions("All subjects", view.subjects)}
+          onChange={(subject) => update({ subject })}
         />
-        <output aria-live="polite">
-          {terms.length || subject
-            ? visible.length + " of " + items.length
-            : items.length}{" "}
-          datasets
-        </output>
+        <SearchSelect
+          label="Type"
+          value={view.type}
+          options={facetOptions("All types", view.types)}
+          onChange={(type) => update({ type })}
+        />
+        <SearchSelect
+          label="Publisher"
+          value={view.publisher}
+          options={facetOptions("All publishers", view.publishers)}
+          onChange={(publisher) => update({ publisher })}
+        />
       </div>
-      {visible.length ? (
+      <div className="library-result-header" ref={resultHeader} tabIndex={-1}>
+        <div className="library-count">
+          <output aria-live="polite" aria-atomic="true">
+            {view.total
+              ? `${view.offset + 1}–${view.offset + view.rows.length} of ${count.format(view.total)} ${view.total === 1 ? "dataset" : "datasets"}`
+              : "0 datasets"}
+          </output>
+          {filtered && (
+            <button type="button" className="link" onClick={clearFilters}>
+              Clear filters
+            </button>
+          )}
+        </div>
+        <SearchSelect
+          className="library-sort"
+          label="Sort by"
+          value={view.sort}
+          options={sortOptions}
+          onChange={(sort) => update({ sort })}
+        />
+      </div>
+      {view.total ? (
         <table>
           <caption className="sr-only">
-            Available datasets, coverage and CSV downloads
+            Public datasets, measurement types, coverage and CSV downloads
           </caption>
           <thead>
             <tr>
               <th scope="col">Dataset</th>
+              <th scope="col" className="library-type">
+                Type
+              </th>
               <th scope="col">Coverage</th>
               <th scope="col" className="library-rows">
                 Rows
@@ -86,52 +156,77 @@ export function DatasetDirectory({ items }: { items: DatasetEntry[] }) {
             </tr>
           </thead>
           <tbody>
-            {visible.map((d) => (
-              <tr key={d.file}>
-                <th scope="row">
-                  <Link
-                    href={{ pathname: "/datasets", query: { file: d.file } }}
-                  >
-                    {d.title}
-                  </Link>
-                  <small>
-                    {d.category} · {d.publisher}
-                  </small>
-                </th>
-                <td>
-                  {d.firstYear}–{d.lastYear}
-                </td>
-                <td className="library-rows">{count.format(d.rows)}</td>
-                <td>
-                  <a
-                    className="library-download"
-                    href={collectionUrl(d.file)}
-                    download
-                    aria-label={"Download " + d.title + " CSV"}
-                    onClick={() => notify("CSV download requested.", "info")}
-                  >
-                    <Download size={15} aria-hidden />
-                    <span>CSV</span>
-                  </a>
-                </td>
-              </tr>
-            ))}
+            {view.rows.map((d) => {
+              const detail = new URLSearchParams(params);
+              detail.set("file", d.file);
+              return (
+                <tr key={d.file}>
+                  <th scope="row">
+                    <Link href={directoryUrl(detail)}>{d.title}</Link>
+                    <small>
+                      {d.category} · {d.publisher}
+                    </small>
+                  </th>
+                  <td className="library-type">{d.type}</td>
+                  <td>
+                    {d.firstYear}–{d.lastYear}
+                  </td>
+                  <td className="library-rows">{count.format(d.rows)}</td>
+                  <td>
+                    <a
+                      className="library-download"
+                      href={collectionUrl(d.file)}
+                      download
+                      aria-label={"Download " + d.title + " CSV"}
+                      onClick={() => notify("CSV download requested.", "info")}
+                    >
+                      <Download size={15} aria-hidden />
+                      <span>CSV</span>
+                    </a>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       ) : (
         <p className="library-empty">
-          No datasets match your search.{" "}
+          {items.length
+            ? "No datasets match these filters. Try a broader search or clear the filters."
+            : "The public catalog is currently unavailable."}
+        </p>
+      )}
+      {view.pages > 1 && (
+        <nav className="library-pagination" aria-label="Dataset pages">
           <button
             type="button"
-            className="link"
-            onClick={() => {
-              setQuery("");
-              setSubject("");
-            }}
+            className="small-action"
+            aria-label="Previous page"
+            disabled={view.page === 1}
+            onClick={() => goToPage(view.page - 1)}
           >
-            {subject ? "Clear filters" : "Clear search"}
+            <ChevronLeft size={16} aria-hidden /> Previous
           </button>
-        </p>
+          <SearchSelect
+            className="library-page-jump"
+            label="Page"
+            value={String(view.page)}
+            options={Array.from({ length: view.pages }, (_, i) => ({
+              value: String(i + 1),
+              label: `Page ${i + 1} of ${view.pages}`,
+            }))}
+            onChange={(value) => goToPage(Number(value))}
+          />
+          <button
+            type="button"
+            className="small-action"
+            aria-label="Next page"
+            disabled={view.page === view.pages}
+            onClick={() => goToPage(view.page + 1)}
+          >
+            Next <ChevronRight size={16} aria-hidden />
+          </button>
+        </nav>
       )}
     </section>
   );

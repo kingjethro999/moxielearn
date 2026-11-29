@@ -1,0 +1,133 @@
+.dataset-matches {
+  margin: 22px 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.dataset-matches h3,
+.bring-data summary,
+.data-empty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dataset-matches h3 {
+  font: 600 14px/1.45 var(--sans, inherit);
+  color: var(--ink);
+}
+.dataset-matches h3 svg {
+  color: var(--brand);
+  flex: none;
+}
+.dataset-matches ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+.dataset-matches li,
+.dataset-import {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 9px 0;
+}
+.dataset-matches li + li {
+  border-top: 1px solid var(--line);
+}
+.dataset-matches li > div {
+  min-width: 0;
+}
+.dataset-matches li a {
+  font-size: 14px;
+  font-weight: 550;
+  text-underline-offset: 3px;
+}
+.dataset-matches li a:hover {
+  text-decoration: underline;
+}
+.dataset-matches li small,
+.bring-data small {
+  display: block;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.dataset-matches button {
+  flex: none;
+  min-height: 36px;
+}
+.dataset-matches button:active:not(:disabled),
+.bring-data summary:active {
+  background: var(--subtle);
+}
+.project-data-tools {
+  max-width: 700px;
+  margin: 12px 0 24px;
+}
+.project-data-tools .dataset-choice {
+  max-width: none;
+  margin-bottom: 10px;
+}
+.bring-data {
+  border-block: 1px solid var(--line);
+}
+.bring-data summary {
+  padding: 12px 0;
+  cursor: pointer;
+  color: var(--brand);
+  font-weight: 550;
+  width: fit-content;
+}
+.bring-data summary::-webkit-details-marker {
+  display: none;
+}
+.bring-data[open] summary svg {
+  transform: rotate(45deg);
+}
+.bring-data .source-form {
+  margin: 8px 0 16px;
+}
+.dataset-import p {
+  margin: 3px 0;
+  font-size: 13px;
+  color: var(--secondary);
+}
+.custom-dataset h2 {
+  overflow-wrap: anywhere;
+  font: 400 clamp(1.6rem, 3.5vw, 2.4rem)/1.2 var(--display);
+}
+.custom-dataset > p {
+  margin: 5px 0 12px;
+  color: var(--secondary);
+}
+.custom-dataset .source-reading {
+  overflow-wrap: anywhere;
+}
+.dataset-table-scroll {
+  max-width: 100%;
+  overflow: auto;
+  margin: 12px 0;
+}
+.dataset-table-scroll table {
+  border-collapse: collapse;
+  min-width: 100%;
+  font-size: 14px;
+}
+.dataset-table-scroll :is(td, th) {
+  padding: 6px 12px;
+  text-align: left;
+  border-block-end: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  max-width: 32ch;
+}
+.dataset-table-scroll caption {
+  text-align: left;
+  color: var(--secondary);
+  font-size: 12px;
+  padding: 6px 0;
+}
+@media (max-width: 480px) {
+  .dataset-import {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+}

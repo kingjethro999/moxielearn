@@ -637,5 +637,113 @@
     "unit": "km²",
     "question": "How much surface area does each economy cover?",
     "description": "Compare total surface area including inland waters."
+  },
+  {
+    "file": "wb-real-gdp-growth.csv",
+    "indicator": "NY.GDP.MKTP.KD.ZG",
+    "title": "Real GDP growth",
+    "category": "Economy",
+    "unit": "%",
+    "question": "How quickly did the economy grow after adjusting for price changes?",
+    "description": "Compare annual percentage changes in GDP at constant prices."
+  },
+  {
+    "file": "wb-imports-share-gdp.csv",
+    "indicator": "NE.IMP.GNFS.ZS",
+    "title": "Imports of goods and services",
+    "category": "Trade",
+    "unit": "% of GDP",
+    "question": "How large are imports relative to the domestic economy?",
+    "description": "Compare spending on goods and services from abroad as a share of GDP."
+  },
+  {
+    "file": "wb-consumer-price-index.csv",
+    "indicator": "FP.CPI.TOTL",
+    "title": "Consumer price index",
+    "category": "Economy",
+    "unit": "index (2010 = 100)",
+    "question": "How far have consumer prices moved from their 2010 level?",
+    "description": "Follow the indexed cost of a basket of consumer goods and services."
+  },
+  {
+    "file": "wb-rural-population-share.csv",
+    "indicator": "SP.RUR.TOTL.ZS",
+    "title": "Rural population share",
+    "category": "Demography",
+    "unit": "%",
+    "question": "Which economies have a growing share of rural residents?",
+    "description": "Compare the share of people living in rural areas under national definitions."
+  },
+  {
+    "file": "wb-children-population-share.csv",
+    "indicator": "SP.POP.0014.TO.ZS",
+    "title": "Population under age 15",
+    "category": "Demography",
+    "unit": "%",
+    "question": "How much of the population is younger than 15?",
+    "description": "Trace the population aged 0–14 as a percentage of all residents."
+  },
+  {
+    "file": "wb-age-dependency-ratio.csv",
+    "indicator": "SP.POP.DPND",
+    "title": "Age dependency ratio",
+    "category": "Demography",
+    "unit": "dependants per 100 working-age people",
+    "question": "How does the age structure vary across economies?",
+    "description": "Compare the number of people under 15 or over 64 per 100 people aged 15–64."
+  },
+  {
+    "file": "wb-maternal-mortality.csv",
+    "indicator": "SH.STA.MMRT",
+    "title": "Maternal mortality ratio",
+    "category": "Health",
+    "unit": "deaths per 100,000 live births",
+    "question": "How has maternal mortality changed over time?",
+    "description": "Compare modeled estimates of maternal deaths per 100,000 live births."
+  },
+  {
+    "file": "wb-dpt-immunization.csv",
+    "indicator": "SH.IMM.IDPT",
+    "title": "Childhood DPT immunization",
+    "category": "Health",
+    "unit": "%",
+    "question": "What proportion of infants have received three doses of DPT vaccine?",
+    "description": "Compare diphtheria, pertussis and tetanus immunization coverage among children aged 12–23 months."
+  },
+  {
+    "file": "wb-nurses-midwives.csv",
+    "indicator": "SH.MED.NUMW.P3",
+    "title": "Nurses and midwives",
+    "category": "Health",
+    "unit": "per 1,000 people",
+    "question": "How many nurses and midwives serve each population?",
+    "description": "Compare the reported nursing and midwifery workforce per 1,000 people."
+  },
+  {
+    "file": "wb-skilled-birth-attendance.csv",
+    "indicator": "SH.STA.BRTC.ZS",
+    "title": "Births attended by skilled staff",
+    "category": "Health",
+    "unit": "%",
+    "question": "How widely is skilled care available at birth?",
+    "description": "Track the proportion of live births attended by skilled health personnel."
+  },
+  {
+    "file": "wb-agricultural-land.csv",
+    "indicator": "AG.LND.AGRI.ZS",
+    "title": "Agricultural land share",
+    "category": "Agriculture",
+    "unit": "%",
+    "question": "How much land is used for crops and pasture?",
+    "description": "Compare agricultural land as a percentage of total land area."
+  },
+  {
+    "file": "wb-hydroelectricity.csv",
+    "indicator": "EG.ELC.HYRO.ZS",
+    "title": "Hydroelectricity production share",
+    "category": "Energy",
+    "unit": "%",
+    "question": "How much electricity comes from hydropower?",
+    "description": "Compare hydroelectric generation as a share of total electricity production."
   }
 ]

@@ -6,6 +6,7 @@ import { Client } from "@neondatabase/serverless";
 import { ensureReliableNodeNetworking } from "../lib/network.ts";
 import indicators from "../lib/public-indicators.json" with { type: "json" };
 import atmosphere from "../lib/atmosphere-datasets.json" with { type: "json" };
+import eurostat from "../lib/eurostat-datasets.json" with { type: "json" };
 
 async function fetchCollection(filename, catalog) {
   const script = fileURLToPath(new URL(filename, import.meta.url));
@@ -31,11 +32,12 @@ async function refresh() {
   ensureReliableNodeNetworking();
   const retrievedAt = new Date().toISOString();
   console.log(
-    "Reading the World Bank glossary and archive, NASA GISTEMP and NOAA annual means…",
+    "Reading World Bank, Eurostat, NASA GISTEMP and NOAA annual series…",
   );
   const batches = await Promise.all([
     fetchCollection("import-world-bank.py", indicators),
     fetchCollection("import-atmosphere.py", atmosphere),
+    fetchCollection("import-eurostat.py", eurostat),
   ]);
   const snapshots = batches.flat();
   const changed = new Set();

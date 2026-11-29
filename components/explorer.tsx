@@ -24,10 +24,12 @@ type Slice = {
   entities: string[];
   entity: string;
   metrics: string[];
+  hasObservationStatus?: boolean;
   rows: {
     year: number;
     values: (number | null)[];
     rawValues?: (string | null)[];
+    status?: string;
   }[];
   total: number;
   sourceUrl: string;
@@ -90,7 +92,14 @@ export function Explorer({
     const value = row.values[metric];
     return value == null
       ? []
-      : [{ year: row.year, value, raw: row.rawValues?.[metric] ?? undefined }];
+      : [
+          {
+            year: row.year,
+            value,
+            raw: row.rawValues?.[metric] ?? undefined,
+            status: row.status,
+          },
+        ];
   });
   const selected = points.find((p) => p.year === year) ?? points.at(-1);
   const label = data?.metrics[metric] ?? "";
@@ -146,7 +155,10 @@ export function Explorer({
                   ? data.entities.length === 1
                     ? "Global series"
                     : data.entities.length + " regions"
-                  : data.entities.length + " economies"}{" "}
+                  : data.entities.length +
+                    (item.geography === "country"
+                      ? " countries"
+                      : " economies")}{" "}
                 · {data.firstYear}–{data.lastYear}
               </span>
               {data.retrievedAt && (
@@ -258,6 +270,8 @@ export function Explorer({
                     <strong>
                       {measurement(selected.value, item.unit)}
                     </strong> in {selected.year} for “{label}”.
+                    {selected.status &&
+                      " Publisher status: " + selected.status + "."}
                   </p>
                 </div>
               </>
@@ -279,6 +293,7 @@ export function Explorer({
                   <tr>
                     <th>Year</th>
                     <th>{item.unit}</th>
+                    {data.hasObservationStatus && <th>Publisher status</th>}
                   </tr>
                 </thead>
                 <tbody>
@@ -296,6 +311,9 @@ export function Explorer({
                           : (row.rawValues?.[metric] ??
                             exact.format(row.values[metric]))}
                       </td>
+                      {data.hasObservationStatus && (
+                        <td>{row.status ?? "—"}</td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

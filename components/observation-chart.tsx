@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 
-type Point = { year: number; value: number; raw?: string };
+type Point = { year: number; value: number; raw?: string; status?: string };
 const display = new Intl.NumberFormat("en", { maximumFractionDigits: 2 });
 const precision = new Intl.NumberFormat("en", { maximumSignificantDigits: 18 });
 export function measurement(
@@ -184,6 +184,7 @@ export function ObservationChart({
           </small>
           <strong>{measurement(active.value, unit, true, active.raw)}</strong>
           <span>{metric}</span>
+          {active.status && <span>{active.status}</span>}
         </div>
       )}
       {!horizontal && (

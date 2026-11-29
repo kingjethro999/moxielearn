@@ -56,45 +56,6 @@ async function readText(file: File, signal: AbortSignal) {
       await task.destroy().catch(() => {});
     }
   }
-  if (kind === "csv") {
-    const Papa = (await import("papaparse")).default;
-    signal.throwIfAborted();
-    return new Promise<string>((resolve, reject) => {
-      let count = 0;
-      let fields: string[] = [];
-      const sample: Record<string, string>[] = [];
-      Papa.parse<Record<string, string>>(file, {
-        header: true,
-        skipEmptyLines: "greedy",
-        chunk(result, parser) {
-          if (signal.aborted) {
-            reject(signal.reason);
-            parser.abort();
-            return;
-          }
-          fields = result.meta.fields ?? fields;
-          count += result.data.length;
-          sample.push(...result.data.slice(0, 200 - sample.length));
-        },
-        complete() {
-          resolve(
-            [
-              count + " rows",
-              "Columns: " + fields.join(", "),
-              JSON.stringify(sample),
-            ]
-              .join("\n")
-              .slice(0, MAX_SOURCE_TEXT),
-          );
-        },
-        error() {
-          reject(
-            Error("Couldn’t read this table. Try saving it as CSV or TSV."),
-          );
-        },
-      });
-    });
-  }
   if (kind === "note")
     return (await file.slice(0, MAX_SOURCE_TEXT * 4).text()).slice(
       0,

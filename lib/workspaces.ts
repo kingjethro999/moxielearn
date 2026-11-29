@@ -1,6 +1,8 @@
 import "server-only";
 import { and, eq } from "drizzle-orm";
 import { db, workspaces } from "@/lib/db";
+import { collectionFor } from "./collections";
+import { projectSourceId } from "./project-dataset-ref";
 import { identity, type Identity } from "@/lib/session";
 
 export async function ownedWorkspace(id: string, resolved?: Identity | null) {
@@ -11,6 +13,12 @@ export async function ownedWorkspace(id: string, resolved?: Identity | null) {
     .select()
     .from(workspaces)
     .where(and(eq(workspaces.id, id), eq(workspaces.ownerId, viewer.owner)));
+  if (
+    row &&
+    !collectionFor(row.activeDataset) &&
+    !projectSourceId(row.activeDataset)
+  )
+    row.activeDataset = null;
   return row ?? null;
 }
 
@@ -33,7 +41,10 @@ export function publicWorkspace(row: typeof workspaces.$inferSelect) {
     description,
     topic,
     outline,
-    activeDataset,
+    activeDataset:
+      collectionFor(activeDataset) || projectSourceId(activeDataset)
+        ? activeDataset
+        : null,
     createdAt,
     updatedAt,
   };

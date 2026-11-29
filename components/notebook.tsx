@@ -15,13 +15,10 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
 } from "lucide-react";
-import { collections, collectionFor } from "@/lib/collections";
 import { request, message } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
-import { Explorer } from "./explorer";
-import { SearchSelect } from "./search-select";
+import { ProjectData } from "./workspace/project-data";
 import { DeskSkeleton } from "./skeletons";
-import { notify } from "./feedback";
 import ChatTab from "./workspace/chat";
 import SourcesTab from "./workspace/sources";
 import NotesTab from "./workspace/notes";
@@ -48,9 +45,7 @@ function ProjectNotebook({ id }: { id: string }) {
     sections.find((s) => s.id === params.get("tab")) ?? sections[0];
   const [ws, setWs] = useState<Workspace | null>(null),
     [error, setError] = useState(""),
-    [collapsed, setCollapsed] = useState(false),
-    [saving, setSaving] = useState(false),
-    [datasetError, setDatasetError] = useState("");
+    [collapsed, setCollapsed] = useState(false);
   const load = useCallback(async () => {
     try {
       const r = await request<{ workspace: Workspace }>(
@@ -153,66 +148,16 @@ function ProjectNotebook({ id }: { id: string }) {
             </div>
           </>
         )}
-        {active.id === "chat" && <ChatTab workspace={ws} />}
-        {active.id === "sources" && <SourcesTab workspace={ws} />}
+        {active.id === "chat" && (
+          <ChatTab workspace={ws} onWorkspaceChange={setWs} />
+        )}
+        {active.id === "sources" && (
+          <SourcesTab workspace={ws} onWorkspaceChange={setWs} />
+        )}
         {active.id === "notes" && <NotesTab workspace={ws} />}
         {active.id === "study" && <StudyTab workspace={ws} />}
         {active.id === "data" && (
-          <>
-            <SearchSelect
-              className="dataset-choice"
-              label="Project dataset"
-              options={[
-                { value: "", label: "Choose a dataset" },
-                ...collections.map((c) => ({
-                  value: c.file,
-                  label: c.title,
-                  detail: c.field,
-                })),
-              ]}
-              value={ws.activeDataset ?? ""}
-              disabled={saving}
-              onChange={async (value) => {
-                setSaving(true);
-                setDatasetError("");
-                try {
-                  const r = await request<{ workspace: Workspace }>(
-                    "/api/workspaces/" + id,
-                    "PATCH",
-                    { activeDataset: value || null },
-                  );
-                  setWs(r.workspace);
-                  notify(
-                    value ? "Project dataset updated." : "Dataset detached.",
-                  );
-                  setError("");
-                } catch (e) {
-                  setDatasetError(message(e));
-                  notify(message(e), "error");
-                } finally {
-                  setSaving(false);
-                }
-              }}
-            />
-            {saving && <small role="status">Saving…</small>}
-            {datasetError && (
-              <p className="error" role="alert">
-                {datasetError}
-              </p>
-            )}
-            {collectionFor(ws.activeDataset) ? (
-              <Explorer
-                key={ws.activeDataset}
-                file={ws.activeDataset!}
-                workspaceId={id}
-              />
-            ) : (
-              <p className="quiet-block">
-                Choose a dataset to compare observations and save findings to
-                your notes.
-              </p>
-            )}
-          </>
+          <ProjectData workspace={ws} onChange={setWs} />
         )}
       </main>
     </div>

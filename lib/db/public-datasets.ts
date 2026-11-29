@@ -13,6 +13,7 @@ export interface PublicDatasetProfile {
   sourceUrl: string;
   dataUrl: string;
   entityDataUrls?: Record<string, string>;
+  hasObservationStatus?: boolean;
   license: string;
   licenseUrl: string;
   entities: string[];
@@ -25,6 +26,7 @@ export interface PublicDatasetProfile {
 export interface CountrySeries {
   code: string;
   points: [year: number, publishedValue: string][];
+  statusByYear?: Record<string, string>;
 }
 
 export const publicDatasetSnapshots = pgTable("public_dataset_snapshots", {

@@ -84,7 +84,20 @@ function publicRows(
     Code: series.code,
     Year: String(year),
     [metric]: value,
+    ...(series.statusByYear && {
+      "Observation status": series.statusByYear[year] ?? "",
+    }),
   }));
+}
+
+function columnsFor(profile: PublicDatasetProfile) {
+  return [
+    "Entity",
+    "Code",
+    "Year",
+    profile.metric,
+    ...(profile.hasObservationStatus ? ["Observation status"] : []),
+  ];
 }
 
 export const observationSchema = z.object({
@@ -103,7 +116,8 @@ export async function observationNote(
   const data = await datasetSlice(file, entity);
   if (data.entity !== entity) return null;
   const metric = data.metrics.indexOf(indicator);
-  const value = data.rows.find((row) => row.year === year)?.rawValues[metric];
+  const row = data.rows.find((row) => row.year === year);
+  const value = row?.rawValues[metric];
   if (!value || number(value) === null) return null;
   const unit =
     data.unit === "Years" || data.unit === "Children"
@@ -124,7 +138,9 @@ export async function observationNote(
       year +
       " for “" +
       indicator +
-      "”.\n\nSource: [" +
+      "”." +
+      (row?.status ? " Publisher status: " + row.status + "." : "") +
+      "\n\nSource: [" +
       citation +
       "](" +
       data.sourceUrl +
@@ -149,7 +165,7 @@ export async function listDatasets() {
           {
             ...publicMetadata(file, row),
             rows: row.profile.observationCount,
-            columns: ["Entity", "Code", "Year", row.profile.metric],
+            columns: columnsFor(row.profile),
           },
         ]
       : [];
@@ -165,7 +181,7 @@ export async function listDatasets() {
 export async function loadDataset(file: string, question = "") {
   const item = collectionFor(file);
   if (!item) return null;
-  const namedObservations: Record<string, (number | null)[][]> = {};
+  const namedObservations: Record<string, (number | string)[][]> = {};
   const { publicSnapshot } = await import("./public-datasets");
   const data = await publicSnapshot(file);
   if (!data) return null;
@@ -180,9 +196,12 @@ export async function loadDataset(file: string, question = "") {
     places.push("World");
   }
   for (const entity of places) {
-    namedObservations[entity] = data.series[entity].points.map(
-      ([year, value]) => [year, Number(value)],
-    );
+    const { points, statusByYear } = data.series[entity];
+    namedObservations[entity] = points.map(([year, value]) => [
+      year,
+      Number(value),
+      ...(statusByYear ? [statusByYear[year] ?? ""] : []),
+    ]);
   }
   const sample: Row[] = [];
   for (const entity of entities) {
@@ -193,7 +212,7 @@ export async function loadDataset(file: string, question = "") {
   }
   return {
     ...publicMetadata(file, data),
-    columns: ["Entity", "Code", "Year", metric],
+    columns: columnsFor(data.profile),
     rows: observationCount,
     sample,
     stats: { [metric]: stats },
@@ -215,11 +234,13 @@ export async function datasetSlice(file: string, requestedEntity?: string) {
     entity,
     dataUrl: data.profile.entityDataUrls?.[entity] ?? data.profile.dataUrl,
     metrics: [metric],
+    hasObservationStatus: data.profile.hasObservationStatus ?? false,
     total: observationCount,
     rows: data.series.points.map(([year, value]) => ({
       year,
       values: [Number(value)],
       rawValues: [value],
+      status: data.series.statusByYear?.[year],
     })),
   };
 }

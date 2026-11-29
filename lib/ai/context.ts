@@ -7,12 +7,47 @@ import {
   workspaces,
   type CitationRef,
 } from "@/lib/db";
-import { and, desc, eq, isNull, lt, or } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, lt, or } from "drizzle-orm";
+import { projectSourceId } from "@/lib/project-dataset-ref";
 import { loadDataset } from "@/lib/datasets";
 import { collectionFor, collectionUrl } from "@/lib/collections";
 import type { ChatMessage } from "./router";
 
-export async function datasetEvidence(file: string | null, question = "") {
+async function projectDatasetSource(
+  workspaceId: string,
+  reference: string | null,
+) {
+  const sourceId = projectSourceId(reference);
+  if (!sourceId) return null;
+  const [row] = await db
+    .select()
+    .from(workspaceSources)
+    .where(
+      and(
+        eq(workspaceSources.id, sourceId),
+        eq(workspaceSources.workspaceId, workspaceId),
+        inArray(workspaceSources.sourceType, ["csv", "dataset"]),
+      ),
+    );
+  return row ?? null;
+}
+export async function datasetEvidence(
+  file: string | null,
+  question = "",
+  workspaceId?: string,
+) {
+  if (workspaceId && projectSourceId(file)) {
+    const source = await projectDatasetSource(workspaceId, file);
+    return source
+      ? JSON.stringify({
+          title: source.title,
+          provider: source.provider,
+          url: source.url,
+          material: excerptFor(source.content, 8000, question),
+        })
+      : "";
+  }
+
   if (!file) return "";
   const data = await loadDataset(file, question);
   if (!data) return "";
@@ -115,7 +150,7 @@ export async function buildContextMessages({
   researchStatus: string;
 }) {
   const id = ws.id;
-  const [recent, pinned, notes] = await Promise.all([
+  const [recent, pinned, notes, selectedSource] = await Promise.all([
     db
       .select()
       .from(workspaceMessages)
@@ -148,6 +183,7 @@ export async function buildContextMessages({
       .where(eq(workspaceNotes.workspaceId, id))
       .orderBy(desc(workspaceNotes.updatedAt))
       .limit(5),
+    projectDatasetSource(id, ws.activeDataset),
   ]);
   const citations: CitationRef[] = [];
   const evidence: {
@@ -207,20 +243,26 @@ export async function buildContextMessages({
     Math.floor(15000 / Math.max(1, attachments.length)),
   );
   for (const source of attachments) add(source, attachmentBudget, "attached");
+  if (selectedSource) add(selectedSource, 6000, "selected project dataset");
   const webBudget = Math.min(
     3200,
     Math.floor(9500 / Math.max(1, fresh.length)),
   );
   for (const source of fresh) add(source, webBudget, "retrieved this turn");
   for (const source of pinned
-    .filter((s) => !seen.has(s.id) && (!s.url || !seenUrls.has(s.url)))
+    .filter(
+      (s) =>
+        !seen.has(s.id) &&
+        (!s.url || !seenUrls.has(s.url)) &&
+        s.metadata.catalogFile !== ws.activeDataset,
+    )
     .slice(0, 4))
     add(source, 1100, "saved in notebook");
   const ds = await datasetEvidence(
     ws.activeDataset,
     [userText, ws.description, ...notes.map((n) => n.title)].join("\n"),
   ).catch(() => "");
-  const missingDataset = Boolean(ws.activeDataset && !ds);
+  const missingDataset = Boolean(ws.activeDataset && !ds && !selectedSource);
   const collection = collectionFor(ws.activeDataset);
   if (ds && collection) {
     const index = citations.length + 1;
@@ -331,6 +373,7 @@ export async function gatherStudyContext(id: string) {
     await datasetEvidence(
       ws.activeDataset,
       [ws.title, ws.description, ...notes.map((n) => n.title)].join("\n"),
+      id,
     ),
     ...notes.map((n) => n.title + "\n" + n.content.slice(0, 2500)),
     ...sources.map(

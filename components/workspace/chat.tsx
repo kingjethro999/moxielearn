@@ -14,6 +14,7 @@ import {
 import { Markdown } from "../markdown";
 import { notify } from "../feedback";
 import { ListSkeleton } from "../skeletons";
+import { DatasetSuggestions } from "./dataset-suggestions";
 import { ResearchActivity } from "./research-activity";
 import {
   useChatAttachments,
@@ -44,7 +45,13 @@ function upsert<T extends { id: string }>(list: T[], item: T) {
     ? list.map((old) => (old.id === item.id ? item : old))
     : [...list, item];
 }
-export default function ChatTab({ workspace }: { workspace: Workspace }) {
+export default function ChatTab({
+  workspace,
+  onWorkspaceChange,
+}: {
+  workspace: Workspace;
+  onWorkspaceChange: (workspace: Workspace) => void;
+}) {
   const base = "/api/workspaces/" + workspace.id;
   const [list, setList] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
@@ -225,6 +232,8 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
   }
   // Keep each reply in the same keyed article as it streams and after it is
   // saved. An open activity disclosure keeps its DOM node and keyboard focus.
+  const last = list.at(-1);
+  const prompts = list.filter((m) => m.role === "user");
   const turns = list
     .filter((m) => !sending || m.replyTo !== sending.requestId)
     .map((m) =>
@@ -247,6 +256,24 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
             retry={retry}
             busy={busy}
           />
+          {!busy &&
+            m.id === last?.id &&
+            m.content.trim() &&
+            (!m.runStatus || m.runStatus === "complete") && (
+              <DatasetSuggestions
+                workspace={workspace}
+                question={
+                  list.find((u) => u.id === m.replyTo)?.content ??
+                  prompts.at(-1)?.content ??
+                  ""
+                }
+                previous={prompts
+                  .slice(-3, -1)
+                  .map((u) => u.content)
+                  .join(" ")}
+                onChange={onWorkspaceChange}
+              />
+            )}
         </article>
       ),
     );
@@ -331,11 +358,14 @@ export default function ChatTab({ workspace }: { workspace: Workspace }) {
           value={text}
           maxLength={8000}
           rows={2}
+          disabled={loading}
           readOnly={Boolean(sending)}
           placeholder={
-            attachments.items.length
-              ? "Ask about your attachments…"
-              : "Ask about this project…"
+            loading
+              ? "Opening the conversation…"
+              : attachments.items.length
+                ? "Ask about your attachments…"
+                : "Ask about this project…"
           }
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
@@ -438,7 +468,7 @@ function ReplyBody({
     "/workspace/" +
       workspaceId +
       "?tab=" +
-      (c.evidenceKind === "dataset" || c.provider === "10alytics"
+      (c.evidenceKind === "dataset" && !c.sourceId
         ? "data"
         : c.evidenceKind === "note"
           ? "notes"

@@ -271,7 +271,8 @@ export function AttachmentPicker({
   queue,
   disabled,
   label = "Attach files",
-}: QueueProps & { label?: string }) {
+  tablesOnly = false,
+}: QueueProps & { label?: string; tablesOnly?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const description = useId();
   return (
@@ -281,25 +282,38 @@ export function AttachmentPicker({
         className="small-action"
         disabled={disabled || queue.items.length >= MAX_ATTACHMENTS}
         aria-describedby={description}
-        title="Attach up to 10 files, 20 MB each"
+        title={
+          tablesOnly
+            ? "Choose a CSV or TSV up to 20 MB"
+            : "Attach up to 10 files, 20 MB each"
+        }
         onClick={() => input.current?.click()}
       >
         <Paperclip size={16} aria-hidden />
         {label}
       </button>
       <span className="sr-only" id={description}>
-        Choose up to 10 files, 20 MB each. PDF, CSV, text, image or audio.
+        {tablesOnly
+          ? "Choose one CSV or TSV, up to 20 MB."
+          : "Choose up to 10 files, 20 MB each. PDF, CSV, text, image or audio."}
         Uploaded files are saved to this project’s source library.
       </span>
       <input
         type="file"
         ref={input}
         hidden
-        multiple
+        multiple={!tablesOnly}
         aria-label={label}
-        accept={SOURCE_FILE_ACCEPT}
+        accept={tablesOnly ? ".csv,.tsv" : SOURCE_FILE_ACCEPT}
         onChange={(event) => {
-          if (event.target.files) queue.addFiles(event.target.files);
+          const files = event.target.files;
+          if (
+            files?.length &&
+            tablesOnly &&
+            sourceFileFormat(files[0])?.kind !== "csv"
+          )
+            notify("Choose a CSV or TSV dataset.", "error");
+          else if (files) queue.addFiles(files);
           event.target.value = "";
         }}
       />
