@@ -1,4 +1,5 @@
 import "server-only";
+import { finalAnswer } from "./assistant-output";
 /**
  * Moxie model router.
  *
@@ -43,42 +44,44 @@ function has(key: string) {
   return Boolean(process.env[key]);
 }
 
+interface StreamOptions {
+  maxTokens?: number;
+  signal?: AbortSignal;
+}
+
 interface Provider {
   name: string;
   model: string;
   stream(
     messages: ChatMessage[],
-    opts?: { maxTokens?: number },
+    opts?: StreamOptions,
   ): AsyncGenerator<string, void, void>;
 }
 
-async function* groqStream(
-  messages: ChatMessage[],
-  opts?: { maxTokens?: number },
-) {
+async function* groqStream(messages: ChatMessage[], opts?: StreamOptions) {
   const { default: Groq } = await import("groq-sdk");
   const groq = new Groq({
     apiKey: process.env.GROQ_API_KEY,
     timeout: 30000,
     maxRetries: 0,
   });
-  const res = await groq.chat.completions.create({
-    model: GROQ_MODEL,
-    messages,
-    stream: true,
-    temperature: 0.6,
-    max_tokens: opts?.maxTokens ?? 4096,
-  });
+  const res = await groq.chat.completions.create(
+    {
+      model: GROQ_MODEL,
+      messages,
+      stream: true,
+      temperature: 0.6,
+      max_tokens: opts?.maxTokens ?? 4096,
+    },
+    { signal: opts?.signal },
+  );
   for await (const chunk of res) {
     const text = chunk.choices[0]?.delta?.content;
     if (text) yield text;
   }
 }
 
-async function* geminiStream(
-  messages: ChatMessage[],
-  opts?: { maxTokens?: number },
-) {
+async function* geminiStream(messages: ChatMessage[], opts?: StreamOptions) {
   const { GoogleGenAI } = await import("@google/genai");
   const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
@@ -96,6 +99,7 @@ async function* geminiStream(
     contents,
     config: {
       systemInstruction: system,
+      abortSignal: opts?.signal,
       temperature: 0.6,
       maxOutputTokens: opts?.maxTokens ?? 4096,
     },
@@ -111,7 +115,7 @@ async function* openAiCompatStream(
   apiKey: string | undefined,
   model: string,
   messages: ChatMessage[],
-  opts?: { maxTokens?: number },
+  opts?: StreamOptions,
 ) {
   const { default: OpenAI } = await import("openai");
   const client = new OpenAI({
@@ -120,13 +124,16 @@ async function* openAiCompatStream(
     timeout: 40000,
     maxRetries: 0,
   });
-  const res = await client.chat.completions.create({
-    model,
-    messages,
-    stream: true,
-    temperature: 0.6,
-    max_tokens: opts?.maxTokens ?? 4096,
-  });
+  const res = await client.chat.completions.create(
+    {
+      model,
+      messages,
+      stream: true,
+      temperature: 0.6,
+      max_tokens: opts?.maxTokens ?? 4096,
+    },
+    { signal: opts?.signal },
+  );
   for await (const chunk of res) {
     const text = chunk.choices[0]?.delta?.content;
     if (text) yield text;
@@ -193,7 +200,7 @@ function providers(): Provider[] {
  */
 export async function* streamMoxieReply(
   messages: ChatMessage[],
-  opts?: { maxTokens?: number },
+  opts?: StreamOptions,
 ): AsyncGenerator<StreamEvent, void, void> {
   const chain = providers();
   if (chain.length === 0) {
@@ -207,7 +214,7 @@ export async function* streamMoxieReply(
 
   for (let i = 0; i < chain.length; i++) {
     const p = chain[i];
-    const gen = p.stream(messages, opts);
+    const gen = finalAnswer(p.stream(messages, opts));
     let yielded = false;
     try {
       for await (const text of gen) {
@@ -221,6 +228,13 @@ export async function* streamMoxieReply(
       };
       return;
     } catch {
+      if (opts?.signal?.aborted) {
+        yield {
+          type: "error",
+          message: "The answer timed out. You can retry this turn.",
+        };
+        return;
+      }
       // If we already streamed partial output, don't silently restart mid-answer.
       if (yielded) {
         yield {

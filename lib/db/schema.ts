@@ -5,8 +5,23 @@ import {
   pgTable,
   text,
   timestamp,
+  uniqueIndex,
   uuid,
 } from "drizzle-orm/pg-core";
+import type {
+  ActivityStep,
+  AttachmentRef,
+  CitationRef,
+  RunStatus,
+  ToolTrace,
+} from "../types";
+export type {
+  ActivityStep,
+  AttachmentRef,
+  CitationRef,
+  RunStatus,
+  ToolTrace,
+} from "../types";
 
 export interface WorkspaceOutline {
   overview: string;
@@ -19,23 +34,6 @@ export interface WorkspaceOutline {
     done: boolean;
   }>;
   keywords: string[];
-}
-
-export interface CitationRef {
-  index: number;
-  sourceId?: string;
-  title: string;
-  url?: string;
-  provider?: string;
-  excerpt?: string;
-}
-
-export interface ToolTrace {
-  tool: string;
-  query: string;
-  provider: string;
-  status: "completed" | "error";
-  count?: number;
 }
 
 export interface FlashcardItem {
@@ -96,9 +94,22 @@ export const workspaceMessages = pgTable(
     provider: text("provider"),
     citations: jsonb("citations").$type<CitationRef[]>().default([]).notNull(),
     toolTraces: jsonb("tool_traces").$type<ToolTrace[]>().default([]).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    activity: jsonb("activity").$type<ActivityStep[]>().default([]).notNull(),
+    attachments: jsonb("attachments")
+      .$type<AttachmentRef[]>()
+      .default([])
+      .notNull(),
+    replyTo: uuid("reply_to"),
+    runStatus: text("run_status").$type<RunStatus>(),
+    runExpiresAt: timestamp("run_expires_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
   },
-  (t) => [index("messages_workspace_idx").on(t.workspaceId)],
+  (t) => [
+    index("messages_workspace_idx").on(t.workspaceId),
+    uniqueIndex("messages_reply_to_idx").on(t.replyTo),
+  ],
 );
 
 export const workspaceSources = pgTable(

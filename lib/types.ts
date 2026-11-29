@@ -27,7 +27,30 @@ export interface CitationRef {
   url?: string;
   provider?: string;
   excerpt?: string;
+  evidenceKind?:
+    "page" | "snippet" | "document" | "attachment" | "dataset" | "note";
 }
+
+export interface AttachmentRef {
+  sourceId: string;
+  title: string;
+  sourceType: string;
+  mime?: string;
+}
+
+export interface ActivityStep {
+  id: string;
+  stage: "search" | "read" | "parse" | "generate" | "save";
+  label: string;
+  status: "running" | "completed" | "partial" | "error";
+  startedAt: string;
+  finishedAt?: string;
+  detail?: string;
+  provider?: string;
+  url?: string;
+}
+
+export type RunStatus = "running" | "complete" | "failed";
 
 export interface ToolTrace {
   tool: string;
@@ -46,6 +69,10 @@ export interface ChatMessage {
   provider: string | null;
   citations: CitationRef[];
   toolTraces: ToolTrace[];
+  activity: ActivityStep[];
+  attachments: AttachmentRef[];
+  replyTo: string | null;
+  runStatus: RunStatus | null;
   createdAt: string;
 }
 

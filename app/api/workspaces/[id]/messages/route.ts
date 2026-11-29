@@ -1,48 +1,108 @@
-import { asc, eq } from "drizzle-orm";
+import { createHash, randomUUID } from "node:crypto";
+import { and, asc, desc, eq, inArray, lt, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import {
   db,
   workspaceMessages,
   workspaceSources,
   workspaces,
+  type ActivityStep,
+  type AttachmentRef,
+  type CitationRef,
   type ToolTrace,
 } from "@/lib/db";
 import { ownedWorkspace } from "@/lib/workspaces";
+import { collectionFor } from "@/lib/collections";
+import { citedAnswer } from "@/lib/ai/assistant-output";
 import { streamMoxieReply } from "@/lib/ai/router";
-import { buildContextMessages } from "@/lib/ai/context";
-import { context7Docs, runResearch } from "@/lib/ai/tools";
+import { buildContextMessages, type EvidenceSource } from "@/lib/ai/context";
+import {
+  researchRequest,
+  runResearch,
+  startActivity,
+  type ResearchSource,
+} from "@/lib/ai/tools";
+
+export const maxDuration = 240;
 type Params = { params: Promise<{ id: string }> };
+type Message = typeof workspaceMessages.$inferSelect;
 const missing = () =>
   Response.json({ error: "Project not found." }, { status: 404 });
+const input = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(1, "Write a question.")
+    .max(8000, "Use up to 8,000 characters.")
+    .refine(
+      (text) => !text.includes("\u0000"),
+      "Remove the null character from your question.",
+    ),
+  attachmentIds: z
+    .array(z.uuid().transform((id) => id.toLowerCase()))
+    .max(10, "Attach up to 10 files per message.")
+    .refine(
+      (ids) => new Set(ids).size === ids.length,
+      "Each file can only be attached once.",
+    )
+    .default([]),
+  requestId: z
+    .uuid()
+    .transform((id) => id.toLowerCase())
+    .optional(),
+});
+
+function isExpired(row: Message) {
+  return (
+    row.runStatus === "running" &&
+    row.runExpiresAt &&
+    row.runExpiresAt.getTime() <= Date.now()
+  );
+}
+function interrupted(row: Message) {
+  if (!isExpired(row)) return row;
+  const finishedAt = row.runExpiresAt!.toISOString();
+  const detail =
+    "The server stopped before the reply finished. You can retry this turn.";
+  const activity = row.activity.map((step): ActivityStep =>
+    step.status === "running"
+      ? { ...step, status: "error", finishedAt, detail }
+      : step,
+  );
+  if (
+    !activity.some(
+      (step) => step.finishedAt === finishedAt && step.status === "error",
+    )
+  ) {
+    activity.push({
+      id: "interrupted",
+      stage: "generate",
+      label: "Reply interrupted",
+      status: "error",
+      startedAt: finishedAt,
+      finishedAt,
+      detail,
+    });
+  }
+  return { ...row, runStatus: "failed" as const, activity };
+}
+
 export async function GET(_req: Request, { params }: Params) {
   const { id } = await params;
   if (!(await ownedWorkspace(id))) return missing();
-  return Response.json({
-    messages: await db
-      .select()
-      .from(workspaceMessages)
-      .where(eq(workspaceMessages.workspaceId, id))
-      .orderBy(asc(workspaceMessages.createdAt)),
-  });
+  const rows = await db
+    .select()
+    .from(workspaceMessages)
+    .where(eq(workspaceMessages.workspaceId, id))
+    .orderBy(asc(workspaceMessages.createdAt), asc(workspaceMessages.id));
+  return Response.json(
+    { messages: rows.map(interrupted) },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }
-const input = z.object({
-  content: z.string().trim().min(1).max(8000),
-  research: z.boolean().default(false),
-});
-export async function POST(req: Request, { params }: Params) {
-  const { id } = await params;
-  if (!(await ownedWorkspace(id))) return missing();
-  const parsed = input.safeParse(await req.json());
-  if (!parsed.success)
-    return Response.json(
-      { error: "Write a question of 1 to 8,000 characters." },
-      { status: 400 },
-    );
-  const { content, research } = parsed.data;
-  const [user] = await db
-    .insert(workspaceMessages)
-    .values({ workspaceId: id, role: "user", content })
-    .returning();
+
+type Send = (event: unknown) => void;
+function eventStream(run: (send: Send) => Promise<void>) {
   const encoder = new TextEncoder();
   let connected = true;
   const stream = new ReadableStream<Uint8Array>({
@@ -50,111 +110,18 @@ export async function POST(req: Request, { params }: Params) {
       connected = false;
     },
     async start(controller) {
-      function send(event: unknown) {
-        if (connected)
+      const send = (event: unknown) => {
+        if (!connected) return;
+        try {
           controller.enqueue(
             encoder.encode("data: " + JSON.stringify(event) + "\n\n"),
           );
-      }
+        } catch {
+          connected = false;
+        }
+      };
       try {
-        send({ type: "user_message", message: user });
-        const fresh: string[] = [],
-          traces: ToolTrace[] = [];
-        if (research) {
-          send({ type: "status", message: "Searching for evidence…" });
-          const bundle = await runResearch(content);
-          traces.push(...bundle.traces);
-          const library = content.match(
-            /\b(React|Next\.js|Python|PostgreSQL|TypeScript|Tailwind|Drizzle|Prisma|pandas|NumPy)\b/i,
-          )?.[1];
-          if (library) {
-            const docs = await context7Docs(library, content);
-            if (docs) {
-              bundle.results.push(docs);
-              traces.push({
-                tool: "docs",
-                provider: "context7",
-                query: library,
-                status: "completed",
-                count: 1,
-              });
-            }
-          }
-          if (bundle.results.length) {
-            const rows = await db
-              .insert(workspaceSources)
-              .values(
-                bundle.results.map((hit) => ({
-                  workspaceId: id,
-                  title: hit.title,
-                  url: hit.url,
-                  content: hit.snippet,
-                  excerpt: hit.snippet.slice(0, 500),
-                  sourceType: hit.provider === "context7" ? "docs" : "web",
-                  provider: hit.provider,
-                })),
-              )
-              .returning({ id: workspaceSources.id });
-            fresh.push(...rows.map((row) => row.id));
-          }
-        }
-        const researchStatus = research
-          ? fresh.length
-            ? fresh.length + " sources retrieved this turn."
-            : "No live results available for this request."
-          : "Web research was off.";
-        send({
-          type: "status",
-          message:
-            research && !fresh.length
-              ? "No live results. Reading your notebook…"
-              : "Reading your notebook…",
-        });
-        const { messages, citations } = await buildContextMessages(
-          id,
-          content,
-          user.id,
-          fresh,
-          researchStatus,
-        );
-        let text = "",
-          provider = "",
-          model = "";
-        for await (const event of streamMoxieReply(messages)) {
-          if (event.type === "error") {
-            send(event);
-            return;
-          }
-          if (event.type === "delta") {
-            text += event.text;
-            send(event);
-          } else {
-            provider = event.meta.provider;
-            model = event.meta.model;
-          }
-        }
-        const [reply] = await db
-          .insert(workspaceMessages)
-          .values({
-            workspaceId: id,
-            role: "assistant",
-            content: text,
-            provider,
-            modelUsed: model,
-            citations,
-            toolTraces: traces,
-          })
-          .returning();
-        await db
-          .update(workspaces)
-          .set({ updatedAt: new Date() })
-          .where(eq(workspaces.id, id));
-        send({ type: "done", message: reply });
-      } catch {
-        send({
-          type: "error",
-          message: "The reply could not be completed. Your question is saved.",
-        });
+        await run(send);
       } finally {
         if (connected) controller.close();
       }
@@ -162,9 +129,512 @@ export async function POST(req: Request, { params }: Params) {
   });
   return new Response(stream, {
     headers: {
-      "Content-Type": "text/event-stream",
+      "Content-Type": "text/event-stream; charset=utf-8",
       "Cache-Control": "private, no-cache, no-transform",
       "X-Accel-Buffering": "no",
     },
   });
+}
+
+function replay(user: Message, reply?: Message) {
+  if (reply?.runStatus === "complete") {
+    return eventStream(async (send) => {
+      send({ type: "user_message", message: user });
+      send({ type: "done", message: reply });
+    });
+  }
+  if (reply?.runStatus === "running" && !isExpired(reply)) {
+    return Response.json(
+      {
+        code: "in_progress",
+        error: "This reply is still running.",
+        messageId: reply.id,
+      },
+      { status: 409 },
+    );
+  }
+  return null;
+}
+function matches(user: Message, text: string, ids: string[]) {
+  return (
+    user.content === text &&
+    user.attachments.length === ids.length &&
+    user.attachments.every((file, i) => file.sourceId === ids[i])
+  );
+}
+const conflict = () =>
+  Response.json(
+    {
+      code: "request_mismatch",
+      error: "This request ID belongs to a different message.",
+    },
+    { status: 409 },
+  );
+
+// The same retrieved evidence can be reused after a retry. Changed page text
+// gets a new source, preserving the material associated with earlier citations.
+function researchRow(workspaceId: string, hit: ResearchSource) {
+  const content = hit.content.replaceAll("\u0000", "");
+  const title = hit.title.replaceAll("\u0000", "");
+  const hash = createHash("sha256")
+    .update(
+      JSON.stringify([
+        workspaceId,
+        hit.url,
+        hit.evidenceKind,
+        hit.provider,
+        content,
+      ]),
+    )
+    .digest();
+  hash[6] = (hash[6] & 15) | 0x80;
+  hash[8] = (hash[8] & 63) | 0x80;
+  const hex = hash.toString("hex", 0, 16);
+  const id = [
+    hex.slice(0, 8),
+    hex.slice(8, 12),
+    hex.slice(12, 16),
+    hex.slice(16, 20),
+    hex.slice(20),
+  ].join("-");
+  return {
+    id,
+    workspaceId,
+    title,
+    url: hit.url,
+    content,
+    excerpt: content.slice(0, 500),
+    sourceType: hit.evidenceKind === "document" ? "docs" : "web",
+    provider: hit.provider,
+    metadata: {
+      evidenceKind: hit.evidenceKind,
+      readerProvider: hit.readerProvider,
+      searchProvider: hit.searchProvider,
+    },
+  };
+}
+
+class TurnFailure extends Error {}
+
+async function answer(
+  ws: typeof workspaces.$inferSelect,
+  user: Message,
+  reply: Message,
+  attachments: EvidenceSource[],
+  send: Send,
+) {
+  send({ type: "user_message", message: user });
+  const guard = and(
+    eq(workspaceMessages.id, reply.id),
+    eq(workspaceMessages.runStatus, "running"),
+    eq(workspaceMessages.runExpiresAt, reply.runExpiresAt!),
+  );
+  const steps = new Map<string, ActivityStep>();
+  const snapshot = () => [...steps.values()];
+  let checkpoint: Promise<void> | null = null;
+  let dirty = false,
+    checkpointing = true;
+  function report(step: ActivityStep) {
+    steps.set(step.id, step);
+    send({ type: "activity", step });
+    if (step.status === "running")
+      send({ type: "status", message: step.label });
+    if (!checkpointing) return;
+    dirty = true;
+    if (checkpoint) return;
+    checkpoint = (async () => {
+      while (dirty && checkpointing) {
+        dirty = false;
+        await db
+          .update(workspaceMessages)
+          .set({ activity: snapshot() })
+          .where(guard);
+      }
+    })()
+      .catch(() => {
+        // A later checkpoint and the terminal write both include the full activity.
+      })
+      .finally(() => {
+        checkpoint = null;
+      });
+  }
+  async function drain() {
+    checkpointing = false;
+    await checkpoint;
+  }
+  let raw = "",
+    provider = "",
+    model = "";
+  let candidates: CitationRef[] = [],
+    traces: ToolTrace[] = [];
+  try {
+    const request = researchRequest(
+      user.content,
+      user.attachments.map((file) => file.title),
+      collectionFor(ws.activeDataset)?.title,
+    );
+    if (request.generic) {
+      // A short follow-up can reuse the last already-public query. Historical
+      // file text, project titles and notes never go into a discovery request.
+      const [previous] = await db
+        .select({ traces: workspaceMessages.toolTraces })
+        .from(workspaceMessages)
+        .where(
+          and(
+            eq(workspaceMessages.workspaceId, ws.id),
+            eq(workspaceMessages.runStatus, "complete"),
+            lt(workspaceMessages.createdAt, user.createdAt),
+          ),
+        )
+        .orderBy(desc(workspaceMessages.createdAt))
+        .limit(1);
+      const publicQuery = previous?.traces.find(
+        (trace) => trace.tool === "search",
+      )?.query;
+      if (publicQuery) {
+        request.query = publicQuery;
+        request.generic = false;
+      }
+    }
+    const bundle = await runResearch(request, report);
+    traces = bundle.traces;
+    const prepare = startActivity(
+      report,
+      "parse",
+      "parse",
+      "Prepare evidence for the answer",
+      {
+        detail: attachments.length
+          ? "Reading " + attachments.length + " selected files and the notebook"
+          : "Reading retrieved text and the notebook",
+      },
+    );
+    const fresh = bundle.results.map((hit) => researchRow(ws.id, hit));
+    let savedSources = true;
+    if (fresh.length) {
+      try {
+        await db
+          .insert(workspaceSources)
+          .values(fresh)
+          .onConflictDoNothing({ target: workspaceSources.id });
+      } catch {
+        savedSources = false;
+      }
+    }
+    const pages = bundle.results.filter(
+      (r) => r.evidenceKind === "page",
+    ).length;
+    const snippets = bundle.results.filter(
+      (r) => r.evidenceKind === "snippet",
+    ).length;
+    const docs = bundle.results.filter(
+      (r) => r.evidenceKind === "document",
+    ).length;
+    const summary =
+      pages +
+      " extracted pages, " +
+      snippets +
+      " search snippets, " +
+      docs +
+      " documentation excerpts";
+    const context = await buildContextMessages({
+      ws,
+      userText: user.content,
+      turnDate: user.createdAt,
+      attachments,
+      fresh,
+      researchStatus:
+        summary +
+        (request.generic
+          ? ". Broad source-evaluation search; use only if relevant to this request."
+          : ""),
+    });
+    candidates = context.citations;
+    if (!savedSources) {
+      const unsaved = new Set(fresh.map((source) => source.id));
+      candidates = candidates.map((c) =>
+        c.sourceId && unsaved.has(c.sourceId)
+          ? { ...c, sourceId: undefined }
+          : c,
+      );
+    }
+    const attachmentDetail = attachments.length
+      ? ". Read " +
+        context.readableAttachments +
+        "/" +
+        attachments.length +
+        " selected files (" +
+        context.attachedCharacters.toLocaleString("en-US") +
+        " characters)."
+      : ".";
+    prepare(
+      context.unread.length ||
+        context.missingDataset ||
+        !savedSources ||
+        !fresh.length
+        ? "partial"
+        : "completed",
+      summary +
+        attachmentDetail +
+        (context.unread.length
+          ? " No readable text for: " + context.unread.join(", ") + "."
+          : "") +
+        (context.missingDataset
+          ? " The active dataset could not be loaded."
+          : "") +
+        (!savedSources
+          ? " Sources could not be saved to the library; public links are available."
+          : ""),
+    );
+    const generate = startActivity(
+      report,
+      "generate",
+      "generate",
+      "Generate the answer",
+    );
+    // Leave time to persist a failed or partial reply before the hosting deadline.
+    const generationMs = Math.max(
+      1,
+      Math.min(165000, reply.runExpiresAt!.getTime() - Date.now() - 30000),
+    );
+    for await (const event of streamMoxieReply(context.messages, {
+      signal: AbortSignal.timeout(generationMs),
+    })) {
+      if (event.type === "error") throw new TurnFailure(event.message);
+      if (event.type === "delta") {
+        raw += event.text;
+        send(event);
+      } else {
+        provider = event.meta.provider;
+        model = event.meta.model;
+      }
+    }
+    const answer = citedAnswer(raw, candidates);
+    if (!answer.content.trim())
+      throw new TurnFailure(
+        "The model returned no answer. You can retry this turn.",
+      );
+    generate("completed", "Answer generated with " + model, provider);
+    const save = startActivity(report, "save", "save", "Save the reply");
+    await drain();
+    const [written] = await db.batch([
+      db
+        .update(workspaceMessages)
+        .set({
+          ...answer,
+          provider,
+          modelUsed: model,
+          toolTraces: traces,
+          activity: snapshot(),
+        })
+        .where(guard)
+        .returning({ id: workspaceMessages.id }),
+      db
+        .update(workspaces)
+        .set({ updatedAt: new Date() })
+        .where(eq(workspaces.id, ws.id)),
+    ]);
+    if (!written.length)
+      throw new TurnFailure(
+        "This turn was restarted. Reload to see the current reply.",
+      );
+    save(
+      "completed",
+      "Answer and " + answer.citations.length + " cited references saved",
+    );
+    const [completed] = await db
+      .update(workspaceMessages)
+      .set({ activity: snapshot(), runStatus: "complete", runExpiresAt: null })
+      .where(guard)
+      .returning();
+    if (!completed)
+      throw new TurnFailure(
+        "This turn was restarted. Reload to see the current reply.",
+      );
+    send({ type: "done", message: completed });
+  } catch (error) {
+    await drain();
+    const message =
+      error instanceof TurnFailure
+        ? error.message
+        : "The reply could not be completed. Your question is saved. You can retry this turn.";
+    const ended = new Date().toISOString();
+    const active = snapshot().filter((step) => step.status === "running");
+    for (const step of active)
+      report({ ...step, status: "error", finishedAt: ended, detail: message });
+    if (!active.length)
+      report({
+        id: "interrupted",
+        stage: raw ? "save" : "generate",
+        label: "Reply interrupted",
+        startedAt: ended,
+        finishedAt: ended,
+        status: "error",
+        detail: message,
+      });
+    await db
+      .update(workspaceMessages)
+      .set({
+        ...citedAnswer(raw, candidates),
+        activity: snapshot(),
+        toolTraces: traces,
+        provider: provider || null,
+        modelUsed: model || null,
+        runStatus: "failed",
+        runExpiresAt: null,
+      })
+      .where(guard)
+      .catch(() => {
+        /* The expired lease makes a lost connection retryable. */
+      });
+    send({ type: "error", message, messageId: reply.id });
+  }
+}
+
+export async function POST(req: Request, { params }: Params) {
+  const { id } = await params;
+  const ws = await ownedWorkspace(id);
+  if (!ws) return missing();
+  const parsed = input.safeParse(await req.json().catch(() => null));
+  if (!parsed.success)
+    return Response.json(
+      {
+        error:
+          parsed.error.issues[0]?.message ||
+          "Check your message and attached files.",
+      },
+      { status: 400 },
+    );
+  const { content, attachmentIds, requestId } = parsed.data;
+  const turnId = requestId ?? randomUUID();
+  const userFilter = and(
+    eq(workspaceMessages.id, turnId),
+    eq(workspaceMessages.workspaceId, ws.id),
+    eq(workspaceMessages.role, "user"),
+  );
+  const replyFilter = and(
+    eq(workspaceMessages.replyTo, turnId),
+    eq(workspaceMessages.workspaceId, ws.id),
+  );
+  const [prior, rows] = await Promise.all([
+    requestId ? db.select().from(workspaceMessages).where(userFilter) : [],
+    attachmentIds.length
+      ? db
+          .select()
+          .from(workspaceSources)
+          .where(
+            and(
+              eq(workspaceSources.workspaceId, id),
+              inArray(workspaceSources.id, attachmentIds),
+            ),
+          )
+      : [],
+  ]);
+  let user: Message | undefined = prior[0];
+  if (user) {
+    if (!matches(user, content, attachmentIds)) return conflict();
+    const [previous] = await db
+      .select()
+      .from(workspaceMessages)
+      .where(replyFilter);
+    const response = replay(user, previous);
+    if (response) return response;
+  }
+  if (rows.length !== attachmentIds.length) {
+    return Response.json(
+      {
+        error:
+          "One or more attachments are unavailable in this project. Remove the missing files and try again.",
+      },
+      { status: 400 },
+    );
+  }
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  const attachments = attachmentIds.map((sourceId) => byId.get(sourceId)!);
+  const lease = new Date(Date.now() + (maxDuration + 15) * 1000);
+  const run = {
+    content: "",
+    runStatus: "running" as const,
+    runExpiresAt: lease,
+    activity: [],
+    citations: [],
+    toolTraces: [],
+    provider: null,
+    modelUsed: null,
+  };
+  if (!user) {
+    const labels: AttachmentRef[] = attachments.map((row) => ({
+      sourceId: row.id,
+      title: row.title,
+      sourceType: row.sourceType,
+      mime:
+        typeof row.metadata.mime === "string" ? row.metadata.mime : undefined,
+    }));
+    try {
+      // Accept a question and create its recoverable reply in one transaction.
+      const [[created], [reply]] = await db.batch([
+        db
+          .insert(workspaceMessages)
+          .values({
+            id: turnId,
+            workspaceId: id,
+            role: "user",
+            content,
+            attachments: labels,
+          })
+          .returning(),
+        db
+          .insert(workspaceMessages)
+          .values({
+            ...run,
+            workspaceId: id,
+            role: "assistant",
+            replyTo: turnId,
+            createdAt: sql`clock_timestamp()`,
+          })
+          .returning(),
+      ]);
+      return eventStream((send) =>
+        answer(ws, created, reply, attachments, send),
+      );
+    } catch (error) {
+      const pg = error as { code?: string; cause?: { code?: string } };
+      if ((pg.cause?.code ?? pg.code) !== "23505") {
+        return Response.json(
+          { error: "Could not save your message. Try again." },
+          { status: 503 },
+        );
+      }
+      // A concurrent submission with this key already committed.
+      [user] = await db.select().from(workspaceMessages).where(userFilter);
+      if (!user || !matches(user, content, attachmentIds)) return conflict();
+    }
+  }
+  const [reply] = await db
+    .insert(workspaceMessages)
+    .values({ ...run, workspaceId: id, role: "assistant", replyTo: user.id })
+    .onConflictDoUpdate({
+      target: workspaceMessages.replyTo,
+      set: run,
+      setWhere: or(
+        eq(workspaceMessages.runStatus, "failed"),
+        lt(workspaceMessages.runExpiresAt, new Date()),
+      ),
+    })
+    .returning();
+  if (!reply) {
+    const [previous] = await db
+      .select()
+      .from(workspaceMessages)
+      .where(replyFilter);
+    return (
+      replay(user, previous) ??
+      Response.json(
+        { error: "The reply changed while starting. Retry this message." },
+        { status: 409 },
+      )
+    );
+  }
+  const accepted = user;
+  return eventStream((send) => answer(ws, accepted, reply, attachments, send));
 }
