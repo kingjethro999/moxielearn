@@ -17,8 +17,10 @@ export default function Page() {
         Depending on availability, this can be Groq, Google Gemini, NVIDIA or
         Neon AI Gateway. Each chat message triggers a web search and an attempt
         to read relevant public pages. Search providers receive a query derived
-        from your message. Page readers receive URLs. The activity panel records
-        which steps succeeded.
+        from your message, public research history and retrieved public evidence.
+        Moxie keeps file contents and private field notes out of web search
+        queries. Page readers receive public URLs. Research activity records
+        the sources used and any steps that could not finish.
       </p>
       <p>
         Uploads can be stored in a private Neon bucket. Images can also use

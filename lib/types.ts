@@ -63,6 +63,11 @@ export interface ToolTrace {
   provider: string;
   status: "completed" | "error";
   count?: number;
+  ms?: number;
+  model?: string;
+  inputTokens?: number;
+  outputTokens?: number;
+  fellBack?: boolean;
 }
 
 export interface ChatMessage {

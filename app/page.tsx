@@ -16,6 +16,7 @@ import { Faq, faqs } from "@/components/faq";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { UseCases } from "@/components/use-cases";
 import { Team } from "@/components/team";
+import { Funding } from "@/components/funding";
 import { collections } from "@/lib/collections";
 
 export default function Landing() {
@@ -140,6 +141,7 @@ export default function Landing() {
         <Faq />
         <Roadmap />
         <Team />
+        <Funding />
       </main>
       <footer className="site-foot">
         <Brand />
@@ -155,6 +157,7 @@ export default function Landing() {
         <a href="#faq">FAQ</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#team">Team</a>
+        <a href="#fund">Fund the project</a>
         <a href="#main" aria-label="Back to top">
           <ArrowDown size={15} style={{ transform: "rotate(180deg)" }} />
         </a>

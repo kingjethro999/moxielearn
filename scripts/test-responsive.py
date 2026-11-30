@@ -6,6 +6,8 @@
 
 import argparse
 import os
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import Page, expect, sync_playwright
 
@@ -53,6 +55,13 @@ def visible_in_viewport(page: Page, selector: str) -> None:
 
 def landing(page: Page) -> None:
     page.goto("/")
+    funding = page.get_by_role("region", name="Fund the project.")
+    expect(funding).to_be_visible()
+    assert funding.evaluate("el => el.previousElementSibling.id") == "team"
+    funding_file = Path(__file__).resolve().parents[1] / ".github" / "FUNDING.yml"
+    accounts = dict(line.split(": ", 1) for line in funding_file.read_text().splitlines() if ": " in line)
+    expect(funding.get_by_role("link", name="Sponsor on GitHub")).to_have_attribute("href", "https://github.com/sponsors/" + accounts["github"])
+    expect(funding.get_by_role("link", name="Support on Thanks.dev")).to_have_attribute("href", "https://thanks.dev/" + accounts["thanks_dev"])
     trigger = page.locator(".mobile-index summary")
     trigger.tap()
     links = page.get_by_role("navigation", name="Main navigation")
@@ -96,11 +105,39 @@ def directory(page: Page) -> None:
     viewport(page, 375, 667)
 
 
+def observation_project(page: Page) -> None:
+    file = parse_qs(urlsplit(page.url).query)["file"][0]
+    page.get_by_role("button", name="Start a project").tap()
+    dialog = page.get_by_role("dialog")
+    expect(dialog.locator(".form-observation")).to_be_visible()
+    with page.expect_response(lambda response: urlsplit(response.url).path == "/api/workspaces" and response.request.method == "POST") as creation:
+        dialog.get_by_role("button", name="Start notebook").tap()
+    response = creation.value
+    assert response.status == 201, f"Observation-backed notebook returned HTTP {response.status}"
+    workspace = response.json()["workspace"]
+    path = "/api/workspaces/" + workspace["id"]
+    try:
+        page.wait_for_url("**/workspace/" + workspace["id"] + "**")
+        notes = page.context.request.get(path + "/notes").json()["notes"]
+        assert workspace["activeDataset"] == file
+        assert any(file in note["content"] and "[Download the dataset CSV]" in note["content"] for note in notes)
+    finally:
+        assert page.context.request.delete(path).ok
+
+
 def notebook(page: Page, path: str) -> None:
     page.goto(path + "?tab=chat")
     message = page.get_by_role("textbox", name="Message Moxie")
     expect(message).to_be_enabled(timeout=30_000)
-    for width, height in [(375, 340), (667, 375), (720, 480), (721, 480), (1024, 768)]:
+    deep = page.get_by_role("button", name="Deep research")
+    deep.focus()
+    deep.press("Space")
+    expect(deep).to_have_attribute("aria-pressed", "true")
+    expect(deep).to_be_focused()
+    deep.tap()
+    expect(deep).to_have_attribute("aria-pressed", "false")
+    assert deep.bounding_box()["height"] >= 44
+    for width, height in [(320, 568), (375, 340), (667, 375), (720, 480), (721, 480), (1024, 768)]:
         viewport(page, width, height)
         visible_in_viewport(page, ".composer")
         assert page.locator(".chat-feed").bounding_box()["height"] > 40
@@ -132,6 +169,7 @@ def project_dialog(page: Page) -> None:
     create.focus()
     create.press("Enter")
     dialog = page.get_by_role("dialog")
+    dialog.get_by_role("button", name="Start a blank notebook").tap()
     category = dialog.get_by_label("Project type", exact=True)
     category.tap()
     keyboard(page, 325)
@@ -162,6 +200,7 @@ def check(engine, origin: str) -> None:
         page.on("pageerror", lambda error: errors.append(str(error)))
         landing(page)
         directory(page)
+        observation_project(page)
         assert context.request.post("/api/access", data={"action": "guest"}).ok
         project = context.request.post("/api/workspaces", data={
             "title": "Screen layout " + "observation_" * 14,

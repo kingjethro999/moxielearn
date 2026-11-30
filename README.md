@@ -92,7 +92,9 @@ For an SDG 12 classroom project, completion or youth literacy rates can help ide
 
 Select **Attach files** above the send button. Add up to ten PDFs, CSVs, TSVs, text, Markdown, JSON, supported images or audio files per message, up to 20 MiB each. The tray shows each filename and its progress. Open a preview, remove an item with its × button, or retry a failed upload. Image and audio attachments can take longer while the configured provider reads or transcribes them. Files already saved remain accessible in **Source library** when removed from a message.
 
-Every submitted chat message starts a web search and attempts to read relevant public pages. **Research activity** shows actual search, page reading, evidence preparation, generation and save events, with timings and partial failures. The source references distinguish extracted text from search snippets. Reopen the conversation to inspect the same activity or follow an attachment back to its project. Search queries are built from the submitted message. Attached file contents are sent to the configured analysis or inference providers as required.
+Every submitted chat message starts a web search and attempts to read relevant public pages. **Research activity** shows actual search, page reading, evidence preparation, generation and save events, with timings and partial failures. The source references distinguish extracted text from search snippets. Reopen the conversation to inspect the same activity or follow an attachment back to its project. Standard research searches across available providers, compares the results, and can investigate one evidence gap. Deep research also plans distinct angles, can choose further page reads, searches, dataset queries or notebook notes, then drafts and checks an answer before streaming the revision. The activity disclosure records the work performed and partial results. Reopening the notebook resumes observing an active turn. Clients can also request a background response with `Prefer: respond-async` and poll the owner-scoped `Location` returned with HTTP 202.
+
+Public discovery uses the submitted public topic, earlier public searches and public evidence. Private notebook contents are available to the answer model. The tool selector can choose only server-supplied public search queries and URLs. Attached file contents are sent to the configured analysis or inference providers as required.
 
 ## Application and services
 
@@ -115,6 +117,7 @@ Chat streams over SSE. It includes recent messages, the project plan, the active
 | `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_SECRET`                                        | Optional authenticated image-storage fallback. Private notebook images use signed server uploads.                                              |
 | `NEON_REALTIME_URL`, `NEON_REALTIME_SECRET`                                                               | Owner-scoped cross-tab desk updates, with ordinary reads and foreground refresh available                                                      |
 | `GMAIL_USER`, `GMAIL_APP_PASSWORD`                                                                        | Email a saved study set to the account’s verified address on request                                                                           |
+| `MOXIE_PLANNING_PROVIDER`, `MOXIE_LONG_CONTEXT_PROVIDER`, `MOXIE_SYNTHESIS_PROVIDER` | Optional preferred providers for research decisions, long conversations and synthesis. Configured providers handle fallback. |
 | `HF_TOKEN`                                                                                                | Optional authenticated read of public Hugging Face model metadata                                                                              |
 | `MOXIE_SELF_HOSTED_URL`, `MOXIE_SELF_HOSTED_MODEL`, `MOXIE_SELF_HOSTED_API_KEY`                           | Optional private inference server                                                                                                              |
 | `APP_ORIGIN`                                                                                              | Canonical public origin for a proxied deployment                                                                                               |
@@ -141,13 +144,13 @@ The GGUF SHA-256 is `d3082c860a302e58c680e465efa84ae98f3b656b4302f9146ba0c86b9b6
 
 ```sh
 pnpm lint
-node --test scripts/chat-research.test.mjs
+node --test scripts/*.test.mjs
 pnpm build
 # With the app running and a test database configured:
 pnpm test:smoke
 ```
 
-The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, project dataset ownership, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`.
+The smoke check verifies the public directory, every registered dataset in the catalog, CSV downloads, signed numeric values, source precision, project dataset ownership, file limits, project isolation and notebook persistence. It creates disposable guest data and removes its project. Set `MOXIE_TEST_ORIGIN` to check another local port. To exercise live third-party research, file storage, hosted inference and message replay, run `MOXIE_TEST_CHAT=1 pnpm test:smoke`. Add `MOXIE_TEST_DEEP=1` to verify background Deep research, per-turn status and replay.
 
 To check the phone layout in Chromium and WebKit, start the app with a populated test database and run the following commands. The browser check creates and removes a guest project. It exercises touch navigation, directory filters, dialog focus and the chat composer with both a shortened window and a simulated on-screen keyboard. Pass `--origin` to test another instance.
 

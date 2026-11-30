@@ -40,7 +40,7 @@ Keep milestones to 4-6 items ordered by dependency. Make questions specific and 
   try {
     const { text, provider, model } = await completeMoxie(
       [{ role: "user", content: prompt }],
-      { maxTokens: 3200, validate: (t) => outlineSchema.parse(readJson(t)) },
+      { maxTokens: 3200, schema: outlineSchema, task: "synthesis" },
     );
     const parsed = outlineSchema.parse(readJson(text));
     const [row] = await db

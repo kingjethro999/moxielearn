@@ -12,6 +12,7 @@ import { projectSourceId } from "@/lib/project-dataset-ref";
 import { loadDataset } from "@/lib/datasets";
 import { collectionFor, collectionUrl } from "@/lib/collections";
 import type { ChatMessage } from "./router";
+import { excerptFor } from "./research-evidence";
 
 async function projectDatasetSource(
   workspaceId: string,
@@ -127,37 +128,10 @@ function sourceKind(
   return "note";
 }
 
-function excerptFor(text: string, budget: number, question: string) {
-  if (text.length <= budget) return text;
-  const opening = text.slice(0, Math.floor(budget / 3));
-  const remaining = budget - opening.length - 5;
-  const keywords = [
-    ...new Set(question.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []),
-  ].filter(
-    (word) =>
-      !/^(what|from|this|that|file|with|about|which|does|these|give|using|attached|source|summarize|please)$/.test(
-        word,
-      ),
-  );
-  let start = opening.length,
-    score = 0;
-  for (let i = opening.length; i < text.length; i += remaining) {
-    const chunk = text.slice(i, i + remaining).toLowerCase();
-    const matches = keywords.reduce(
-      (n, word) => n + Number(chunk.includes(word)),
-      0,
-    );
-    if (matches > score) {
-      start = i;
-      score = matches;
-    }
-  }
-  return (
-    opening +
-    (start === opening.length ? "" : "\n…\n") +
-    text.slice(start, start + remaining)
-  );
-}
+export type ResearchNote = Pick<
+  typeof workspaceNotes.$inferSelect,
+  "id" | "title" | "content"
+>;
 
 export async function buildContextMessages({
   ws,
@@ -166,6 +140,9 @@ export async function buildContextMessages({
   attachments,
   fresh,
   researchStatus,
+  datasets = new Map(),
+  researchNotes = [],
+  onAttachment,
 }: {
   ws: typeof workspaces.$inferSelect;
   userText: string;
@@ -173,6 +150,10 @@ export async function buildContextMessages({
   attachments: EvidenceSource[];
   fresh: EvidenceSource[];
   researchStatus: string;
+  /** Additional catalog datasets matched to the question this turn. */
+  datasets?: Map<string, string>;
+  researchNotes?: ResearchNote[];
+  onAttachment?: (source: EvidenceSource) => (characters: number) => void;
 }) {
   const id = ws.id;
   const [recent, pinned, notes, selectedSource] = await Promise.all([
@@ -267,7 +248,12 @@ export async function buildContextMessages({
     4800,
     Math.floor(15000 / Math.max(1, attachments.length)),
   );
-  for (const source of attachments) add(source, attachmentBudget, "attached");
+  for (const source of attachments) {
+    const finish = onAttachment?.(source);
+    const before = attachedCharacters;
+    add(source, attachmentBudget, "attached");
+    finish?.(attachedCharacters - before);
+  }
   if (selectedSource) add(selectedSource, 6000, "selected project dataset");
   const webBudget = Math.min(
     3200,
@@ -286,6 +272,7 @@ export async function buildContextMessages({
   const ds = await datasetEvidence(
     ws.activeDataset,
     [userText, ws.description, ...notes.map((n) => n.title)].join("\n"),
+    id,
   ).catch(() => "");
   const missingDataset = Boolean(ws.activeDataset && !ds && !selectedSource);
   const collection = collectionFor(ws.activeDataset);
@@ -303,10 +290,34 @@ export async function buildContextMessages({
       title: collection.title,
       kind: "dataset",
       material: "active dataset",
-      text: ds,
+      text: excerptFor(ds, 11000, userText),
     });
   }
-  for (const note of notes) {
+  // Datasets matched to this question join the evidence pool so the model can
+  // cite them even when they are not the project's active dataset.
+  for (const [file, extra] of datasets) {
+    const item = collectionFor(file);
+    if (!extra || !item || file === ws.activeDataset) continue;
+    const index = citations.length + 1;
+    citations.push({
+      index,
+      title: item.title,
+      provider: item.publisher,
+      url: item.sourceUrl || collectionUrl(item.file),
+      evidenceKind: "dataset",
+    });
+    evidence.push({
+      ref: "[S" + index + "]",
+      title: item.title,
+      kind: "dataset",
+      material: "related dataset",
+      text: excerptFor(extra, 4000, userText),
+    });
+  }
+  const relevantNotes = new Map(
+    [...researchNotes, ...notes].map((note) => [note.id, note]),
+  );
+  for (const note of relevantNotes.values()) {
     if (!note.content.trim()) continue;
     const index = citations.length + 1;
     citations.push({

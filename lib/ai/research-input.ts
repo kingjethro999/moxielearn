@@ -128,3 +128,10 @@ export function researchRequest(
       : fallback;
   return { query, direct, generic: !specific && !target && !publicTopic };
 }
+
+// Model-generated discovery text has the same boundary as the original
+// public query. A generated URL is never an instruction to open that page.
+export function publicSearchQuery(raw: string) {
+  const request = researchRequest(raw.replace(urlPattern, " "), []);
+  return request.generic || request.query.length < 5 ? "" : request.query;
+}

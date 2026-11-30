@@ -82,8 +82,8 @@ ${PROMPTS[kind]}`;
       [{ role: "user", content: prompt }],
       {
         maxTokens: 6000,
-        prefer: "gemini",
-        validate: (t) => studySchemas[kind].parse(readJson(t)),
+        task: "synthesis",
+        schema: studySchemas[kind],
       },
     );
     const values = readJson(text);

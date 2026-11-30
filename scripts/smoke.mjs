@@ -9,10 +9,11 @@ import benchmarks from "../lib/benchmark-datasets.json" with { type: "json" };
 import protocols from "../lib/protocol-datasets.json" with { type: "json" };
 
 const base = new URL(process.env.MOXIE_TEST_ORIGIN || "http://localhost:3000");
-async function api(path, { method = "GET", cookie, body } = {}) {
+async function api(path, { method = "GET", cookie, body, headers } = {}) {
   return fetch(new URL(path, base), {
     method,
     headers: {
+      ...headers,
       ...(cookie ? { Cookie: cookie } : {}),
       ...(body ? { "Content-Type": "application/json" } : {}),
     },
@@ -439,6 +440,86 @@ try {
     console.log(
       "Passed live web research, attached evidence, activity replay and duplicate-send checks.",
     );
+    if (process.env.MOXIE_TEST_DEEP === "1") {
+      const deep = {
+        ...body,
+        requestId: randomUUID(),
+        deep: true,
+        content:
+          "How many atlases did the library pilot distribute? Cite the attachment. Compare the evidence we would need to measure a change in school attendance.",
+      };
+      const accepted = await api(path + "/messages", {
+        method: "POST",
+        cookie,
+        body: deep,
+        headers: { Prefer: "respond-async" },
+      });
+      assert.equal(accepted.status, 202);
+      const statusUrl = accepted.headers.get("Location");
+      assert.equal(
+        new URL(statusUrl, base).searchParams.get("requestId"),
+        deep.requestId,
+      );
+      assert.equal((await api(statusUrl, { cookie: otherGuest })).status, 404);
+      const mismatch = await api(path + "/messages", {
+        method: "POST",
+        cookie,
+        body: { ...deep, deep: false },
+      });
+      assert.equal(mismatch.status, 409);
+      assert.equal((await mismatch.json()).code, "request_mismatch");
+      const until = Date.now() + 265000;
+      let reply;
+      do {
+        const state = await api(statusUrl, { cookie });
+        assert.equal(state.status, 200);
+        const { messages } = await state.json();
+        assert.equal(messages.length, 2);
+        reply = messages.find((row) => row.replyTo === deep.requestId);
+        if (reply?.runStatus !== "running") break;
+        await new Promise((resolve) => setTimeout(resolve, 1100));
+      } while (Date.now() < until);
+      assert.equal(reply?.runStatus, "complete");
+      assert.match(reply.content, /37|thirty-seven/i);
+      assert.ok(reply.citations.some((c) => c.sourceId === source.id));
+      for (const step of [
+        "plan",
+        "judge",
+        "draft",
+        "review",
+        "generate",
+        "save",
+        "file-" + source.id,
+      ])
+        assert.ok(
+          reply.activity.some((s) => s.id === step && s.finishedAt),
+          step,
+        );
+      assert.ok(
+        reply.toolTraces.some(
+          (t) => t.tool === "model" && t.query === "final answer" && t.ms >= 0,
+        ),
+      );
+      assert.ok(reply.activity.every((s) => s.status !== "running"));
+      const replay = await api(path + "/messages", {
+        method: "POST",
+        cookie,
+        body: deep,
+      });
+      assert.equal(replay.status, 200);
+      const events = (await replay.text())
+        .split("\n\n")
+        .filter((line) => line.startsWith("data:"))
+        .map((line) => JSON.parse(line.slice(5)));
+      assert.deepEqual(
+        events.map((e) => e.type),
+        ["user_message", "done"],
+      );
+      assert.deepEqual(events[1].message.activity, reply.activity);
+      console.log(
+        "Passed background Deep research, mode conflicts, owner-only progress, draft review, attachment citations and exact replay.",
+      );
+    }
   }
 } finally {
   if (path)

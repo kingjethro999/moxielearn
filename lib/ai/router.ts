@@ -1,4 +1,6 @@
 import "server-only";
+import { z } from "zod";
+import { readJson } from "../generated";
 import { finalAnswer } from "./assistant-output";
 /**
  * Moxie model router.
@@ -26,6 +28,9 @@ export interface StreamMeta {
   provider: string;
   model: string;
   fellBack?: boolean;
+  latencyMs?: number;
+  inputTokens?: number;
+  outputTokens?: number;
 }
 
 export type StreamEvent =
@@ -44,9 +49,27 @@ function has(key: string) {
   return Boolean(process.env[key]);
 }
 
-interface StreamOptions {
+export type ModelAttempt = StreamMeta & { status: "completed" | "error" };
+export type ModelOptions = {
   maxTokens?: number;
   signal?: AbortSignal;
+  prefer?: string;
+  task?: "planning" | "synthesis";
+  onAttempt?: (attempt: ModelAttempt) => void;
+};
+type StreamOptions = ModelOptions & {
+  json?: boolean;
+  schema?: Record<string, unknown>;
+  onUsage?: (input?: number, output?: number) => void;
+};
+
+function format(opts?: StreamOptions) {
+  if (opts?.schema)
+    return {
+      type: "json_schema" as const,
+      json_schema: { name: "moxie_result", schema: opts.schema },
+    };
+  if (opts?.json) return { type: "json_object" as const };
 }
 
 interface Provider {
@@ -65,17 +88,29 @@ async function* groqStream(messages: ChatMessage[], opts?: StreamOptions) {
     timeout: 30000,
     maxRetries: 0,
   });
+  const params = {
+    model: GROQ_MODEL,
+    messages,
+    temperature: 0.6,
+    max_tokens: opts?.maxTokens ?? 4096,
+    response_format: format(opts),
+  };
+  if (opts?.json) {
+    // Groq's schema-constrained completions are non-streaming.
+    const res = await groq.chat.completions.create(params, {
+      signal: opts.signal,
+    });
+    opts.onUsage?.(res.usage?.prompt_tokens, res.usage?.completion_tokens);
+    yield res.choices[0]?.message.content ?? "";
+    return;
+  }
   const res = await groq.chat.completions.create(
-    {
-      model: GROQ_MODEL,
-      messages,
-      stream: true,
-      temperature: 0.6,
-      max_tokens: opts?.maxTokens ?? 4096,
-    },
+    { ...params, stream: true },
     { signal: opts?.signal },
   );
   for await (const chunk of res) {
+    const usage = chunk.x_groq?.usage;
+    if (usage) opts?.onUsage?.(usage.prompt_tokens, usage.completion_tokens);
     const text = chunk.choices[0]?.delta?.content;
     if (text) yield text;
   }
@@ -102,9 +137,18 @@ async function* geminiStream(messages: ChatMessage[], opts?: StreamOptions) {
       abortSignal: opts?.signal,
       temperature: 0.6,
       maxOutputTokens: opts?.maxTokens ?? 4096,
+      ...(opts?.json
+        ? {
+            responseMimeType: "application/json",
+            responseJsonSchema: opts.schema,
+          }
+        : {}),
     },
   });
   for await (const chunk of res) {
+    const usage = chunk.usageMetadata;
+    if (usage)
+      opts?.onUsage?.(usage.promptTokenCount, usage.candidatesTokenCount);
     const text = chunk.text;
     if (text) yield text;
   }
@@ -124,17 +168,37 @@ async function* openAiCompatStream(
     timeout: 40000,
     maxRetries: 0,
   });
-  const res = await client.chat.completions.create(
-    {
-      model,
-      messages,
-      stream: true,
-      temperature: 0.6,
-      max_tokens: opts?.maxTokens ?? 4096,
-    },
-    { signal: opts?.signal },
-  );
+  const params = {
+    model,
+    messages,
+    temperature: 0.6,
+    max_tokens: opts?.maxTokens ?? 4096,
+    response_format: format(opts),
+  };
+  if (opts?.json) {
+    const res = await client.chat.completions.create(params, {
+      signal: opts.signal,
+    });
+    opts.onUsage?.(res.usage?.prompt_tokens, res.usage?.completion_tokens);
+    yield res.choices[0]?.message.content ?? "";
+    return;
+  }
+  const stream = (usage: boolean) =>
+    client.chat.completions.create(
+      {
+        ...params,
+        stream: true,
+        ...(usage && { stream_options: { include_usage: true } }),
+      },
+      { signal: opts?.signal },
+    );
+  const res = await stream(true).catch((error) => {
+    if (!unsupportedOption(error)) throw error;
+    return stream(false);
+  });
   for await (const chunk of res) {
+    if (chunk.usage)
+      opts?.onUsage?.(chunk.usage.prompt_tokens, chunk.usage.completion_tokens);
     const text = chunk.choices[0]?.delta?.content;
     if (text) yield text;
   }
@@ -195,6 +259,65 @@ function providers(): Provider[] {
 }
 
 /**
+ * In-memory circuit breaker: a provider that fails before producing output is
+ * skipped for a cooldown that grows with consecutive failures, so one sick
+ * provider does not add a guaranteed timeout to every request.
+ */
+const breaker = new Map<string, { fails: number; openUntil: number }>();
+const BREAKER_THRESHOLD = 2;
+const BREAKER_BASE_MS = 30000;
+const BREAKER_MAX_MS = 300000;
+
+function providerUsable(p: Provider) {
+  const b = breaker.get(p.name);
+  return !b || b.openUntil <= Date.now();
+}
+
+function recordOutcome(p: Provider, ok: boolean) {
+  const b = breaker.get(p.name) ?? { fails: 0, openUntil: 0 };
+  if (ok) {
+    b.fails = 0;
+    b.openUntil = 0;
+  } else {
+    b.fails += 1;
+    if (b.fails >= BREAKER_THRESHOLD)
+      b.openUntil =
+        Date.now() +
+        Math.min(
+          BREAKER_BASE_MS * 2 ** (b.fails - BREAKER_THRESHOLD),
+          BREAKER_MAX_MS,
+        );
+  }
+  breaker.set(p.name, b);
+}
+
+/** Configured providers minus circuit-open ones, ordered by `prefer`. */
+function unsupportedOption(error: unknown) {
+  const status = (error as { status?: number })?.status;
+  return status === 400 || status === 422;
+}
+
+function chainFor(messages: ChatMessage[], opts?: ModelOptions) {
+  const long = messages.reduce((n, m) => n + m.content.length, 0) > 24000;
+  const prefer =
+    opts?.prefer ??
+    (opts?.task === "planning"
+      ? process.env.MOXIE_PLANNING_PROVIDER || "groq"
+      : opts?.task === "synthesis"
+        ? process.env.MOXIE_SYNTHESIS_PROVIDER || "gemini"
+        : long
+          ? process.env.MOXIE_LONG_CONTEXT_PROVIDER || "gemini"
+          : undefined);
+  const all = providers();
+  const usable = all.filter(providerUsable);
+  // If every provider is cooling down, try them all rather than failing fast.
+  const list = usable.length ? usable : all;
+  if (prefer && !SELF_HOSTED_URL)
+    list.sort((a, b) => Number(b.name === prefer) - Number(a.name === prefer));
+  return list;
+}
+
+/**
  * Stream a chat reply, falling back across providers on failure.
  * Yields delta events, then exactly one meta event, or an error event.
  */
@@ -202,7 +325,7 @@ export async function* streamMoxieReply(
   messages: ChatMessage[],
   opts?: StreamOptions,
 ): AsyncGenerator<StreamEvent, void, void> {
-  const chain = providers();
+  const chain = chainFor(messages, opts);
   if (chain.length === 0) {
     yield {
       type: "error",
@@ -214,7 +337,21 @@ export async function* streamMoxieReply(
 
   for (let i = 0; i < chain.length; i++) {
     const p = chain[i];
-    const gen = finalAnswer(p.stream(messages, opts));
+    const started = Date.now();
+    const meta: StreamMeta = {
+      provider: p.name,
+      model: p.model,
+      fellBack: i > 0,
+    };
+    const gen = finalAnswer(
+      p.stream(messages, {
+        ...opts,
+        onUsage(inputTokens, outputTokens) {
+          if (inputTokens !== undefined) meta.inputTokens = inputTokens;
+          if (outputTokens !== undefined) meta.outputTokens = outputTokens;
+        },
+      }),
+    );
     let yielded = false;
     try {
       for await (const text of gen) {
@@ -222,12 +359,17 @@ export async function* streamMoxieReply(
         yield { type: "delta", text };
       }
       if (!yielded) throw Error("Empty reply");
-      yield {
-        type: "meta",
-        meta: { provider: p.name, model: p.model, fellBack: i > 0 },
-      };
+      recordOutcome(p, true);
+      meta.latencyMs = Date.now() - started;
+      opts?.onAttempt?.({ ...meta, status: "completed" });
+      yield { type: "meta", meta };
       return;
     } catch {
+      opts?.onAttempt?.({
+        ...meta,
+        status: "error",
+        latencyMs: Date.now() - started,
+      });
       if (opts?.signal?.aborted) {
         yield {
           type: "error",
@@ -243,6 +385,7 @@ export async function* streamMoxieReply(
         };
         return;
       }
+      recordOutcome(p, false);
       console.warn("[moxie] provider unavailable:", p.name);
     }
   }
@@ -256,33 +399,69 @@ export async function* streamMoxieReply(
 /** Non-streaming completion used for structured generation (outline, study artifacts). */
 export async function completeMoxie(
   messages: ChatMessage[],
-  opts: {
-    maxTokens?: number;
-    prefer?: string;
-    validate?: (text: string) => unknown;
-  } = {},
-): Promise<{ text: string; provider: string; model: string }> {
-  const chain = providers();
-  if (chain.length === 0) throw new Error("No AI provider configured");
-
-  if (opts.prefer && !SELF_HOSTED_URL)
-    chain.sort(
-      (a, b) => Number(b.name === opts.prefer) - Number(a.name === opts.prefer),
-    );
-  for (const p of chain) {
+  opts: ModelOptions & { schema?: z.ZodType } = {},
+) {
+  const chain = chainFor(messages, opts);
+  const schema = opts.schema?.toJSONSchema({ io: "input", target: "draft-7" });
+  if (schema) delete schema.$schema;
+  for (const [i, p] of chain.entries()) {
+    const started = Date.now();
+    const meta: StreamMeta = {
+      provider: p.name,
+      model: p.model,
+      fellBack: i > 0,
+    };
+    const common = {
+      ...opts,
+      onUsage(inputTokens?: number, outputTokens?: number) {
+        if (inputTokens !== undefined) meta.inputTokens = inputTokens;
+        if (outputTokens !== undefined) meta.outputTokens = outputTokens;
+      },
+    };
+    let validating = false;
     try {
-      // Reuse the streaming generator and concatenate; providers already
-      // validated, keeps a single code path.
       let text = "";
-      for await (const t of p.stream(messages, opts)) text += t;
+      // Compatible endpoints support different response formats. Downgrade
+      // only on a format rejection, and validate every representation locally.
+      const formats = schema
+        ? [
+            { json: true, schema },
+            { json: true, schema: undefined },
+            { schema: undefined },
+          ]
+        : [{ schema: undefined }];
+      for (const [index, responseFormat] of formats.entries()) {
+        opts.signal?.throwIfAborted();
+        try {
+          text = "";
+          for await (const part of finalAnswer(
+            p.stream(messages, { ...common, ...responseFormat }),
+          ))
+            text += part;
+          break;
+        } catch (error) {
+          if (index === formats.length - 1 || !unsupportedOption(error))
+            throw error;
+        }
+      }
       if (!text.trim()) throw Error("Empty draft");
-      opts.validate?.(text);
-      return { text, provider: p.name, model: p.model };
+      validating = true;
+      if (opts.schema) opts.schema.parse(readJson(text));
+      recordOutcome(p, true);
+      meta.latencyMs = Date.now() - started;
+      opts.onAttempt?.({ ...meta, status: "completed" });
+      return { ...meta, text };
     } catch {
-      console.warn("[moxie] provider unavailable:", p.name);
+      opts.onAttempt?.({
+        ...meta,
+        status: "error",
+        latencyMs: Date.now() - started,
+      });
+      if (opts.signal?.aborted) throw Error("The draft timed out.");
+      if (!validating) recordOutcome(p, false);
     }
   }
-  throw new Error(
+  throw Error(
     "The configured providers could not produce a complete draft. Try again.",
   );
 }

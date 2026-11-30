@@ -10,6 +10,7 @@ import {
   MessagesSquare,
   Paperclip,
   RotateCcw,
+  Telescope,
 } from "lucide-react";
 import { Markdown } from "../markdown";
 import { notify } from "../feedback";
@@ -21,6 +22,7 @@ import {
   AttachmentPreviews,
   AttachmentPicker,
 } from "./chat-attachments";
+import { turnIsDeep } from "@/lib/ai/research-evidence";
 import { request, message } from "@/lib/client";
 import type {
   ActivityStep,
@@ -34,6 +36,7 @@ type Submission = {
   content: string;
   attachmentIds: string[];
   requestId: string;
+  deep?: boolean;
 };
 type StreamEvent =
   | { type: "activity"; step: ActivityStep }
@@ -57,6 +60,7 @@ export default function ChatTab({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [text, setText] = useState("");
+  const [deep, setDeep] = useState(false);
   const [sending, setSending] = useState<Submission | null>(null);
   const [draft, setDraft] = useState("");
   const [steps, setSteps] = useState<ActivityStep[]>([]);
@@ -214,18 +218,30 @@ export default function ChatTab({
       return;
     const prior = previous.current;
     const turn =
-      prior?.content === content && prior.attachmentIds.join() === ids.join()
+      prior?.content === content &&
+      prior.attachmentIds.join() === ids.join() &&
+      Boolean(prior.deep) === deep
         ? prior
-        : { requestId: crypto.randomUUID(), content, attachmentIds: ids };
+        : {
+            requestId: crypto.randomUUID(),
+            content,
+            attachmentIds: ids,
+            deep,
+          };
     previous.current = turn;
     void submit(turn, true);
   }
   function retry(user: ChatMessage) {
+    const wasDeep = turnIsDeep(
+      user,
+      list.find((m) => m.replyTo === user.id),
+    );
     void submit(
       {
         requestId: user.id,
         content: user.content,
         attachmentIds: (user.attachments ?? []).map((a) => a.sourceId),
+        deep: wasDeep,
       },
       false,
     );
@@ -388,6 +404,21 @@ export default function ChatTab({
             >
               <Globe2 size={15} /> Web research on
             </span>
+            <button
+              type="button"
+              className="deep-toggle"
+              aria-pressed={deep}
+              disabled={busy}
+              title="Investigate several sources, then review the draft before answering."
+              onClick={() => setDeep((v) => !v)}
+            >
+              {deep ? (
+                <Check size={15} aria-hidden />
+              ) : (
+                <Telescope size={15} aria-hidden />
+              )}{" "}
+              Deep research
+            </button>
           </div>
           <button
             className="send"

@@ -41,6 +41,38 @@ export const studySchemas = {
     practicePrompts: z.array(str),
   }),
 };
+export const queryPlanSchema = z.object({
+  queries: z.array(z.string().trim().min(4).max(240)).min(1).max(4),
+});
+export const sufficiencySchema = z.object({
+  sufficient: z.boolean(),
+  query: z
+    .string()
+    .trim()
+    .max(240)
+    .nullish()
+    .transform((v) => v ?? undefined),
+  missing: z
+    .string()
+    .trim()
+    .max(400)
+    .nullish()
+    .transform((v) => v ?? undefined),
+});
+export const draftReviewSchema = z.object({
+  notes: z.array(z.string().trim().min(4).max(300)).max(6),
+});
+export const deepPlanSchema = z.object({
+  steps: z
+    .array(
+      z.object({
+        question: z.string().trim().min(4).max(300),
+        query: z.string().trim().min(4).max(240),
+      }),
+    )
+    .min(1)
+    .max(4),
+});
 export function readJson(text: string): unknown {
   const begin = text.indexOf("{"),
     end = text.lastIndexOf("}");
@@ -48,3 +80,7 @@ export function readJson(text: string): unknown {
     throw Error("The provider returned an incomplete draft.");
   return JSON.parse(text.slice(begin, end + 1));
 }
+
+export const actionSchema = z.object({
+  action: z.number().int().nonnegative(),
+});

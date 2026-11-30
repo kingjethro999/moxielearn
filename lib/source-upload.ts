@@ -3,6 +3,7 @@
 import type { WorkspaceSource } from "./types";
 import {
   MAX_SOURCE_TEXT,
+  readPdfPages,
   sourceFileError,
   sourceFileFormat,
 } from "./source-files";
@@ -23,27 +24,8 @@ async function readText(file: File, signal: AbortSignal) {
     ).toString();
     signal.throwIfAborted();
     const task = pdf.getDocument({ data: await file.arrayBuffer() });
-    const abort = () => {
-      void task.destroy().catch(() => {});
-    };
-    signal.addEventListener("abort", abort, { once: true });
     try {
-      signal.throwIfAborted();
-      const document = await task.promise;
-      let text = "";
-      for (
-        let i = 1;
-        i <= Math.min(document.numPages, 60) && text.length < MAX_SOURCE_TEXT;
-        i++
-      ) {
-        signal.throwIfAborted();
-        const page = await document.getPage(i);
-        const layer = await page.getTextContent();
-        text +=
-          layer.items.map((item) => ("str" in item ? item.str : "")).join(" ") +
-          "\n";
-      }
-      return text.trim().slice(0, MAX_SOURCE_TEXT);
+      return await readPdfPages(task, signal);
     } catch (error) {
       signal.throwIfAborted();
       if (error instanceof Error && error.name === "PasswordException")
@@ -51,9 +33,6 @@ async function readText(file: File, signal: AbortSignal) {
       throw Error(
         "Couldn’t read this PDF. Try opening it and saving a new copy.",
       );
-    } finally {
-      signal.removeEventListener("abort", abort);
-      await task.destroy().catch(() => {});
     }
   }
   if (kind === "note")

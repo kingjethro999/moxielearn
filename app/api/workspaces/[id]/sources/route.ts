@@ -4,7 +4,7 @@ import { workspaceSources, workspaces } from "@/lib/db/schema";
 import { ownedWorkspace } from "@/lib/workspaces";
 import { and, desc, eq } from "drizzle-orm";
 import { z } from "zod";
-import { extractPage } from "@/lib/ai/tools";
+import { extractPage, publicPage } from "@/lib/ai/tools";
 
 import { removeObject } from "@/lib/storage";
 
@@ -44,6 +44,7 @@ export async function POST(req: Request, { params }: Params) {
   let content = body.content ?? "";
   let provider = "manual";
   let url = body.url;
+  let metadata = {};
 
   if (body.url) {
     try {
@@ -51,7 +52,11 @@ export async function POST(req: Request, { params }: Params) {
       title = title || page.title;
       content = page.content;
       provider = page.provider;
-      url = body.url;
+      url = publicPage(body.url) ?? undefined;
+      metadata = {
+        evidenceKind: page.document ? "document" : "page",
+        retrievedAt: new Date().toISOString(),
+      };
     } catch (err) {
       return NextResponse.json(
         { error: `Could not extract page: ${(err as Error).message}` },
@@ -74,6 +79,7 @@ export async function POST(req: Request, { params }: Params) {
       title,
       url: url ?? null,
       sourceType: body.sourceType,
+      metadata,
       provider,
       content,
       excerpt: content.slice(0, 500),

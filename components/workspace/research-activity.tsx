@@ -37,17 +37,23 @@ export function ResearchActivity({
     .sort()
     .at(-1);
   const latest = current ?? steps.at(-1);
+  const partial = steps.filter(
+    (step) => step.status === "partial" || step.status === "error",
+  ).length;
+  const caption = running
+    ? (latest?.label ?? "Connecting…")
+    : status === "failed"
+      ? "Interrupted"
+      : steps.length +
+        " steps" +
+        (partial ? " · " + partial + " incomplete" : "");
   return (
     <details className="research-activity">
       <summary>
         <ListTree size={16} aria-hidden />
         <strong>Research activity</strong>
-        <span className="activity-caption">
-          {running
-            ? (latest?.label ?? "Connecting…")
-            : status === "failed"
-              ? "Interrupted"
-              : steps.length + " steps"}
+        <span className="activity-caption" role="status" aria-atomic="true">
+          {caption}
         </span>
         {steps[0] && (
           <time>

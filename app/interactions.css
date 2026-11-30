@@ -530,6 +530,39 @@ html[data-navigating] .reading-progress {
 .web-always svg {
   color: var(--success);
 }
+.composer-tools {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.composer .deep-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 2rem;
+  background: transparent;
+  color: var(--secondary);
+  font: 500 0.75rem/1.3 var(--font-geist-sans);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.composer .deep-toggle[aria-pressed="true"] {
+  border-color: var(--brand);
+  color: var(--brand);
+  background: var(--tint);
+}
+.composer .deep-toggle:active:not(:disabled) { background: var(--line); }
+.composer .deep-toggle:focus-visible,
+.research-activity summary:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
+.composer .deep-toggle:disabled { cursor: default; opacity: 0.65; }
+@media (pointer: coarse), (max-width: 720px) {
+  .composer .deep-toggle { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .research-activity .spin { animation: none; }
+}
 .sent-files {
   display: flex;
   justify-content: flex-end;

@@ -1,3 +1,5 @@
+import type { PDFDocumentLoadingTask } from "pdfjs-dist";
+
 export const MAX_FILE_BYTES = 20 * 1024 * 1024;
 export const MAX_SOURCE_TEXT = 60_000;
 export const MAX_ATTACHMENTS = 10;
@@ -76,4 +78,39 @@ export function sourceFileError(file: Pick<File, "name" | "type" | "size">) {
   if (!sourceFileFormat(file))
     return "Unsupported file type. Choose a PDF, CSV, text, image or audio file.";
   return null;
+}
+
+export async function readPdfPages(
+  task: PDFDocumentLoadingTask,
+  signal: AbortSignal,
+) {
+  const abort = () => {
+    void task.destroy().catch(() => {});
+  };
+  signal.addEventListener("abort", abort, { once: true });
+  try {
+    signal.throwIfAborted();
+    const doc = await task.promise;
+    const pages: string[] = [];
+    let length = 0;
+    for (
+      let i = 1;
+      i <= Math.min(doc.numPages, 60) && length < MAX_SOURCE_TEXT;
+      i++
+    ) {
+      signal.throwIfAborted();
+      const page = await doc.getPage(i);
+      const { items } = await page.getTextContent();
+      const text = items
+        .map((item) => ("str" in item ? item.str : ""))
+        .join(" ");
+      pages.push(text);
+      length += text.length;
+      page.cleanup();
+    }
+    return pages.join("\n").trim().slice(0, MAX_SOURCE_TEXT);
+  } finally {
+    signal.removeEventListener("abort", abort);
+    await task.destroy().catch(() => {});
+  }
 }

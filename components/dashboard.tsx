@@ -494,7 +494,7 @@ function ProjectForm({
                     title: title.trim(),
                     description,
                     category,
-                    activeDataset: null,
+                    activeDataset: observation?.file ?? files[0] ?? null,
                     observation,
                   },
                 );

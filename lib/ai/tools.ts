@@ -1,14 +1,19 @@
 import "server-only";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { db, workspaceSources } from "@/lib/db";
 import { publicPage, type researchRequest } from "./research-input";
 export { publicPage, researchRequest } from "./research-input";
 import type { ActivityStep, ToolTrace } from "@/lib/types";
+import type { EvidenceSource } from "./context";
+import { readPublicPdf, respectRobots } from "./public-reader";
+import {
+  excerptFor,
+  mergeHits,
+  readKey,
+  type SearchHit,
+} from "./research-evidence";
+import { MAX_SOURCE_TEXT } from "../source-files";
 
-type SearchHit = {
-  title: string;
-  url: string;
-  snippet: string;
-  provider: string;
-};
 export interface ResearchSource {
   title: string;
   url: string;
@@ -17,6 +22,8 @@ export interface ResearchSource {
   provider: string;
   searchProvider?: string;
   readerProvider?: string;
+  /** Set when the content came from an existing workspace_sources row. */
+  row?: EvidenceSource;
 }
 export type ReportActivity = (step: ActivityStep) => void;
 type ActivityDetails = Pick<ActivityStep, "detail" | "provider" | "url">;
@@ -84,6 +91,34 @@ function stripMarkup(value: string) {
     .replace(/\s+/g, " ")
     .trim();
 }
+
+async function findCachedSource(workspaceId: string, url: string) {
+  const canonical = new URL(readKey(url));
+  const alternate = new URL(canonical);
+  alternate.pathname += alternate.pathname.endsWith("/") ? "" : "/";
+  const variants = [url, canonical.href, alternate.href];
+  if (canonical.pathname === "/" && !canonical.search)
+    variants.push(canonical.origin);
+  const retrieved = sql`coalesce(${workspaceSources.metadata}->>'retrievedAt', to_char(${workspaceSources.createdAt} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"'))`;
+  const [row] = await db
+    .select()
+    .from(workspaceSources)
+    .where(
+      and(
+        eq(workspaceSources.workspaceId, workspaceId),
+        inArray(workspaceSources.url, variants),
+        inArray(workspaceSources.sourceType, ["web", "docs", "pdf"]),
+        sql`(${workspaceSources.metadata}->>'evidenceKind' in ('page','document') or
+      (${workspaceSources.metadata}->>'evidenceKind' is null and ${workspaceSources.provider} in ('firecrawl','jina','zenrows','tinyfish','public-pdf')))`,
+        sql`length(${workspaceSources.content}) > 0`,
+        sql`${retrieved} >= ${new Date(Date.now() - 30 * 86400000).toISOString()}`,
+      ),
+    )
+    .orderBy(desc(retrieved))
+    .limit(1);
+  return row;
+}
+
 function hits(
   rows: {
     title?: string;
@@ -157,7 +192,12 @@ async function crossref(query: string, signal: AbortSignal) {
   );
 }
 
-type ReadResult = { title: string; content: string; provider: string };
+type ReadResult = {
+  title: string;
+  content: string;
+  provider: string;
+  document?: boolean;
+};
 function readable(content: unknown) {
   if (typeof content !== "string") return "";
   const text = content.trim();
@@ -174,21 +214,33 @@ export async function extractPage(
   input: string,
   allowBrowser = true,
   budget?: AbortSignal,
+  focus = "",
 ): Promise<ReadResult> {
-  const url = publicPage(input);
-  if (!url)
+  const found = publicPage(input);
+  if (!found)
     throw Error(
       "Enter a public HTTP or HTTPS page address without credentials.",
     );
+  const url: string = found;
+  const limit = budget ?? AbortSignal.timeout(50000);
+  await respectRobots(url, limit);
+  const race = new AbortController();
+  const fastSignal = AbortSignal.any([race.signal, limit]);
   const errors: string[] = [];
+  const pdf = /\.pdf$/i.test(new URL(url).pathname);
   const readers = [
+    {
+      name: "public-pdf",
+      enabled: true,
+      read: () => readPublicPdf(url, timeout(9000, fastSignal)),
+    },
     {
       name: "firecrawl",
       enabled: Boolean(process.env.FIRECRAWL_API_KEY),
       read: async () => {
         const data = await fetchJson("https://api.firecrawl.dev/v2/scrape", {
           method: "POST",
-          signal: timeout(budget ? 5500 : 14000, budget),
+          signal: timeout(budget ? 5500 : 14000, fastSignal),
           headers: {
             Authorization: "Bearer " + process.env.FIRECRAWL_API_KEY,
             "Content-Type": "application/json",
@@ -205,6 +257,9 @@ export async function extractPage(
         return {
           title: data.data?.metadata?.title,
           content: data.data?.markdown,
+          document: /application\/pdf/i.test(
+            data.data?.metadata?.contentType ?? "",
+          ),
         };
       },
     },
@@ -217,7 +272,7 @@ export async function extractPage(
           headers.Authorization = "Bearer " + process.env.JINA_API_KEY;
         const data = await fetchJson("https://r.jina.ai/" + url, {
           headers,
-          signal: timeout(budget ? 6200 : 12000, budget),
+          signal: timeout(budget ? 6200 : 12000, fastSignal),
         });
         if (data.data?.status >= 400) throw Error("HTTP " + data.data.status);
         return { title: data.data?.title, content: data.data?.content };
@@ -225,7 +280,8 @@ export async function extractPage(
     },
     {
       name: "zenrows",
-      enabled: allowBrowser && Boolean(process.env.ZENROWS_API_KEY),
+      // HTML rendering cannot read a PDF binary; the markdown readers can.
+      enabled: allowBrowser && !pdf && Boolean(process.env.ZENROWS_API_KEY),
       read: async () => {
         const r = await checkedFetch(
           "https://api.zenrows.com/v1/?" +
@@ -267,23 +323,54 @@ export async function extractPage(
       },
     },
   ];
-  for (const reader of readers) {
-    if (!reader.enabled || budget?.aborted) continue;
+  const enabled = readers.filter((r) => r.enabled && !budget?.aborted);
+  async function attempt(reader: (typeof readers)[number]) {
     try {
       const doc = await reader.read();
-      const content = readable(doc.content);
+      const content =
+        reader.name === "public-pdf" && typeof doc?.content === "string"
+          ? doc.content.trim()
+          : readable(doc?.content);
       if (!content) throw Error("No readable text");
+      const pageTitle: unknown = doc?.title;
       return {
-        title: (
-          (typeof doc.title === "string" && doc.title.trim()) ||
-          url
+        title: (typeof pageTitle === "string" && pageTitle.trim()
+          ? pageTitle
+          : url
         ).slice(0, 350),
-        content: content.slice(0, 20000),
+        content: excerptFor(content, MAX_SOURCE_TEXT, focus),
         provider: reader.name,
-      };
+        document:
+          pdf || ("document" in doc && doc.document === true) || undefined,
+      } satisfies ReadResult;
     } catch (error) {
       errors.push(reader.name + " " + causeOf(error));
+      return null;
     }
+  }
+  // The fast readers race; the first readable result wins. Browser-rendering
+  // readers only run when the fast tier cannot produce text.
+  const fast = enabled.filter((r) =>
+    ["public-pdf", "firecrawl", "jina"].includes(r.name),
+  );
+  const slow = enabled.filter((r) => !fast.includes(r));
+  try {
+    return await Promise.any(
+      fast.map(async (reader) => {
+        const result = await attempt(reader);
+        if (!result) throw Error("No readable text");
+        return result;
+      }),
+    );
+  } catch {
+    // Browser readers are available only for explicitly submitted URLs.
+  } finally {
+    race.abort();
+  }
+  for (const reader of slow) {
+    if (budget?.aborted) break;
+    const doc = await attempt(reader);
+    if (doc) return doc;
   }
   throw Error(errors.join(", ") || "Page reading timed out");
 }
@@ -361,54 +448,145 @@ async function encyclopedia(
     : null;
 }
 
+export interface ResearchOptions {
+  /** Enables the workspace source cache for page reads. */
+  workspaceId?: string;
+  /** Prefix for activity step ids when several runs share one turn. */
+  idPrefix?: string;
+  /** Overrides the default 27.5s research budget. */
+  budgetMs?: number;
+  reads?: Map<string, Promise<ReadResult>>;
+  signal?: AbortSignal;
+}
+
+type ReadOutcome = ReadResult | { cached: EvidenceSource } | null;
+
+export async function readResearchPage(
+  url: string,
+  direct: boolean,
+  focus: string,
+  signal: AbortSignal,
+  opts: ResearchOptions,
+) {
+  if (opts.workspaceId) {
+    const cached = await findCachedSource(opts.workspaceId, url).catch(
+      () => null,
+    );
+    if (cached) return { cached };
+  }
+  signal.throwIfAborted();
+  const key = (direct ? "direct:" : "search:") + readKey(url);
+  const existing = opts.reads?.get(key);
+  if (existing) return existing;
+  const reading = extractPage(url, direct, signal, focus);
+  opts.reads?.set(key, reading);
+  try {
+    return await reading;
+  } catch (error) {
+    opts.reads?.delete(key);
+    throw error;
+  }
+}
+
+export function pageSource(
+  url: string,
+  result: Exclude<ReadOutcome, null>,
+  hit?: SearchHit,
+): ResearchSource {
+  if ("cached" in result) {
+    const row = result.cached;
+    return {
+      title: row.title,
+      url,
+      content: row.content,
+      evidenceKind:
+        row.metadata.evidenceKind === "document" ||
+        row.sourceType === "docs" ||
+        row.sourceType === "pdf"
+          ? "document"
+          : "page",
+      provider: row.provider,
+      row,
+    };
+  }
+  return {
+    title: result.title === url && hit ? hit.title : result.title,
+    url,
+    content: result.content,
+    evidenceKind: result.document ? "document" : "page",
+    provider: result.provider,
+    readerProvider: result.provider,
+    searchProvider: hit?.provider,
+  };
+}
+
 export async function runResearch(
   request: ReturnType<typeof researchRequest>,
   report: ReportActivity,
+  opts: ResearchOptions = {},
 ) {
   const { query, direct } = request;
-  const budget = AbortSignal.timeout(27500);
+  const prefix = opts.idPrefix ?? "";
+  const focus = query;
+  const budget = timeout(opts.budgetMs ?? 27500, opts.signal);
+
   const traces: ToolTrace[] = [];
   async function discover() {
-    for (const [name, enabled, search] of [
-      ["tavily", !!process.env.TAVILY_API_KEY, tavily],
-      ["you.com", !!process.env.YOU_API_KEY, you],
-      ["Crossref", true, crossref],
-    ] as const) {
-      if (!enabled) continue;
-      const finish = startActivity(
-        report,
-        "search-" + name,
-        "search",
-        "Search with " + name,
-        { provider: name, detail: query },
-      );
-      try {
-        const results = await search(query, timeout(4700, budget));
-        traces.push({
-          tool: "search",
-          query,
-          provider: name,
-          status: "completed",
-          count: results.length,
-        });
-        finish(
-          results.length ? "completed" : "partial",
-          query + " · " + results.length + " public results",
+    // Every enabled provider searches in parallel; results are merged and
+    // reranked below instead of stopping at the first provider with hits.
+    const jobs = (
+      [
+        ["tavily", !!process.env.TAVILY_API_KEY, tavily],
+        ["you.com", !!process.env.YOU_API_KEY, you],
+        ["Crossref", true, crossref],
+      ] as const
+    )
+      .filter(([, enabled]) => enabled)
+      .map(async ([name, , search]) => {
+        const finish = startActivity(
+          report,
+          prefix + "search-" + name,
+          "search",
+          "Search with " + name,
+          { provider: name, detail: query },
         );
-        if (results.length) return results;
-      } catch (error) {
-        traces.push({ tool: "search", query, provider: name, status: "error" });
-        finish("error", query + " · " + causeOf(error));
-      }
-    }
-    return [];
+        const started = Date.now();
+        try {
+          const results = await search(query, timeout(6000, budget));
+          traces.push({
+            tool: "search",
+            query,
+            provider: name,
+            status: "completed",
+            count: results.length,
+            ms: Date.now() - started,
+          });
+          finish(
+            results.length ? "completed" : "partial",
+            query + " · " + results.length + " public results",
+          );
+          return { provider: name, hits: results };
+        } catch (error) {
+          traces.push({
+            tool: "search",
+            query,
+            provider: name,
+            status: "error",
+            ms: Date.now() - started,
+          });
+          finish("error", query + " · " + causeOf(error));
+          return { provider: name, hits: [] as SearchHit[] };
+        }
+      });
+    return (await Promise.all(jobs)).filter((list) => list.hits.length);
   }
-  const reads = new Map<string, Promise<ReadResult | null>>();
+  const reads = new Map<string, Promise<ReadOutcome>>();
   function read(url: string, isDirect: boolean, hasSnippet: boolean) {
-    if (reads.has(url)) return;
+    const key = readKey(url);
+    if (reads.has(key)) return;
     const finish = startActivity(
       report,
-      "read-" + reads.size,
+      prefix + "read-" + reads.size,
       "read",
       "Read " + new URL(url).hostname,
       {
@@ -419,40 +597,52 @@ export async function runResearch(
       },
     );
     reads.set(
-      url,
-      extractPage(url, isDirect, budget)
-        .then((doc) => {
+      key,
+      (async (): Promise<ReadOutcome> => {
+        const started = Date.now();
+        try {
+          const found = await readResearchPage(
+            url,
+            isDirect,
+            focus,
+            budget,
+            opts,
+          );
+          const doc = "cached" in found ? found.cached : found;
           traces.push({
             tool: "read",
             query: url,
             provider: doc.provider,
             status: "completed",
             count: 1,
+            ms: Date.now() - started,
           });
           finish(
             "completed",
-            doc.content.length.toLocaleString("en-US") +
-              " characters of page text retrieved",
+            ("cached" in found ? "Reused " : "Read ") +
+              doc.content.length.toLocaleString("en-US") +
+              " characters of source text",
             doc.provider,
           );
-          return doc;
-        })
-        .catch((error: Error) => {
+          return found;
+        } catch (error) {
           traces.push({
             tool: "read",
             query: url,
             provider: "page readers",
             status: "error",
+            ms: Date.now() - started,
           });
           finish(
             hasSnippet ? "partial" : "error",
             "Could not extract page text (" +
-              error.message +
+              (error as Error).message +
               ")." +
               (hasSnippet ? " Kept the search snippet." : ""),
           );
           return null;
-        }),
+        }
+      })(),
     );
   }
   const library = query.match(
@@ -462,7 +652,7 @@ export async function runResearch(
     if (!library) return null;
     const finish = startActivity(
       report,
-      "read-docs",
+      prefix + "read-docs",
       "read",
       "Read " + library + " documentation",
       { provider: "context7" },
@@ -495,17 +685,31 @@ export async function runResearch(
   const search = discover();
   direct.forEach((url) => read(url, true, false));
   const docs = documentation();
-  const searchHits = await search;
-  const byUrl = new Map(searchHits.map((hit) => [hit.url, hit]));
-  [...byUrl.values()]
-    .filter((hit) => !reads.has(hit.url))
-    .slice(0, 2)
+  const lists = await search;
+  const rank = startActivity(
+    report,
+    prefix + "rank",
+    "search",
+    "Compare search results",
+    { detail: lists.length + " providers searched" },
+  );
+  const searchHits = mergeHits(lists, query);
+  rank(
+    searchHits.length ? "completed" : "partial",
+    searchHits.length
+      ? searchHits.length + " distinct sources ranked by relevance"
+      : "No usable results",
+  );
+  const byUrl = new Map(searchHits.map((hit) => [readKey(hit.url), hit]));
+  searchHits
+    .filter((hit) => !reads.has(readKey(hit.url)))
+    .slice(0, 3)
     .forEach((hit) => read(hit.url, false, Boolean(hit.snippet)));
   const results: ResearchSource[] = [];
   if (!reads.size) {
     const finish = startActivity(
       report,
-      "read-encyclopedia",
+      prefix + "read-encyclopedia",
       "read",
       "Look for an encyclopedia article",
       { provider: "Wikipedia", detail: query },
@@ -536,20 +740,17 @@ export async function runResearch(
       });
     }
   }
-  const urls = new Set([...direct, ...byUrl.keys()]);
-  for (const url of urls) {
-    const hit = byUrl.get(url);
-    const doc = await reads.get(url);
+  const urls = new Map<string, string>();
+  for (const u of [...direct, ...searchHits.map((hit) => hit.url)]) {
+    const key = readKey(u);
+    if (!urls.has(key)) urls.set(key, u);
+  }
+  for (const url of urls.values()) {
+    const key = readKey(url);
+    const hit = byUrl.get(key);
+    const doc = await reads.get(key);
     if (doc) {
-      results.push({
-        title: doc.title === url && hit ? hit.title : doc.title,
-        url,
-        content: doc.content,
-        evidenceKind: "page",
-        provider: doc.provider,
-        readerProvider: doc.provider,
-        searchProvider: hit?.provider,
-      });
+      results.push(pageSource(url, doc, hit));
     } else if (hit?.snippet) {
       results.push({
         title: hit.title,

@@ -2293,6 +2293,30 @@ summary {
   }
 }
 
+.funding {
+  padding: clamp(38px, 5.5vw, 86px) 0;
+}
+.funding h2 {
+  font: 400 clamp(41px, 4.9vw, 75px)/1.01 var(--display);
+  letter-spacing: -0.035em;
+  margin-bottom: clamp(18px, 2.4vw, 30px);
+}
+.funding h2 em {
+  color: var(--brand);
+}
+.funding p {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--secondary);
+  max-width: 56ch;
+  margin-bottom: clamp(22px, 3vw, 34px);
+}
+.funding .actions {
+  display: flex;
+  gap: 11px;
+  flex-wrap: wrap;
+}
+
 .faq {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
