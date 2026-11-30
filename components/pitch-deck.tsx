@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,10 +12,10 @@ import {
   X,
 } from "lucide-react";
 import explorer from "@/docs/education-explorer.webp";
+import demoCode from "@/docs/school-access-qr.png";
 import {
   artwork,
   slides,
-  educationExplorer,
   type Art,
   type PitchSlide,
 } from "@/lib/pitch-deck/slides";
@@ -24,8 +23,7 @@ import { layout, page, type as typography } from "@/lib/pitch-deck/layout";
 import { MobileNavMenu } from "./mobile-nav-menu";
 
 const imageUrl: Record<Art, string> = {
-  spiraea: "/plates/spiraea.webp",
-  sargassum: "/plates/sargassum.webp",
+  demoCode: demoCode.src,
   explorer: explorer.src,
   mark: "/icon.png",
 };
@@ -141,12 +139,19 @@ function SlideText({ slide }: { slide: PitchSlide }) {
           <dl className="pitch-mobile-figures">
             {panel.figures.map((f) => (
               <div key={f.label}>
-                <dt>{f.label}</dt>
+                <dt>
+                  {f.label.replaceAll("\n", " ")}
+                  {f.source && (
+                    <a href={f.source.url} target="_blank" rel="noreferrer">
+                      {f.source.label} <ArrowUpRight size={13} />
+                    </a>
+                  )}
+                </dt>
                 <dd>{f.value}</dd>
               </div>
             ))}
           </dl>
-          <small>{panel.date}</small>
+          {panel.date && <small>{panel.date}</small>}
         </>
       )}
       {panel.kind === "chart" && (
@@ -157,35 +162,41 @@ function SlideText({ slide }: { slide: PitchSlide }) {
           </caption>
           <thead>
             <tr>
-              <th scope="col">Year</th>
-              <th scope="col">Percent</th>
+              <th scope="col">Country</th>
+              <th scope="col">Out of school</th>
             </tr>
           </thead>
           <tbody>
             {panel.points.map((p) => (
-              <tr key={p.year}>
-                <th scope="row">{p.year}</th>
-                <td>{p.value.toFixed(1)}%</td>
+              <tr key={p.country}>
+                <th scope="row">{p.country}</th>
+                <td>{p.percent.toFixed(2)}%</td>
               </tr>
             ))}
           </tbody>
         </table>
       )}
-      {(panel.kind === "plate" || panel.kind === "product") && (
+      {panel.kind === "product" && (
         <figure className={"pitch-reader-" + panel.kind}>
           <Image
             src={imageUrl[panel.art]}
             alt={artwork[panel.art]}
-            width={panel.kind === "plate" ? 382 : 820}
-            height={panel.kind === "plate" ? 540 : 883}
+            width={explorer.width}
+            height={explorer.height}
             unoptimized
           />
-          <figcaption>
-            {panel.kind === "plate"
-              ? panel.species + " · Anna Atkins"
-              : panel.caption}
-          </figcaption>
+          <figcaption>{panel.caption}</figcaption>
         </figure>
+      )}
+      {slide.action && (
+        <a
+          className="pitch-reader-action"
+          href={slide.action.url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          {slide.action.label} <ArrowUpRight size={15} />
+        </a>
       )}
     </article>
   );
@@ -315,16 +326,6 @@ export function PitchDeck() {
             <a href={slide.source.url} target="_blank" rel="noreferrer">
               {slide.source.label} <ArrowUpRight size={14} />
             </a>
-            {slide.id === "evidence" && (
-              <Link href={educationExplorer}>
-                Open the education explorer <ArrowRight size={14} />
-              </Link>
-            )}
-            {slide.action && (
-              <a href={slide.action.url} target="_blank" rel="noreferrer">
-                {slide.action.label} <ArrowUpRight size={14} />
-              </a>
-            )}
           </div>
         </section>
       </div>

@@ -5,18 +5,15 @@ import { cacheLife } from "next/cache";
 import PDFDocument from "pdfkit";
 import PptxGenJS from "pptxgenjs";
 import sharp from "sharp";
-import { artwork, slides, type Art } from "./slides";
+import { artwork, deckTitle, slides, type Art } from "./slides";
 import { layout, page, type as typography, type Element } from "./layout";
 
 export type DeckFormat = "pdf" | "pptx";
-const title = "Moxie Learn — Who gets the next classroom set?";
 type Picture = Extract<Element, { kind: "image" }>;
 const scenes = slides.map(layout);
 const readArtwork = {
-  spiraea: () =>
-    readFile(path.join(process.cwd(), "public/plates/spiraea.webp")),
-  sargassum: () =>
-    readFile(path.join(process.cwd(), "public/plates/sargassum.webp")),
+  demoCode: () =>
+    readFile(path.join(process.cwd(), "docs/school-access-qr.png")),
   explorer: () =>
     readFile(path.join(process.cwd(), "docs/education-explorer.webp")),
   mark: () => readFile(path.join(process.cwd(), "public/icon.png")),
@@ -39,7 +36,7 @@ async function preparePictures() {
     pictures.set(
       art,
       await (
-        art === "mark" ? resized.png() : resized.jpeg({ quality: 94 })
+        art === "explorer" ? resized.jpeg({ quality: 94 }) : resized.png()
       ).toBuffer(),
     );
   }
@@ -52,7 +49,7 @@ async function makePdf(pictures: Map<Art, Buffer>) {
     margin: 0,
     autoFirstPage: false,
     info: {
-      Title: title,
+      Title: deckTitle,
       Author: "Moxie Learn",
       Subject: "Education research workspace pitch deck",
     },
@@ -109,7 +106,7 @@ async function makePowerPoint(pictures: Map<Art, Buffer>) {
   const deck = new PptxGenJS();
   deck.layout = "LAYOUT_WIDE";
   deck.author = "Moxie Learn";
-  deck.title = title;
+  deck.title = deckTitle;
   deck.subject = "Education research workspace pitch deck";
   deck.theme = { headFontFace: "Georgia", bodyFontFace: "Arial" };
   for (const [index, elements] of scenes.entries()) {
@@ -141,7 +138,7 @@ async function makePowerPoint(pictures: Map<Art, Buffer>) {
           ...(item.link && { hyperlink: { url: item.link } }),
         });
       } else if (item.kind === "image") {
-        const mime = item.art === "mark" ? "image/png" : "image/jpeg";
+        const mime = item.art === "explorer" ? "image/jpeg" : "image/png";
         slide.addImage({
           x,
           w,

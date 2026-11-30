@@ -160,6 +160,10 @@
   overflow: hidden;
   white-space: nowrap;
 }
+/* On wide slides the same links are already keyboard-accessible in the canvas. */
+.pitch-reader a {
+  display: none;
+}
 .pitch-controls {
   gap: 12px;
   padding: 9px 0;
@@ -350,14 +354,30 @@
     margin: 3px 0 0;
   }
   .pitch-reader .pitch-mobile-figures div {
-    display: flex;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-    align-items: baseline;
-    gap: 14px;
+    display: grid;
+    gap: 5px;
+  }
+  .pitch-mobile-figures dt {
+    font-weight: 450;
   }
   .pitch-mobile-figures dd {
-    font: 34px/1 var(--display);
+    grid-row: 1;
+    margin: 0;
+    font: 40px/1 var(--display);
+  }
+  .pitch-stage .pitch-reader a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: 40px;
+    gap: 4px;
+    color: var(--brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    font-size: 14px;
+  }
+  .pitch-reader-action {
+    margin-top: 12px;
   }
   .pitch-reader small,
   .pitch-reader figcaption {
@@ -371,9 +391,6 @@
   .pitch-reader figure img {
     width: 100%;
     object-fit: cover;
-  }
-  .pitch-reader-plate img {
-    height: clamp(135px, 40vw, 220px);
   }
   .pitch-reader-product img {
     height: auto;

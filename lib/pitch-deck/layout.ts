@@ -14,6 +14,7 @@ export const colors = {
 };
 export const type = {
   cover: { serif: true, size: 74, leading: 70 },
+  introduction: { serif: true, size: 49, leading: 51 },
   title: { serif: true, size: 57, leading: 55 },
   stat: { serif: true, size: 52, leading: 54 },
   heading: { serif: true, size: 29, leading: 32 },
@@ -45,7 +46,6 @@ export function layout(slide: PitchSlide, index: number): Element[] {
   const secondary = slide.dark ? "#D1DDF1" : colors.secondary;
   const accent = slide.dark ? colors.pale : colors.blue;
   const rule = slide.dark ? "#40516F" : colors.rule;
-  const plate = panel.kind === "plate";
   function text(
     value: string,
     x: number,
@@ -65,41 +65,40 @@ export function layout(slide: PitchSlide, index: number): Element[] {
   }
 
   rect(0, 0, page.width, page.height, slide.dark ? colors.night : colors.paper);
-  if (plate) {
-    image(panel.art, 578, 0, 382, 540);
-    rect(600, 467, 306, 54, colors.paper);
-    text(panel.species, 612, 489, 281, "detail");
-    text(
-      slide.source.label,
-      612,
-      508,
-      286,
-      "label",
-      colors.secondary,
-      slide.source.url,
-    );
+  if (panel.kind === "demo" || panel.kind === "product") {
     image("mark", 48, 36, 32, 32);
-    text("Moxie Learn", 91, 59, 180, "brand");
+    text(
+      panel.kind === "demo" ? "Moxie Learn" : "Education track",
+      91,
+      59,
+      225,
+      "brand",
+    );
   } else {
     text(slide.section, 48, 55, 407, "detail", accent);
   }
-
-  text(
-    slide.title,
-    48,
-    plate ? 206 : 163,
-    plate ? 519 : 443,
-    plate ? "cover" : "title",
-  );
-  text(slide.body, 49, plate ? 337 : 278, plate ? 508 : 439, "body", secondary);
+  if (panel.kind === "product") {
+    text(slide.title, 48, 142, 455, "introduction");
+    text(slide.body, 49, 360, 445, "body", secondary);
+  } else if (panel.kind === "demo") {
+    text(slide.title, 48, 174, 472, "cover");
+    text(slide.body, 49, 306, 466, "body", secondary);
+  } else {
+    text(slide.title, 48, 154, 451, "title");
+    text(slide.body, 49, 260, 442, "body", secondary);
+  }
   if (slide.action)
-    text(slide.action.label, 49, 464, 457, "detail", accent, slide.action.url);
+    text(slide.action.label, 49, 455, 457, "detail", accent, slide.action.url);
 
   switch (panel.kind) {
+    case "demo":
+      rect(526, 54, 387, 383, colors.tint);
+      image(panel.art, 585, 87, 270, 270);
+      text(panel.caption, 569, 399, 330, "detail");
+      break;
     case "entries": {
-      const top = panel.entries.length === 2 ? 165 : 121;
       for (const [i, entry] of panel.entries.entries()) {
-        const y = top + i * (panel.entries.length === 2 ? 127 : 118);
+        const y = 118 + i * 121;
         rect(525, y - 34, 382, 1, rule);
         text(entry.heading, 525, y, 385, "heading");
         text(entry.text, 525, y + 29, 392, "detail", secondary);
@@ -107,56 +106,79 @@ export function layout(slide: PitchSlide, index: number): Element[] {
       break;
     }
     case "chart": {
-      rect(509, 91, 411, 333, colors.tint);
-      text(panel.heading, 532, 130, 366, "detail");
-      text(panel.unit, 532, 153, 366, "label", secondary);
-      const barX = 583,
-        barWidth = 245;
+      rect(512, 88, 401, 337, colors.tint);
+      text(panel.heading, 536, 131, 353, "heading");
+      text(panel.unit, 537, 160, 353, "detail", secondary);
+      const barX = 538,
+        barWidth = 319;
       panel.points.forEach((point, i) => {
-        const y = 201 + i * 52;
-        text(String(point.year), 532, y + 4, 44, "label");
-        rect(barX, y - 7, barWidth, 9, "#D3E1F7");
-        rect(barX, y - 7, (barWidth * point.value) / 100, 9, colors.blue);
-        text(point.value.toFixed(1) + "%", 843, y + 4, 62, "label");
+        const y = 218 + i * 83;
+        text(point.country, barX, y, 190, "detail");
+        text(point.percent.toFixed(2) + "%", 821, y, 67, "detail");
+        rect(barX, y + 11, barWidth, 13, "#D3E1F7");
+        rect(
+          barX,
+          y + 11,
+          (barWidth * point.percent) / panel.axisEnd,
+          13,
+          colors.blue,
+        );
       });
-      text("0%", barX, 395, 40, "label", secondary);
-      text("100%", barX + barWidth - 32, 395, 48, "label", secondary);
+      rect(barX, 359, barWidth, 1, rule);
+      for (let tick = 0; tick <= panel.axisEnd; tick += 10) {
+        const x = barX + (barWidth * tick) / panel.axisEnd;
+        rect(x, 359, 1, 6, colors.secondary);
+        text(
+          tick + "%",
+          x - (tick === 0 ? 0 : 10),
+          385,
+          40,
+          "label",
+          secondary,
+        );
+      }
       break;
     }
     case "product":
-      rect(515, 25, 384, 413, colors.rule);
-      image(panel.art, 516, 26, 382, 411);
-      text(panel.caption, 516, 458, 400, "label", secondary);
+      rect(515, 0, 445, 472, colors.tint);
+      rect(545, 23, 384, 413, colors.rule);
+      image(panel.art, 546, 24, 382, 411);
+      text(panel.caption, 545, 456, 390, "label", secondary);
       break;
-    case "figures":
-      rect(518, 73, 396, 367, colors.tint);
+    case "figures": {
+      const rowHeight = panel.date ? 98 : 172;
+      rect(518, 73, 396, 368, colors.tint);
       panel.figures.forEach((figure, i) => {
-        const y = 141 + i * 100;
+        const y = 137 + i * rowHeight;
         text(figure.value, 548, y, 341, "stat");
         text(figure.label, 549, y + 24, 335, "detail", secondary);
+        if (figure.source) {
+          const baseline =
+            y + 28 + figure.label.split("\n").length * type.detail.leading;
+          text(
+            figure.source.label,
+            549,
+            baseline,
+            335,
+            "label",
+            accent,
+            figure.source.url,
+          );
+        }
         if (i < panel.figures.length - 1)
-          rect(549, y + 40, 329, 1, colors.rule);
+          rect(549, y + rowHeight - 58, 329, 1, colors.rule);
       });
-      text(panel.date, 549, 415, 333, "label", secondary);
+      if (panel.date) text(panel.date, 549, 413, 347, "label", secondary);
       break;
+    }
   }
 
-  rect(48, 477, plate ? 475 : 864, 1, rule);
-  if (plate)
-    text(
-      "An academic workspace",
-      49,
-      509,
-      374,
-      "label",
-      secondary,
-    );
-  else
-    text(slide.source.label, 49, 509, 538, "label", accent, slide.source.url);
+  rect(48, 477, 864, 1, rule);
+  text(slide.source.label, 49, 509, 605, "label", accent, slide.source.url);
   const folio =
     String(index + 1).padStart(2, "0") +
     " / " +
     String(slides.length).padStart(2, "0");
-  text(folio, plate ? 470 : 857, 509, 59, "label", secondary);
+  text(folio, 857, 509, 59, "label", secondary);
   return elements;
 }

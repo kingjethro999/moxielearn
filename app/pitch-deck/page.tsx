@@ -9,7 +9,7 @@ import "./pitch.css";
 export const metadata: Metadata = {
   title: "Pitch deck",
   description:
-    "Explore Moxie Learn’s education research pitch and download the slides as a PDF or editable PowerPoint.",
+    "Moxie Learn is a sourced research notebook that turns global education data into decisions. Explore the evidence or download the education pitch as a PDF or PowerPoint.",
 };
 
 export default function PitchPage() {

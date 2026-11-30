@@ -38,11 +38,11 @@ For production, run `pnpm build` and `pnpm start` on a Node host. Set the same s
 
 ## Demo in two minutes
 
-With the app running, open `/pitch-deck` for the classroom book-lending story. Choose a slide from Contents, use the arrow keys, or select **Present** and press Escape to return. **Download PDF** saves one widescreen page per slide. **Download PPTX** saves an editable PowerPoint with presenter notes. Both downloads work for guests and use the same slide content and repository images as the web viewer.
+Open `/pitch-deck` for the Education track pitch. It shows how an education team can turn a question about school access into a cited finding, using the World Bank’s 2024 figures for Ghana and Senegal. The deck covers the public catalog, Study Room, the team’s Moxie model and the hosted providers behind the live notebook. Choose a slide from Contents, use the arrow keys, or select **Present**. Guests can download the same slides as a PDF or an editable PowerPoint with presenter notes.
 
-1. On the landing page, find **Who gets the next classroom set?** Inspect Nigeria’s latest reported lower secondary completion rates and choose **Explore the completion data**.
-2. Pick a year or country. The tooltip and **View source rows** show the World Bank’s published value. **Start a project** saves your selection and its source in the first field note.
-3. In **Conversation**, ask “How could I compare youth literacy and secondary school completion?” After the reply, use **Add** beside a relevant public dataset. Open **Data explorer** to inspect it. The same dataset is saved in **Source library**.
+1. Open **Primary-age children out of school** in the public data explorer. Select **Ghana** and **2024**, then **Senegal** and **2024**. The rates were 4.77% and 24.53%. [Open the indicator](https://moxielearn.vercel.app/datasets?file=wb-primary-age-out-of-school.csv)
+2. Open **View source rows** to check the observation. **Start a project** saves the selected country, year, value and source in the first field note.
+3. In **Conversation**, ask “What district enrolment and population data would help explain the school-access gap?” Expand **Research activity**, follow a citation and save the reply as a note. Use **Add** on a relevant dataset suggestion to keep it in the **Source library**.
 4. Under **Data explorer → Add your own dataset**, upload a CSV or TSV, or paste a Kaggle or Hugging Face dataset page. Ask about the active dataset in your next message.
 5. In **Study room**, generate flashcards, a practice quiz or a study guide from your project. Return to **My desk** to rename or delete the project.
 
