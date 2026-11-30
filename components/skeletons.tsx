@@ -26,15 +26,20 @@ export function DeskSkeleton({
   label?: string;
 }) {
   return (
-    <div className="desk-grid skeleton-desk">
-      <aside className="rail" aria-hidden>
-        <span />
-        <span />
-        <span />
-      </aside>
-      <div className="desk-main">
-        <div className="skeleton-heading" aria-hidden />
-        <ListSkeleton label={label} rows={4} />
+    <div className="desk skeleton-desk">
+      <div className="desk-bar" aria-hidden>
+        <i className="skeleton-heading" />
+      </div>
+      <div className="desk-grid">
+        <aside className="rail desktop-rail" aria-hidden>
+          <span />
+          <span />
+          <span />
+        </aside>
+        <div className="desk-main">
+          <div className="skeleton-heading" aria-hidden />
+          <ListSkeleton label={label} rows={4} />
+        </div>
       </div>
     </div>
   );

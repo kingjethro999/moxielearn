@@ -3,24 +3,19 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import {
-  ArrowLeft,
   ArrowRight,
-  ChevronDown,
-  BookOpen,
   FileSpreadsheet,
   Layers3,
   LibraryBig,
   ListChecks,
   MessagesSquare,
   NotebookPen,
-  PanelLeftClose,
-  PanelLeftOpen,
 } from "lucide-react";
 import { request, message } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
 import { ProjectData } from "./workspace/project-data";
-import { MobileNavMenu } from "./mobile-nav-menu";
-import { DeskSkeleton } from "./skeletons";
+import { DeskShell } from "./desk-shell";
+import { ListSkeleton } from "./skeletons";
 import ChatTab from "./workspace/chat";
 import SourcesTab from "./workspace/sources";
 import NotesTab from "./workspace/notes";
@@ -46,8 +41,7 @@ function ProjectNotebook({ id }: { id: string }) {
   const active =
     sections.find((s) => s.id === params.get("tab")) ?? sections[0];
   const [ws, setWs] = useState<Workspace | null>(null),
-    [error, setError] = useState(""),
-    [collapsed, setCollapsed] = useState(false);
+    [error, setError] = useState("");
   const load = useCallback(async () => {
     try {
       const r = await request<{ workspace: Workspace }>(
@@ -63,20 +57,7 @@ function ProjectNotebook({ id }: { id: string }) {
     void Promise.resolve().then(load);
   }, [load]);
   const route = (tab: string) => "/workspace/" + id + "?tab=" + tab;
-  if (error)
-    return (
-      <main className="missing" id="main">
-        <h1>Couldn’t open this project.</h1>
-        <p role="alert">{error}</p>
-        <button className="action outline" onClick={load}>
-          Try again
-        </button>
-        <Link href="/dashboard" className="link">
-          Back to my desk
-        </Link>
-      </main>
-    );
-  if (!ws) return <DeskSkeleton label="Opening project…" />;
+  const title = ws?.title ?? "Project notebook";
   const sectionLinks = sections.map(({ id: tab, name, icon: Icon }) => (
     <Link
       key={tab}
@@ -91,90 +72,69 @@ function ProjectNotebook({ id }: { id: string }) {
     </Link>
   ));
   return (
-    <div className={"desk-grid project-grid " + (collapsed ? "folded" : "")}>
-      <aside className="rail">
-        <Link href="/dashboard" className="rail-back">
-          <ArrowLeft size={15} />
-          My projects
-        </Link>
-        <div className="rail-title">
-          <BookOpen size={19} />
-          <strong>{ws.title}</strong>
-        </div>
-        <nav className="desktop-sections" aria-label="Project sections">
-          {sectionLinks}
-        </nav>
-        <MobileNavMenu
-          className="project-menu"
-          label="Project sections"
-          trigger={
-            <>
-              Project sections <ChevronDown size={16} aria-hidden />
-            </>
-          }
-        >
-          <nav aria-label="Project sections">{sectionLinks}</nav>
-        </MobileNavMenu>
-        <button
-          className="rail-fold"
-          aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
-          onClick={() => setCollapsed(!collapsed)}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={17} />
-          ) : (
-            <PanelLeftClose size={17} />
-          )}
-          <span>Collapse</span>
-        </button>
-      </aside>
+    <DeskShell
+      project={{ title, section: active.name, links: sectionLinks }}
+      conversation={active.id === "chat"}
+    >
       <main className={"project-main tab-" + active.id} id="main">
         <div className="crumb">
           <Link href="/dashboard">My desk</Link>
           <span>/</span>
-          <span>{ws.title}</span>
+          <span>{title}</span>
         </div>
         <div className="project-heading">
-          <h1>{active.id === "overview" ? ws.title : active.name}</h1>
-          {active.id === "overview" && (
+          <h1>{active.id === "overview" ? title : active.name}</h1>
+          {active.id === "overview" && ws && (
             <p>
               {projectIdentity(ws.category)} · {ws.category}
             </p>
           )}
         </div>
-        {active.id === "overview" && (
+        {error ? (
+          <div className="quiet-block" role="alert">
+            <p>Couldn’t open this project. {error}</p>
+            <button className="small-action" onClick={load}>
+              Try again
+            </button>
+          </div>
+        ) : active.id === "chat" ? (
+          <ChatTab workspaceId={id} workspace={ws} onWorkspaceChange={setWs} />
+        ) : !ws ? (
+          <ListSkeleton label="Opening project…" />
+        ) : (
           <>
-            <OverviewTab workspace={ws} onWorkspaceChange={setWs} />
-            <div className="overview-links">
-              <Link href={route("chat")}>
-                <MessagesSquare size={21} />
-                <span>Talk through the project</span>
-                <ArrowRight size={16} />
-              </Link>
-              <Link href={route(ws.activeDataset ? "data" : "sources")}>
-                <LibraryBig size={21} />
-                <span>
-                  {ws.activeDataset
-                    ? "Inspect your dataset"
-                    : "Collect a source"}
-                </span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
+            {active.id === "overview" && (
+              <>
+                <OverviewTab workspace={ws} onWorkspaceChange={setWs} />
+                <div className="overview-links">
+                  <Link href={route("chat")}>
+                    <MessagesSquare size={21} />
+                    <span>Talk through the project</span>
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link href={route(ws.activeDataset ? "data" : "sources")}>
+                    <LibraryBig size={21} />
+                    <span>
+                      {ws.activeDataset
+                        ? "Inspect your dataset"
+                        : "Collect a source"}
+                    </span>
+                    <ArrowRight size={16} />
+                  </Link>
+                </div>
+              </>
+            )}
+            {active.id === "sources" && (
+              <SourcesTab workspace={ws} onWorkspaceChange={setWs} />
+            )}
+            {active.id === "notes" && <NotesTab workspace={ws} />}
+            {active.id === "study" && <StudyTab workspace={ws} />}
+            {active.id === "data" && (
+              <ProjectData workspace={ws} onChange={setWs} />
+            )}
           </>
         )}
-        {active.id === "chat" && (
-          <ChatTab workspace={ws} onWorkspaceChange={setWs} />
-        )}
-        {active.id === "sources" && (
-          <SourcesTab workspace={ws} onWorkspaceChange={setWs} />
-        )}
-        {active.id === "notes" && <NotesTab workspace={ws} />}
-        {active.id === "study" && <StudyTab workspace={ws} />}
-        {active.id === "data" && (
-          <ProjectData workspace={ws} onChange={setWs} />
-        )}
       </main>
-    </div>
+    </DeskShell>
   );
 }

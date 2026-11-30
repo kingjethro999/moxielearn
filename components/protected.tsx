@@ -2,18 +2,14 @@ import { DeskSkeleton } from "@/components/skeletons";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { identity } from "@/lib/session";
-import { DeskHeader } from "./desk-header";
+import { DeskAccess } from "./desk-shell";
 async function Access({ children }: { children: React.ReactNode }) {
   const viewer = await identity();
   if (!viewer) redirect("/auth");
   return (
-    <div className="desk">
-      <a className="skip" href="#main">
-        Skip to notebook
-      </a>
-      <DeskHeader kind={viewer.kind} name={viewer.name} />
+    <DeskAccess viewer={{ kind: viewer.kind, name: viewer.name }}>
       {children}
-    </div>
+    </DeskAccess>
   );
 }
 export function Protected({ children }: { children: React.ReactNode }) {

@@ -281,6 +281,7 @@ export function AttachmentPicker({
     <>
       <button
         id={queue.pickerId}
+        aria-label={label}
         type="button"
         className="small-action"
         disabled={disabled || queue.items.length >= MAX_ATTACHMENTS}
@@ -293,7 +294,7 @@ export function AttachmentPicker({
         onClick={() => input.current?.click()}
       >
         <Paperclip size={16} aria-hidden />
-        {label}
+        <span>{label}</span>
       </button>
       <span className="sr-only" id={description}>
         {tablesOnly

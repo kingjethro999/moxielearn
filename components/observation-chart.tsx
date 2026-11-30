@@ -3,6 +3,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -43,9 +44,11 @@ export function ObservationChart({
   horizontal?: boolean;
 }) {
   const frame = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLDivElement>(null);
   const buttons = useRef(new Map<number, HTMLButtonElement>());
   const tipId = useId();
   const [hot, setHot] = useState<number | null>(null);
+  const [scrollable, setScrollable] = useState(false);
   const [position, setPosition] = useState({ x: 0, y: 0 });
   const first = points[0],
     last = points.at(-1);
@@ -55,11 +58,37 @@ export function ObservationChart({
   const span = max - min || 1;
   const baseline = (max / span) * 100;
   const focusYear = active?.year ?? selectedYear ?? last?.year;
+  // Change only the plot's horizontal scroll position. A selection must not
+  // pull the surrounding notebook or public page up to the figure.
+  useLayoutEffect(() => {
+    const view = scroller.current;
+    if (!view || horizontal) return;
+    function fit() {
+      if (!view) return;
+      setScrollable(view.scrollWidth > view.clientWidth + 1);
+      const bar = buttons.current.get(selectedYear ?? last?.year ?? -1);
+      if (!bar) return;
+      const box = bar.getBoundingClientRect();
+      const bounds = view.getBoundingClientRect();
+      if (box.left < bounds.left) view.scrollLeft += box.left - bounds.left;
+      else if (box.right > bounds.right)
+        view.scrollLeft += box.right - bounds.right;
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(view);
+    if (view.firstElementChild) observer.observe(view.firstElementChild);
+    return () => observer.disconnect();
+  }, [horizontal, selectedYear, first?.year, last?.year]);
   const positionTip = useCallback(
     (year: number) => {
       const box = buttons.current.get(year)?.getBoundingClientRect();
       const area = frame.current?.getBoundingClientRect();
       if (!area || !box) return;
+      if (box.right <= area.left || box.left >= area.right) {
+        setHot(null);
+        return;
+      }
       const pad = Math.min(118, area.width / 2);
       const center = horizontal
         ? area.width * 0.62
@@ -104,90 +133,131 @@ export function ObservationChart({
         horizontal ? "metric-chart horizontal" : "metric-chart vertical"
       }
       ref={frame}
+      data-scrollable={scrollable}
       onMouseLeave={() => setHot(null)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setHot(null);
       }}
     >
       <div
-        className="metric-plot"
-        role="group"
-        aria-label={entity + " · " + metric}
-        style={
-          horizontal
-            ? undefined
-            : ({ ...track, "--baseline": baseline + "%" } as CSSProperties)
-        }
+        className="metric-scroll"
+        ref={scroller}
+        onScroll={() => {
+          if (hot !== null) positionTip(hot);
+        }}
       >
-        {points.map((point, index) => {
-          const ratio = (Math.abs(point.value) / span) * 100;
-          return (
-            <button
-              key={point.year}
-              type="button"
-              ref={(el) => {
-                if (el) buttons.current.set(point.year, el);
-                else buttons.current.delete(point.year);
-              }}
-              tabIndex={point.year === focusYear ? 0 : -1}
-              aria-label={
-                point.year +
-                " · " +
-                measurement(point.value, unit, true, point.raw)
-              }
-              aria-describedby={hot === point.year ? tipId : undefined}
-              aria-pressed={onSelect ? point.year === selectedYear : undefined}
-              data-hot={hot === point.year}
-              style={
-                horizontal
-                  ? undefined
-                  : { gridColumn: point.year - first.year + 1, gridRow: 1 }
-              }
-              onFocus={() => inspect(point.year)}
-              onMouseEnter={() => inspect(point.year)}
-              onClick={() => {
-                inspect(point.year);
-                onSelect?.(point.year);
-              }}
-              onKeyDown={(e) => {
-                const dest =
-                  e.key === "Home"
-                    ? 0
-                    : e.key === "End"
-                      ? points.length - 1
-                      : e.key === "ArrowLeft" || e.key === "ArrowUp"
-                        ? index - 1
-                        : e.key === "ArrowRight" || e.key === "ArrowDown"
-                          ? index + 1
-                          : undefined;
-                if (dest === undefined) return;
-                e.preventDefault();
-                buttons.current
-                  .get(
-                    points[Math.max(0, Math.min(dest, points.length - 1))].year,
-                  )
-                  ?.focus();
-              }}
+        <div
+          className="metric-series"
+          style={{ "--year-count": years } as CSSProperties}
+        >
+          <div
+            className="metric-plot"
+            role="group"
+            aria-label={entity + " · " + metric}
+            style={
+              horizontal
+                ? undefined
+                : ({ ...track, "--baseline": baseline + "%" } as CSSProperties)
+            }
+          >
+            {points.map((point, index) => {
+              const ratio = (Math.abs(point.value) / span) * 100;
+              return (
+                <button
+                  key={point.year}
+                  type="button"
+                  ref={(el) => {
+                    if (el) buttons.current.set(point.year, el);
+                    else buttons.current.delete(point.year);
+                  }}
+                  tabIndex={point.year === focusYear ? 0 : -1}
+                  aria-label={
+                    point.year +
+                    " · " +
+                    measurement(point.value, unit, true, point.raw)
+                  }
+                  aria-describedby={hot === point.year ? tipId : undefined}
+                  aria-pressed={
+                    onSelect ? point.year === selectedYear : undefined
+                  }
+                  data-hot={hot === point.year}
+                  style={
+                    horizontal
+                      ? undefined
+                      : { gridColumn: point.year - first.year + 1, gridRow: 1 }
+                  }
+                  onFocus={() => inspect(point.year)}
+                  onMouseEnter={() => inspect(point.year)}
+                  onClick={() => {
+                    inspect(point.year);
+                    onSelect?.(point.year);
+                  }}
+                  onKeyDown={(e) => {
+                    const dest =
+                      e.key === "Home"
+                        ? 0
+                        : e.key === "End"
+                          ? points.length - 1
+                          : e.key === "ArrowLeft" || e.key === "ArrowUp"
+                            ? index - 1
+                            : e.key === "ArrowRight" || e.key === "ArrowDown"
+                              ? index + 1
+                              : undefined;
+                    if (dest === undefined) return;
+                    e.preventDefault();
+                    buttons.current
+                      .get(
+                        points[Math.max(0, Math.min(dest, points.length - 1))]
+                          .year,
+                      )
+                      ?.focus();
+                  }}
+                >
+                  {horizontal && <span>{point.year}</span>}
+                  <i
+                    aria-hidden
+                    style={
+                      horizontal
+                        ? { width: ratio + "%" }
+                        : {
+                            height: ratio + "%",
+                            top:
+                              (point.value >= 0 ? baseline - ratio : baseline) +
+                              "%",
+                          }
+                    }
+                  />
+                  {horizontal && <strong>{display.format(point.value)}</strong>}
+                </button>
+              );
+            })}
+          </div>
+          {!horizontal && (
+            <div
+              className="chart-years"
+              style={track}
+              data-dense={years > 7}
+              aria-hidden
             >
-              {horizontal && <span>{point.year}</span>}
-              <i
-                aria-hidden
-                style={
-                  horizontal
-                    ? { width: ratio + "%" }
-                    : {
-                        height: ratio + "%",
-                        top:
-                          (point.value >= 0 ? baseline - ratio : baseline) +
-                          "%",
-                      }
-                }
-              />
-              {horizontal && <strong>{display.format(point.value)}</strong>}
-            </button>
-          );
-        })}
+              {points.map((p) => (
+                <span
+                  key={p.year}
+                  data-first={p === first}
+                  data-last={p === last}
+                  style={{ gridColumn: p.year - first.year + 1 }}
+                >
+                  {p.year}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
+      {scrollable && (
+        <small className="chart-scroll-hint">
+          Scroll the chart to explore more years.
+        </small>
+      )}
       {active && (
         <div
           className="metric-tip"
@@ -201,25 +271,6 @@ export function ObservationChart({
           <strong>{measurement(active.value, unit, true, active.raw)}</strong>
           <span>{metric}</span>
           {active.status && <span>{active.status}</span>}
-        </div>
-      )}
-      {!horizontal && (
-        <div
-          className="chart-years"
-          style={track}
-          data-dense={years > 7}
-          aria-hidden
-        >
-          {points
-            .filter((p) => years <= 7 || p === first || p === last)
-            .map((p) => (
-              <span
-                key={p.year}
-                style={{ gridColumn: p.year - first.year + 1 }}
-              >
-                {p.year}
-              </span>
-            ))}
         </div>
       )}
     </div>

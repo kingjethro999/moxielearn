@@ -1,13 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   BookmarkPlus,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
+  SlidersHorizontal,
 } from "lucide-react";
 import {
   collections,
@@ -92,6 +94,8 @@ function IndicatorExplorer({
   publicView = false,
 }: ExplorerProps & { file: string }) {
   const [entity, setEntity] = useState("Nigeria");
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
   const [metric, setMetric] = useState(0);
   const [year, setYear] = useState<number | null>(initialYear ?? null);
   const [refresh, setRefresh] = useState(0);
@@ -187,39 +191,51 @@ function IndicatorExplorer({
         </div>
       </div>
       {controls && (
-        <div className="form-pair">
-          <SearchSelect
-            label={
-              item.geography === "region"
-                ? "Observing region"
-                : "Country or region"
-            }
-            value={data?.entity ?? entity}
-            disabled={save === "busy"}
-            options={controls.entities.map((name) => ({
-              value: name,
-              label: name,
-            }))}
-            onChange={(v) => {
-              setEntity(v);
-              setYear(null);
-              reset();
-            }}
-          />
-          <SearchSelect
-            label="Indicator"
-            value={String(metric)}
-            disabled={save === "busy"}
-            options={controls.metrics.map((name, i) => ({
-              value: String(i),
-              label: name,
-            }))}
-            onChange={(v) => {
-              setMetric(Number(v));
-              setYear(null);
-              reset();
-            }}
-          />
+        <div className="chart-filters">
+          <button
+            type="button"
+            className="chart-filter-toggle"
+            aria-expanded={filtersOpen}
+            aria-controls={filtersId}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <SlidersHorizontal size={16} aria-hidden /> Chart filters{" "}
+            <ChevronDown size={16} aria-hidden />
+          </button>
+          <div className="form-pair" id={filtersId} data-open={filtersOpen}>
+            <SearchSelect
+              label={
+                item.geography === "region"
+                  ? "Observing region"
+                  : "Country or region"
+              }
+              value={data?.entity ?? entity}
+              disabled={save === "busy"}
+              options={controls.entities.map((name) => ({
+                value: name,
+                label: name,
+              }))}
+              onChange={(v) => {
+                setEntity(v);
+                setYear(null);
+                reset();
+              }}
+            />
+            <SearchSelect
+              label="Indicator"
+              value={String(metric)}
+              disabled={save === "busy"}
+              options={controls.metrics.map((name, i) => ({
+                value: String(i),
+                label: name,
+              }))}
+              onChange={(v) => {
+                setMetric(Number(v));
+                setYear(null);
+                reset();
+              }}
+            />
+          </div>
         </div>
       )}
       {error ? (

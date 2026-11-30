@@ -6,13 +6,12 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  ChevronRight,
   Compass,
   FileSpreadsheet,
   FlaskConical,
   FolderOpen,
   GraduationCap,
-  LibraryBig,
+  MoreHorizontal,
   Pencil,
   Plus,
   Search,
@@ -27,6 +26,7 @@ import {
 } from "@/lib/collections";
 import { message, request } from "@/lib/client";
 import type { Workspace } from "@/lib/types";
+import { DeskShell } from "./desk-shell";
 import { Dialog } from "./dialog";
 import { SearchSelect } from "./search-select";
 import { notify } from "./feedback";
@@ -68,6 +68,7 @@ export function Dashboard() {
     const purpose = pathFor(params.get("path"));
     return purpose ? { purpose } : null;
   });
+  const [actionProject, setActionProject] = useState<Workspace | null>(null);
   const [remove, setRemove] = useState<Workspace | null>(null),
     [deleting, setDeleting] = useState(false),
     [deleteError, setDeleteError] = useState("");
@@ -96,40 +97,13 @@ export function Dashboard() {
       .includes(query.toLowerCase()),
   );
   return (
-    <div className="desk-grid">
-      <aside className="rail">
-        <nav aria-label="Desk navigation">
-          <Link
-            href="/dashboard"
-            className={!collection ? "selected" : ""}
-            aria-current={!collection ? "page" : undefined}
-          >
-            <BookOpen />
-            My projects
-          </Link>
-          <Link
-            href="/dashboard?view=collection"
-            className={collection ? "selected" : ""}
-            aria-current={collection ? "page" : undefined}
-          >
-            <LibraryBig />
-            Data collection
-          </Link>
-          <Link href="/datasets" aria-label="Browse public datasets">
-            <FileSpreadsheet aria-hidden /> Public datasets
-          </Link>
-        </nav>
-      </aside>
+    <DeskShell collection={collection}>
       <main id="main" className="desk-main">
         {collection ? (
           <>
             <div className="page-title">
               <div>
                 <h1>Data collection</h1>
-                <p>
-                  Explore published measurements and benchmark examples, then
-                  take a dataset into a project.
-                </p>
               </div>
             </div>
             <Explorer
@@ -145,32 +119,11 @@ export function Dashboard() {
                 <h1>
                   My research desk<span>.</span>
                 </h1>
-                <p>
-                  Your projects, their sources and the questions you’re working
-                  through.
-                </p>
               </div>
               <button className="action primary" onClick={() => setForm({})}>
                 <Plus size={17} />
                 New project
               </button>
-            </div>
-            <div className="desk-feature">
-              <div>
-                <small className="mono">
-                  <FileSpreadsheet size={14} />
-                  Public data library
-                </small>
-                <h2>
-                  Which question will you
-                  <br />
-                  <em>investigate?</em>
-                </h2>
-                <Link href="/dashboard?view=collection" className="action pale">
-                  Open the data collection <ArrowRight size={16} />
-                </Link>
-              </div>
-              <Plate variant="sargassum" />
             </div>
             <section className="projects">
               <div className="section-head">
@@ -244,33 +197,64 @@ export function Dashboard() {
                             )}
                           </small>
                         </span>
-                        <ChevronRight size={16} />
                       </Link>
                       <button
-                        className="icon-button"
-                        aria-label={"Edit " + r.title}
-                        onClick={() => setForm({ existing: r })}
+                        className="icon-button project-actions"
+                        aria-label={"Actions for " + r.title}
+                        aria-haspopup="dialog"
+                        onClick={() => setActionProject(r)}
                       >
-                        <Pencil size={15} />
-                      </button>
-                      <button
-                        className="icon-button destructive"
-                        aria-label={"Delete " + r.title}
-                        onClick={() => {
-                          setRemove(r);
-                          setDeleteError("");
-                        }}
-                      >
-                        <Trash2 size={15} />
+                        <MoreHorizontal size={19} aria-hidden />
                       </button>
                     </li>
                   ))}
                 </ul>
               )}
             </section>
+            <Link href="/dashboard?view=collection" className="desk-feature" aria-label="Explore the data collection">
+              <div>
+                <small>
+                  <FileSpreadsheet size={14} aria-hidden /> Public data library
+                </small>
+                <h2>
+                  Explore the data collection{" "}
+                  <ArrowRight size={20} aria-hidden />
+                </h2>
+              </div>
+              <Plate variant="sargassum" />
+            </Link>
           </>
         )}
       </main>
+      {actionProject && (
+        <Dialog
+          title={actionProject.title}
+          onClose={() => setActionProject(null)}
+        >
+          <div className="project-action-list">
+            <button
+              onClick={() => {
+                setForm({ existing: actionProject });
+                setActionProject(null);
+              }}
+            >
+              <Pencil size={16} aria-hidden />
+              Edit project
+            </button>
+            <button
+              className="destructive"
+              onClick={() => {
+                setRemove(actionProject);
+                setDeleteError("");
+                setActionProject(null);
+              }}
+            >
+              <Trash2 size={16} aria-hidden />
+              Delete project
+            </button>
+          </div>
+        </Dialog>
+      )}
       {form && (
         <ProjectForm
           spec={form}
@@ -329,7 +313,7 @@ export function Dashboard() {
           </div>
         </Dialog>
       )}
-    </div>
+    </DeskShell>
   );
 }
 const pathIcons = {

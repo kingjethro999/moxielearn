@@ -15,6 +15,7 @@ export function ViewportBounds() {
         visible.height < root.clientHeight - 1
       ) {
         root.style.setProperty("--visible-height", visible.height + "px");
+        root.style.setProperty("--visible-top", visible.offsetTop + "px");
         root.style.setProperty(
           "--keyboard-inset",
           Math.max(0, root.clientHeight - visible.height - visible.offsetTop) +
@@ -22,6 +23,7 @@ export function ViewportBounds() {
         );
       } else {
         root.style.removeProperty("--visible-height");
+        root.style.removeProperty("--visible-top");
         root.style.removeProperty("--keyboard-inset");
       }
     }
@@ -34,6 +36,7 @@ export function ViewportBounds() {
       viewport.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
       root.style.removeProperty("--visible-height");
+      root.style.removeProperty("--visible-top");
       root.style.removeProperty("--keyboard-inset");
     };
   }, []);

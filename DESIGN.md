@@ -6,7 +6,7 @@ Instrument Serif sets page and section titles. Its italic face marks one meaning
 
 White is the page surface. The secondary surface is `#F8FAFC`, the hover fill is `#F1F5F9`, the rule is `#E2E8F0`, and body text uses `#0F172A` and `#475569`. Actions use `#1D4ED8`, selected items use `#EFF6FF`, and completed work uses `#0F766E`. The roadmap uses the dark ink surface to distinguish future work from available features.
 
-On phones, the desk keeps its three destinations visible. Each notebook has a Project sections menu with all six destinations and a link back to the desk. On larger screens the notebook uses a collapsible sidebar. The public directory keeps search and sorting visible and groups its filters behind one button on phones.
+The desk and each notebook share a sidebar for navigation and account actions. On phones a single menu button opens it over the page. The notebook toolbar identifies the current project and section. On larger screens the sidebar can collapse to icons. The public directory keeps search and sorting visible and groups its filters behind one button on phones.
 
 The conversation scrolls above its composer. Both fit the visible part of the screen when a software keyboard opens. Attachments scroll across the composer and open in a preview. Dialogs use a bottom sheet on narrow phones and a centered panel on wider screens. They support Escape and return keyboard focus to the opening control. Searchable selectors fit above or below the control and support arrow keys, Enter and Escape.
 

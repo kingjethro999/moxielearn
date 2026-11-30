@@ -300,7 +300,35 @@ html[data-navigating] .reading-progress {
 }
 .metric-chart {
   position: relative;
+  min-width: 0;
   margin-top: 16px;
+}
+.metric-chart.vertical {
+  container: observation / inline-size;
+}
+.vertical .metric-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+.chart-scroll-hint {
+  display: block;
+  margin: 4px 0 10px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+.vertical .metric-series {
+  min-width: calc(var(--year-count) * var(--year-target, 0px));
+}
+@container observation (max-width: 560px) {
+  .metric-series { --year-target: 44px; }
+}
+@media (pointer: coarse) {
+  .vertical .metric-series { --year-target: 44px; }
+}
+.vertical[data-scrollable="true"] .chart-years { margin-bottom: 6px; }
+.vertical[data-scrollable="true"] .chart-years span {
+  display: block;
+  justify-self: center;
 }
 .metric-plot {
   display: grid;

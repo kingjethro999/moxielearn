@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -49,13 +49,15 @@ function upsert<T extends { id: string }>(list: T[], item: T) {
     : [...list, item];
 }
 export default function ChatTab({
+  workspaceId,
   workspace,
   onWorkspaceChange,
 }: {
-  workspace: Workspace;
+  workspaceId: string;
+  workspace: Workspace | null;
   onWorkspaceChange: (workspace: Workspace) => void;
 }) {
-  const base = "/api/workspaces/" + workspace.id;
+  const base = "/api/workspaces/" + workspaceId;
   const [list, setList] = useState<ChatMessage[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -64,7 +66,7 @@ export default function ChatTab({
   const [sending, setSending] = useState<Submission | null>(null);
   const [draft, setDraft] = useState("");
   const [steps, setSteps] = useState<ActivityStep[]>([]);
-  const attachments = useChatAttachments(workspace.id);
+  const attachments = useChatAttachments(workspaceId);
   const input = useRef<HTMLTextAreaElement>(null);
   const feed = useRef<HTMLDivElement>(null);
   const atEnd = useRef(true);
@@ -114,10 +116,20 @@ export default function ChatTab({
       clearTimeout(timer);
     };
   }, [base, inProgress, sending]);
-  useEffect(() => {
-    if (atEnd.current && feed.current)
+  useLayoutEffect(() => {
+    if ((list.length || sending) && atEnd.current && feed.current)
       feed.current.scrollTop = feed.current.scrollHeight;
   }, [list, draft, steps, sending]);
+  useEffect(() => {
+    const el = feed.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => {
+      if (atEnd.current && el.querySelector(".model-turn, .user-turn"))
+        el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
   async function submit(turn: Submission, fromComposer: boolean) {
     if (sendingRef.current || inProgress) return;
     sendingRef.current = true;
@@ -257,7 +269,7 @@ export default function ChatTab({
         <div className="user-turn" key={m.id}>
           <b>You</b>
           <p>{m.content}</p>
-          <SentFiles files={m.attachments ?? []} workspaceId={workspace.id} />
+          <SentFiles files={m.attachments ?? []} workspaceId={workspaceId} />
         </div>
       ) : (
         <article className="model-turn" key={"reply-" + (m.replyTo ?? m.id)}>
@@ -268,11 +280,12 @@ export default function ChatTab({
             m={m}
             user={list.find((u) => u.id === m.replyTo)}
             base={base}
-            workspaceId={workspace.id}
+            workspaceId={workspaceId}
             retry={retry}
             busy={busy}
           />
-          {!busy &&
+          {workspace &&
+            !busy &&
             m.id === last?.id &&
             m.content.trim() &&
             (!m.runStatus || m.runStatus === "complete") && (
@@ -373,7 +386,7 @@ export default function ChatTab({
           ref={input}
           value={text}
           maxLength={8000}
-          rows={2}
+          rows={1}
           disabled={loading}
           readOnly={Boolean(sending)}
           placeholder={
@@ -400,9 +413,14 @@ export default function ChatTab({
             <AttachmentPicker queue={attachments} disabled={busy} />
             <span
               className="web-always"
+              role="img"
+              aria-label="Web research on"
               title="Each message searches the web and attempts to read relevant pages."
             >
-              <Globe2 size={15} /> Web research on
+              <Globe2 size={15} aria-hidden />
+              <span aria-hidden>
+                Web<span className="web-detail"> research on</span>
+              </span>
             </span>
             <button
               type="button"

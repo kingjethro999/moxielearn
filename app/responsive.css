@@ -40,15 +40,14 @@
   flex: none;
 }
 .rail-title strong,
-.reader-name,
 .notes-grid nav button span {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .reader-name {
-  max-inline-size: 28ch;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .notes-grid nav button span {
   display: -webkit-box;
@@ -63,22 +62,24 @@
 .sent-files svg {
   flex-shrink: 0;
 }
-.desk:has(.tab-chat) {
-  display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+.desk-conversation {
+  position: relative;
+  top: var(--visible-top, 0px);
+  display: flex;
+  flex-direction: column;
   height: var(--visible-height, 100dvh);
   min-height: 0;
   container: chat-window / size;
 }
-.project-grid:has(.tab-chat) {
+.desk-conversation .desk-grid {
+  flex: 1;
   min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
 }
-.project-grid:has(.tab-chat) > .rail {
-  min-height: 0;
-  overflow-y: auto;
-}
-.desk .project-main.tab-chat {
+.desk-conversation .desktop-rail {
   height: 100%;
+}
+.desk-conversation .project-main {
   min-height: 0;
   padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
@@ -118,6 +119,7 @@ html:has(dialog[open]) {
   align-items: end;
   gap: 8px;
 }
+.chart-filter-toggle { display: none; }
 .year-stepper {
   display: none;
   gap: 4px;
@@ -151,110 +153,142 @@ html:has(dialog[open]) {
 }
 
 @media (max-width: 720px) {
-  .project-grid > .rail {
-    position: relative;
-    z-index: 4;
+  .desk-bar {
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex: none;
     align-items: center;
-    gap: 12px;
-    padding: 3px max(16px, env(safe-area-inset-right)) 3px
-      max(16px, env(safe-area-inset-left));
-  }
-  .project-grid .rail .desktop-sections {
-    display: none;
-  }
-  .project-grid .rail .rail-back {
-    display: inline-flex;
-  }
-  .project-grid:has(.tab-chat) {
-    display: grid;
-    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
-  }
-  .project-grid:has(.tab-chat) > .rail {
-    overflow: visible;
-  }
-  .project-grid .project-menu {
-    display: block;
-  }
-  .project-menu summary,
-  .rail .rail-back {
-    min-height: 44px;
-    align-items: center;
-    gap: 8px;
-  }
-  .project-menu summary {
-    display: flex;
-    padding-inline: 8px;
-    cursor: pointer;
-    list-style: none;
-    font-size: 14px;
-    font-weight: 550;
-  }
-  .project-menu summary::-webkit-details-marker {
-    display: none;
-  }
-  .project-menu[open] summary {
-    color: var(--brand);
-  }
-  .project-menu[open] summary svg {
-    transform: rotate(180deg);
-  }
-  .project-menu .mobile-menu-links {
-    position: absolute;
-    top: 100%;
-    right: 12px;
-    width: min(350px, calc(100% - 24px));
-    padding: 6px;
-    border: 1px solid var(--line);
-    border-radius: 6px;
+    gap: 10px;
+    min-width: 0;
+    height: calc(56px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(8px, env(safe-area-inset-left));
+    border-bottom: 1px solid var(--line);
     background: var(--paper);
   }
-  .mobile-menu-links {
-    max-height: min(52dvh, 22rem);
-    overflow-y: auto;
+  .desk-location { min-width: 0; }
+  .desk-bar .skeleton-heading { width: 9rem; height: 20px; margin: 0; }
+  .desk-location > span {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--secondary);
+    font-size: 12px;
+    line-height: 1.25;
   }
-  .project-menu .mobile-menu-links nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px;
-    overflow: visible;
+  .desk-location h1 {
+    font: 400 25px/1.1 var(--display);
+    letter-spacing: -0.02em;
   }
-  .project-menu .mobile-menu-links nav a {
-    justify-content: flex-start;
-    min-width: 0;
-    min-height: 44px;
-    white-space: normal;
-    font-size: 13px;
-  }
-  .desk-grid:not(.project-grid) > .rail nav {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 3px;
-    overflow: visible;
-  }
-  .desk-grid:not(.project-grid) > .rail nav a {
-    min-width: 0;
-    justify-content: center;
-    text-align: center;
-    padding-inline: 4px;
-    white-space: normal;
-  }
-  .tab-chat .crumb {
-    margin-bottom: 6px;
-  }
-  /* The back link in the phone rail already leads to the desk. */
-  .project-main .crumb > :is(a, span:first-of-type),
-  .tab-overview .crumb {
+  .project-main .crumb, .project-main .project-heading {
     display: none;
   }
-  .tab-chat .project-heading {
-    padding-bottom: 12px;
+  .tab-overview .project-heading:has(p) {
+    display: block;
+    padding: 0;
+    border: 0;
   }
-  .project-main.tab-chat {
-    padding-top: 12px;
+  .tab-overview .project-heading h1 { display: none; }
+  .desk-conversation .project-main {
+    padding: 0 max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
   }
+  .chat-feed {
+    scrollbar-gutter: auto;
+  }
+  .chat-feed :is(.model-turn, .user-turn) {
+    padding: 14px 4px;
+  }
+  .chat-feed .md { font-size: 1rem; line-height: 1.55; }
+  .chat-feed .md table { display: block; max-width: 100%; overflow-x: auto; }
+  .conversation-start { padding-block: clamp(18px, 5dvh, 48px); }
+  .composer {
+    margin-top: 4px;
+    padding: 4px 6px;
+    border-radius: 12px;
+  }
+  .composer textarea {
+    min-height: 40px;
+    max-height: min(7em, 20dvh);
+    padding: 8px;
+    line-height: 1.4;
+    field-sizing: content;
+    resize: none;
+  }
+  .composer .composer-tools { flex-wrap: nowrap; gap: 8px; }
+  .composer .composer-tools > .small-action {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .composer-tools > .small-action svg { width: 20px; height: 20px; }
+  .composer-tools > .small-action span, .web-detail { display: none; }
+  .composer .send { flex: none; }
+  .desk-main .page-title {
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 22px;
+  }
+  .desk-main .page-title h1 { font-size: clamp(31px, 8.6vw, 45px); }
+  .desk-main .page-title > .action { padding-inline: 12px; }
+  .desk-main .collection-picker ~ .section-head h2 { display: none; }
+  .desk-main .collection-picker ~ .section-head p { margin-top: 0; }
+  .desk-main .collection-picker .select-trigger span { white-space: normal; }
+  .explorer .source-meta { gap: 0 10px; }
+  .chart-filter-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding-inline: 12px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .chart-filter-toggle[aria-expanded="true"] svg:last-child { transform: rotate(180deg); }
+  .chart-filters .form-pair { margin-top: 12px; }
+  .chart-filters .form-pair[data-open="false"] { display: none; }
+  .projects { margin-top: 0; }
+  .projects .section-head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0 0 12px; }
+  .projects .search {
+    padding: 0 10px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--subtle);
+  }
+  .projects .search:focus-within { border-color: var(--brand); }
+  .projects .search input { flex: 1; }
+  .project-list a { gap: 10px; }
+  .project-list a strong {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+  .desk-feature { margin-top: 24px; }
+  .desk-feature h2 svg { width: 16px; }
+  .guest-line { display: grid; justify-items: center; text-align: center; }
+  .guest-line .text-action { padding-inline: 8px; }
+  .site-foot {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 16px;
+    align-items: center;
+  }
+  .site-foot > .brand { grid-column: 1 / -1; grid-row: 1; width: max-content; }
+  .site-foot a { gap: 5px; }
+  .site-foot a[aria-label="Back to top"] {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    justify-content: center;
+  }
+  .mobile-menu-links { max-height: min(52dvh, 22rem); overflow-y: auto; }
   .notice-stack {
     top: max(10px, env(safe-area-inset-top));
     bottom: auto;
@@ -264,23 +298,6 @@ html:has(dialog[open]) {
   }
   .notice {
     max-inline-size: 100%;
-  }
-  .skeleton-desk .rail {
-    display: flex;
-    flex-direction: row;
-    gap: 8px;
-  }
-  .skeleton-desk .rail span {
-    max-width: 8rem;
-    margin: 12px 0;
-  }
-  .account-area .error {
-    position: absolute;
-    z-index: 2;
-    right: 12px;
-    top: 54px;
-    padding: 5px;
-    background: var(--paper);
   }
 }
 @media (max-width: 520px) {
@@ -339,58 +356,26 @@ html:has(dialog[open]) {
     flex-wrap: wrap;
   }
 }
-@media (max-width: 390px) {
-  .desk-grid:not(.project-grid) > .rail nav a {
-    flex-direction: column;
-    gap: 2px;
-    font-size: 12px;
-  }
-  .composer .composer-toolbar,
-  .composer .composer-tools {
-    gap: 6px;
-  }
-  .composer .web-always {
-    font-size: 11px;
-  }
-  .desk-feature {
-    grid-template-columns: minmax(0, 1.45fr) minmax(70px, 0.55fr);
-  }
-  .desk-feature h2 {
-    font-size: clamp(29px, 8.2vw, 32px);
-  }
-}
-
 /* The visible chat window also shrinks when a keyboard only resizes the visual viewport. */
 @container chat-window (max-height: 560px) {
-  .desk-head {
-    height: 44px;
-  }
-  .desk .project-main.tab-chat {
-    padding-top: 4px;
-    padding-bottom: max(4px, env(safe-area-inset-bottom));
-  }
-  .tab-chat .crumb {
-    display: none;
-  }
-  .tab-chat .project-heading {
-    padding-bottom: 4px;
-  }
-  .tab-chat .project-heading h1 {
-    font-size: 25px;
-  }
+  .desk-bar { height: calc(48px + env(safe-area-inset-top)); }
+  .desk-conversation .project-main { padding-block: 0 max(4px, env(safe-area-inset-bottom)); }
+  .tab-chat .crumb { display: none; }
+  .tab-chat .project-heading { padding-bottom: 4px; }
+  .tab-chat .project-heading h1 { font-size: 25px; }
   .tab-chat .composer {
     padding: 3px 6px;
     margin-top: 3px;
   }
   .tab-chat .composer textarea {
     min-height: 32px;
-    height: 32px;
+    max-height: 18cqh;
   }
   .tab-chat .conversation-start {
     padding-block: 8px;
   }
   .tab-chat .attachment-list {
-    max-height: 26cqh;
+    max-height: 18cqh;
     overflow-y: auto;
   }
 }
@@ -409,15 +394,10 @@ html:has(dialog[open]) {
   }
 }
 @media (pointer: coarse) and (min-width: 721px) {
-  .desk-home,
   .crumb a,
   .site-head nav > a {
     display: inline-flex;
     align-items: center;
-    min-height: 44px;
-  }
-  .rail-back,
-  .rail-fold {
     min-height: 44px;
   }
   .crumb {
