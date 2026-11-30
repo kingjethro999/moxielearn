@@ -13,6 +13,7 @@ import { Brand, Plate } from "@/components/brand";
 import { GuestEntry } from "@/components/entry";
 import { Challenge, Comparison, Roadmap } from "@/components/landing-story";
 import { UseCases } from "@/components/use-cases";
+import { Team } from "@/components/team";
 import { collections } from "@/lib/collections";
 
 export default function Landing() {
@@ -133,6 +134,7 @@ export default function Landing() {
         <UseCases />
         <Comparison />
         <Roadmap />
+        <Team />
       </main>
       <footer className="site-foot">
         <Brand />
@@ -146,6 +148,7 @@ export default function Landing() {
         <a href="#challenge">Our approach</a>
         <a href="#comparison">Compare tools</a>
         <a href="#roadmap">Roadmap</a>
+        <a href="#team">Team</a>
         <a href="#main" aria-label="Back to top">
           <ArrowDown size={15} style={{ transform: "rotate(180deg)" }} />
         </a>

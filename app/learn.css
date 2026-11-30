@@ -2231,3 +2231,64 @@ summary {
   color: var(--secondary);
   margin: 7px 0;
 }
+
+/* Meet the team */
+.team {
+  padding: clamp(38px, 5.5vw, 86px) 0;
+  border-bottom: 1px solid var(--line);
+}
+.team h2 {
+  font: 400 clamp(41px, 4.9vw, 75px)/1.01 var(--display);
+  letter-spacing: -0.035em;
+  margin-bottom: clamp(30px, 4vw, 56px);
+}
+.team h2 em {
+  color: var(--brand);
+}
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(24px, 3vw, 48px);
+}
+.team-photo {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+.team-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.team-photo-mark img {
+  object-fit: contain;
+  padding: 22%;
+}
+.team-member h3 {
+  font: 400 27px/1.15 var(--display);
+  letter-spacing: -0.02em;
+  margin-top: 20px;
+}
+.team-role {
+  font: 12px/1.5 var(--font-geist-mono);
+  color: var(--brand);
+  margin-top: 6px;
+}
+.team-bio {
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--secondary);
+  margin-top: 14px;
+  max-width: 52ch;
+}
+@media (max-width: 950px) {
+  .team-grid {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .team-photo {
+    max-width: 300px;
+  }
+}
