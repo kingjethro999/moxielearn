@@ -28,3 +28,30 @@ Retain qualifying friction even if it is later fixed or worked around; record th
 Before the final response, run one reporting pass. If candidates remain, from this file's directory run `npx --no-install next internal agent-feedback-instructions` once without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->
+
+## Project context
+
+Moxie Learn is a research notebook for students, independent learners and researchers (Next.js 16 App Router, React 19, TypeScript, Tailwind via `@tailwindcss/turbopack`, Drizzle on Neon Postgres, Neon Auth, pnpm). Product paths: Moxie Study, Moxie Learn, Moxie R&D — built for the 10alytics hackathon Education Track (SDG 12).
+
+### Repo map
+
+- `app/` — routes: `/` landing, `/datasets` public dataset explorer, `/model`, `/pitch-deck`, `/auth`, `/dashboard`, `/workspace/[id]`, and `app/api/*` route handlers
+- `lib/` — `collections.ts` (231-entry public dataset catalog assembled from JSON sources), `datasets.ts` (loading/slicing/CSV), `dataset-*.ts` helpers, `ai/` (assistant router, tools, context), `db/` (Drizzle schema), `auth.ts`, `session.ts`, `site.ts` (canonical URL/SEO constants)
+- `components/` — landing sections (`landing-story`, `faq`, `use-cases`, `team`), `explorer`, `dataset-directory`, workspace UI
+- `scripts/` — `import-datasets.mjs` (catalog importer), `smoke.mjs`
+- `drizzle/` — migrations; `docs/` — screenshots
+
+### Commands
+
+`pnpm dev` · `pnpm build` · `pnpm lint` · `pnpm datasets:import` · `pnpm test:smoke` · `pnpm db:push`. Node 24, pnpm 12.
+
+### Conventions
+
+- Server components by default; `"use cache"` for cacheable async work. `cacheComponents: true` and `partialPrefetching: true` are enabled in `next.config.ts` — check `node_modules/next/dist/docs/` before changing data-fetching or caching behavior.
+- Env via `.env` / `.env.local`: `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `NEON_AUTH_*`, model provider keys (`GROQ_*`, `GEMINI_*`, `NVIDIA_*`, `NEON_AI_GATEWAY_*`).
+- Public dataset catalog lives in `lib/*-datasets.json` / `lib/*-indicators.json`, merged in `lib/collections.ts`. Each entry links to its publisher (`sourceUrl`) and downloads as CSV via `/api/datasets?file=<file>&format=csv`.
+
+### Machine-readable surfaces
+
+- `/api/datasets` — unauthenticated JSON catalog and dataset slices (see `public/llms.txt`)
+- `/sitemap.xml`, `/llms.txt`, `/llms-full.txt`, `public/robots.txt` (AI crawlers allowed on public pages)

@@ -154,8 +154,7 @@ export function layout(slide: PitchSlide, index: number): Element[] {
       const zoneBottom = 465;
       const total =
         blocks.reduce((a, b) => a + b, 0) + gap * (blocks.length - 1);
-      let y =
-        zoneTop + Math.max(0, (zoneBottom - zoneTop - total) / 2);
+      let y = zoneTop + Math.max(0, (zoneBottom - zoneTop - total) / 2);
       for (const [i, member] of panel.members.entries()) {
         image(member.art, 525, y, 54, 54);
         text(member.name, 596, y + 17, 314, "body");

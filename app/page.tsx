@@ -12,6 +12,8 @@ import { LandingNav } from "@/components/landing-nav";
 import { Brand, Plate } from "@/components/brand";
 import { GuestEntry } from "@/components/entry";
 import { Challenge, Comparison, Roadmap } from "@/components/landing-story";
+import { Faq, faqs } from "@/components/faq";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import { UseCases } from "@/components/use-cases";
 import { Team } from "@/components/team";
 import { collections } from "@/lib/collections";
@@ -35,8 +37,9 @@ export default function Landing() {
               for <em>curious minds.</em>
             </h1>
             <p>
-              Bring a question, a paper or a dataset. Work through it with Moxie
-              and keep the evidence beside your thinking.
+              A research notebook for students, independent learners and
+              researchers. Bring a question, a paper or a public dataset. Work
+              through it with Moxie and keep the evidence beside your thinking.
             </p>
             <div className="actions">
               <Link href="/auth?mode=signup" className="action primary">
@@ -98,9 +101,10 @@ export default function Landing() {
               <em>collection.</em>
             </h2>
             <p>
-              Trace school completion, compare access to safe water or follow
-              global temperatures. Each series links to the publisher and comes
-              with a CSV you can use in your own work.
+              Free public datasets for research and learning — including SDG 12
+              education indicators. Trace school completion, compare access to
+              safe water or follow global temperatures. Each series links to the
+              publisher and comes with a CSV you can use in your own work.
             </p>
             <Link className="action text-action" href="/datasets">
               Browse public datasets <ArrowRight size={16} />
@@ -133,6 +137,7 @@ export default function Landing() {
         </section>
         <UseCases />
         <Comparison />
+        <Faq />
         <Roadmap />
         <Team />
       </main>
@@ -147,12 +152,47 @@ export default function Landing() {
         <Link href="/terms">Terms</Link>
         <a href="#challenge">Our approach</a>
         <a href="#comparison">Compare tools</a>
+        <a href="#faq">FAQ</a>
         <a href="#roadmap">Roadmap</a>
         <a href="#team">Team</a>
         <a href="#main" aria-label="Back to top">
           <ArrowDown size={15} style={{ transform: "rotate(180deg)" }} />
         </a>
       </footer>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "WebSite",
+                "@id": `${SITE_URL}/#website`,
+                url: SITE_URL,
+                name: SITE_NAME,
+                description: SITE_DESCRIPTION,
+                inLanguage: "en",
+              },
+              {
+                "@type": "Organization",
+                "@id": `${SITE_URL}/#organization`,
+                name: SITE_NAME,
+                url: SITE_URL,
+                logo: `${SITE_URL}/icon.png`,
+              },
+              {
+                "@type": "FAQPage",
+                "@id": `${SITE_URL}/#faq`,
+                mainEntity: faqs.map(({ q, a }) => ({
+                  "@type": "Question",
+                  name: q,
+                  acceptedAnswer: { "@type": "Answer", text: a },
+                })),
+              },
+            ],
+          }),
+        }}
+      />
     </div>
   );
 }

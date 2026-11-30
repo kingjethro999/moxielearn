@@ -1,0 +1,64 @@
+# Moxie Learn — full context for AI agents
+
+Last updated: 2026-11-30. Canonical site: https://moxielearn.vercel.app
+
+## What Moxie Learn is
+
+Moxie Learn is a web notebook where students, independent learners and researchers investigate questions with public data and an AI assistant. A visitor can explore the public dataset catalog, save a measured observation into a guest notebook, discuss it with citations, and generate flashcards, practice quizzes or study guides from the same project. Accounts (Neon Auth) persist projects across browsers; guests work without sign-up.
+
+Three product paths share one project model:
+
+- **Moxie Study** — assignment prep for students.
+- **Moxie Learn** — personal learning projects.
+- **Moxie R&D** — thesis briefs, methodology, data analysis and research development.
+
+It was built for the 10alytics hackathon Education Track, which targets SDG 12 (responsible consumption and production) by making educational resource waste visible and actionable — e.g. textbook lending pilots measured by reuse and learning outcomes.
+
+## Public dataset catalog
+
+231 datasets, all free, each with publisher, source URL, coverage and CSV download:
+
+- 113 World Bank development indicators (school completion, enrolment, literacy, safe water, research spending, …)
+- 5 NASA/atmosphere series (e.g. global surface temperature)
+- 22 Eurostat + 24 security indicators
+- 49 ML benchmarks (UCI Machine Learning Repository, Hugging Face datasets)
+- 18 IANA protocol datasets
+
+Browse at https://moxielearn.vercel.app/datasets or query `GET /api/datasets` for the full machine-readable catalog.
+
+## Public JSON API (no authentication)
+
+Base: https://moxielearn.vercel.app
+
+- `GET /api/datasets` → JSON array of dataset metadata (file, title, category, publisher, coverage, firstYear, lastYear, rows, unit, indicator, task, sourceOrganization, sourceUrl)
+- `GET /api/datasets?file=<file>` → sliced observations: entity, metrics, years, values, unit
+- `GET /api/datasets?file=<file>&entity=<name>` → single-entity slice
+- `GET /api/datasets?file=<file>&format=csv` → `text/csv` download
+- `GET /api/datasets?file=<file>&format=table&offset=<n>` → paginated raw rows for `format: "table"` benchmark datasets
+- `POST /api/datasets` with `{"file": "<file>"}` → full loaded dataset payload
+
+Errors: 404 unknown file, 503 dataset temporarily unavailable, 400 invalid offset.
+
+Authenticated workspace APIs exist under `/api/workspaces/*` (messages, notes, study, sources, upload, analyze, ideate, email, transcribe, live) but require a Neon Auth session and are disallowed to crawlers in robots.txt.
+
+## Tech stack and repo layout
+
+Next.js 16 (App Router, cacheComponents/PPR, Turbopack) · React 19 · TypeScript · Tailwind via `@tailwindcss/turbopack` · Drizzle ORM on Neon Postgres · Neon Auth · pnpm.
+
+- `app/` — routes: `/` landing, `/datasets` explorer, `/model`, `/pitch-deck`, `/auth`, `/dashboard`, `/workspace/[id]`, `app/api/*`
+- `lib/` — `collections.ts` (dataset catalog), `datasets.ts` (loading/slicing), `dataset-*.ts` helpers, `ai/` (assistant router, tools, context), `db/` (Drizzle schema), `auth.ts`, `session.ts`
+- `components/` — landing sections (`landing-story`, `faq`, `use-cases`, `team`), `explorer`, `dataset-directory`, workspace UI
+- `scripts/` — `import-datasets.mjs` (catalog importer), `smoke.mjs`
+- `drizzle/` — migrations; `docs/` — screenshots
+- Data sources: `lib/*-datasets.json`, `lib/*-indicators.json`
+
+Commands: `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm datasets:import`, `pnpm test:smoke`, `pnpm db:push`. Node 24, pnpm 12.
+
+Conventions: server components by default, `"use cache"` for cached async work, `cacheComponents: true` in next.config, env via `.env`/`.env.local` (`DATABASE_URL`, `NEON_AUTH_*`, model provider keys).
+
+## SEO / AEO surface
+
+- `sitemap.xml` lists all public routes plus one URL per dataset (`/datasets?file=…`)
+- `robots.txt` allows all crawlers including AI bots (GPTBot, ClaudeBot, PerplexityBot, Google-Extended excluded only if desired — currently allowed) and references the sitemap
+- JSON-LD on `/`: WebSite, Organization, FAQPage
+- `llms.txt` / `llms-full.txt` at site root for LLM crawlers

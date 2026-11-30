@@ -3,7 +3,20 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Brand, Plate } from "@/components/brand";
 const hub = "https://huggingface.co/KingJet999/Moxie0.1";
-export const metadata = { title: "Our research model" };
+export const metadata = {
+  title: "Moxie research model for learners",
+  description:
+    "Meet Moxie 0.1, an open research and development model for students and learners. Fine-tuned for research tasks and released as a downloadable GGUF that runs locally with Ollama.",
+  keywords: [
+    "open source LLM",
+    "research model",
+    "GGUF",
+    "Ollama",
+    "Qwen fine-tune",
+    "AI for learning",
+  ],
+  alternates: { canonical: "/model" },
+};
 async function filename() {
   "use cache";
   try {

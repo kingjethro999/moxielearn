@@ -355,9 +355,7 @@ function IndicatorExplorer({
                           : (row.rawValues?.[metric] ??
                             exact.format(row.values[metric]))}
                       </td>
-                      {data.hasObservationStatus && (
-                        <td>{row.status ?? ""}</td>
-                      )}
+                      {data.hasObservationStatus && <td>{row.status ?? ""}</td>}
                     </tr>
                   ))}
                 </tbody>

@@ -1,0 +1,29 @@
+# Moxie Learn
+
+> Moxie Learn is a research notebook for students, independent learners and researchers. Visitors explore free public datasets (World Bank, Eurostat, UCI, Hugging Face, IANA — including SDG 12 education indicators), discuss evidence with an AI assistant, and turn findings into flashcards, quizzes and study guides. Guest notebooks work without an account.
+
+Moxie Learn is built for the 10alytics hackathon Education Track (SDG 12: making educational resource waste visible and actionable). Product paths: Moxie Study (assignments), Moxie Learn (personal learning), Moxie R&D (thesis and research development).
+
+## Pages
+
+- [Home](https://moxielearn.vercel.app/): product overview, use cases, FAQ
+- [Public datasets](https://moxielearn.vercel.app/datasets): browsable catalog of public data with CSV downloads; filter by subject, category or `?file=<filename>`
+- [Research model](https://moxielearn.vercel.app/model): Moxie 0.1, an open GGUF model for research and development
+- [Pitch deck](https://moxielearn.vercel.app/pitch-deck): Education Track pitch (web, PDF, PPTX)
+- [Privacy](https://moxielearn.vercel.app/privacy) / [Terms](https://moxielearn.vercel.app/terms)
+
+## Public API (JSON, no auth)
+
+- `GET /api/datasets` — list every dataset in the catalog (metadata: title, publisher, coverage, rows, source URL)
+- `GET /api/datasets?file=<file>` — one dataset's slice: entities, years, values, unit
+- `GET /api/datasets?file=<file>&format=csv` — download the dataset as CSV
+- `GET /api/datasets?file=<file>&format=table&offset=<n>` — paginated raw table rows for benchmark datasets
+- `POST /api/datasets` — body `{"file": "<file>"}` returns the loaded dataset payload
+
+Dataset `file` values are listed by `GET /api/datasets` (e.g. `wb-lower-secondary-completion.csv`).
+
+## For AI agents
+
+- Full context: [llms-full.txt](https://moxielearn.vercel.app/llms-full.txt)
+- Sitemap: [sitemap.xml](https://moxielearn.vercel.app/sitemap.xml)
+- Source repository documentation lives in `AGENTS.md`, `README.md`, `PRODUCT.md` and `docs/` for agents with repo access.

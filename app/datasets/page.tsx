@@ -12,9 +12,20 @@ import { measurementType } from "@/lib/dataset-directory";
 import "./library.css";
 
 export const metadata = {
-  title: "Public datasets",
+  title: "Public datasets for research and learning",
   description:
-    "Explore published observations by place and year, read the sources and download data for your research.",
+    "Browse free public datasets for students, learners and researchers: World Bank education and development indicators, SDG 12 data, AI and machine learning benchmarks, cybersecurity datasets and more. Inspect rows, cite sources and download CSV.",
+  keywords: [
+    "public datasets",
+    "free datasets",
+    "research datasets",
+    "SDG 12",
+    "education data",
+    "World Bank indicators",
+    "machine learning benchmarks",
+    "download CSV",
+  ],
+  alternates: { canonical: "/datasets" },
 };
 
 type Query = Promise<Record<string, string | string[] | undefined>>;

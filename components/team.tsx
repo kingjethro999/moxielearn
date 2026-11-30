@@ -13,7 +13,7 @@ const members = [
     role: "Backend and data engineer",
     src: "/team/hakuclement.jpeg",
     alt: "Haku Clement",
-    bio: "Haku Clement is a software and electrical engineer who builds backend services and data systems for web and desktop applications, handling Moxie Learn's data pipeline and dataset infrastructure. He brings an unusual second skill set to the team as a writer and storyteller: an alumnus of the Purple Hibiscus Trust Workshop run by Chimamanda Adichie, with work shortlisted for the African Writers Award, the Afritondo Short Story Prize, and the Toyin Falola Prize. He collaborated with the Goethe Institut on an international young adult fiction anthology (his story \"Burden\" appears in its English, French, and Kiswahili editions) and holds a Gulliver Travel Research Grant in the United States. That combination of engineering precision and narrative instinct shaped how Moxie Learn explains data back to the people using it.",
+    bio: 'Haku Clement is a software and electrical engineer who builds backend services and data systems for web and desktop applications, handling Moxie Learn\'s data pipeline and dataset infrastructure. He brings an unusual second skill set to the team as a writer and storyteller: an alumnus of the Purple Hibiscus Trust Workshop run by Chimamanda Adichie, with work shortlisted for the African Writers Award, the Afritondo Short Story Prize, and the Toyin Falola Prize. He collaborated with the Goethe Institut on an international young adult fiction anthology (his story "Burden" appears in its English, French, and Kiswahili editions) and holds a Gulliver Travel Research Grant in the United States. That combination of engineering precision and narrative instinct shaped how Moxie Learn explains data back to the people using it.',
   },
   {
     name: "Hadiya",
@@ -33,7 +33,12 @@ export function Team() {
       <div className="team-grid">
         {members.map((member) => (
           <article key={member.name} className="team-member">
-            <div className={"team-photo" + (member.src === "/icon.png" ? " team-photo-mark" : "")}>
+            <div
+              className={
+                "team-photo" +
+                (member.src === "/icon.png" ? " team-photo-mark" : "")
+              }
+            >
               <Image
                 src={member.src}
                 alt={member.alt}
