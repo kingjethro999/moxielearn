@@ -145,6 +145,26 @@ export function layout(slide: PitchSlide, index: number): Element[] {
       image(panel.art, 546, 24, 382, 411);
       text(panel.caption, 545, 456, 390, "label", secondary);
       break;
+    case "team": {
+      const gap = 24;
+      const blocks = panel.members.map(
+        (m) => 53 + m.bio.split("\n").length * 17 + 6,
+      );
+      const zoneTop = 84;
+      const zoneBottom = 465;
+      const total =
+        blocks.reduce((a, b) => a + b, 0) + gap * (blocks.length - 1);
+      let y =
+        zoneTop + Math.max(0, (zoneBottom - zoneTop - total) / 2);
+      for (const [i, member] of panel.members.entries()) {
+        image(member.art, 525, y, 54, 54);
+        text(member.name, 596, y + 17, 314, "body");
+        text(member.role, 596, y + 35, 314, "label", accent);
+        text(member.bio, 596, y + 53, 316, "label", secondary);
+        y += blocks[i] + gap;
+      }
+      break;
+    }
     case "figures": {
       const rowHeight = panel.date ? 98 : 172;
       rect(518, 73, 396, 368, colors.tint);

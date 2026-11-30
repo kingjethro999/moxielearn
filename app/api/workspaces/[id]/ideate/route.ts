@@ -11,7 +11,7 @@ type Params = { params: Promise<{ id: string }> };
 
 /**
  * Generate (or regenerate) the project outline: overview, research questions,
- * methodology, milestones, keywords — saved on the workspace.
+ * methodology, milestones, keywords, saved on the workspace.
  */
 export async function POST(_req: Request, { params }: Params) {
   const { id } = await params;

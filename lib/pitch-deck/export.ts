@@ -17,6 +17,10 @@ const readArtwork = {
   explorer: () =>
     readFile(path.join(process.cwd(), "docs/education-explorer.webp")),
   mark: () => readFile(path.join(process.cwd(), "public/icon.png")),
+  teamJethro: () =>
+    readFile(path.join(process.cwd(), "public/team/kingjethrojerry.jpg")),
+  teamHaku: () =>
+    readFile(path.join(process.cwd(), "public/team/hakuclement.jpeg")),
 };
 
 async function preparePictures() {
@@ -36,7 +40,9 @@ async function preparePictures() {
     pictures.set(
       art,
       await (
-        art === "explorer" ? resized.jpeg({ quality: 94 }) : resized.png()
+        art === "explorer" || art.startsWith("team")
+          ? resized.jpeg({ quality: 94 })
+          : resized.png()
       ).toBuffer(),
     );
   }

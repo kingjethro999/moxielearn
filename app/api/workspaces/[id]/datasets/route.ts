@@ -146,7 +146,7 @@ export async function POST(req: Request, { params }: Params) {
           ? " rows · " + p.coverage + ". Columns: " + p.columns.join(", ") + "."
           : " observations, " +
             p.firstYear +
-            "–" +
+            "-" +
             p.lastYear +
             ". Unit: " +
             p.unit +

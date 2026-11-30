@@ -8,6 +8,14 @@ Moxie Learn is a research notebook for students. Start with a question, inspect 
 
 **Moxie Study** opens an assignment, **Moxie Learn** opens a personal learning project and **Moxie R&D** opens a research project. [Product brief](PRODUCT.md)
 
+## The Education Track pitch
+
+Moxie Learn is our entry for the 10alytics hackathon's Education Track. The track's problem: hundreds of millions of children are out of school or attend without learning, so educational spending (textbooks, teacher hours, infrastructure) produces zero return where need is greatest. The target is SDG 12: make educational resource waste visible and actionable.
+
+The four datasets supplied for the track (out-of-school children split by sex, gender enrolment gaps, learning-adjusted years of schooling and the share of adults with no formal education) framed the product's education indicators and served as build inputs for the Moxie model. They are not catalog entries; the public catalog carries the publisher series described below.
+
+- [Live demo](https://moxielearn.vercel.app) · [Pitch deck](/pitch-deck) (web viewer, PDF and PPTX) · [Demo narration](script.txt)
+
 ## Run locally
 
 Use Node.js 24 LTS, pnpm 12.23.0 and a Neon Postgres database. Refreshing the public catalog uses Python 3 and about 300 MB of temporary space for the World Bank archive. The benchmark importer also uses PyArrow to read publisher Parquet files. A GPU is unnecessary for the web app.
@@ -63,7 +71,7 @@ As of November 29, 2026, the public catalog contains **231 datasets across 32 su
 | UCI Machine Learning Repository         | 39 complete publisher tables and 204,795 examples. Subjects include classification, regression, computer vision, clustering, spam detection, phishing detection and firewall traffic classification.                                                       |
 | Hugging Face dataset publishers         | 10 complete named evaluation splits and 9,021 examples. Each entry links to the original file and dataset card at the imported revision. Structured fields such as answer choices use JSON inside the CSV.                                                 |
 | IANA                                    | 18 complete protocol registries with 1,058 entries. Compare TLS cipher suites, DNSSEC algorithm identifiers, OAuth client authentication methods, WebAuthn attestation formats and other standards. Registered ranges and source references are preserved. |
-| NASA GISS                               | 438 global and hemispheric January–December temperature anomalies, 1880–2025, relative to the 1951–1980 average.                                                                                                                                           |
+| NASA GISS                               | 438 global and hemispheric January-December temperature anomalies, 1880-2025, relative to the 1951-1980 average.                                                                                                                                           |
 | NOAA Global Monitoring Laboratory       | 142 annual global mean concentrations of carbon dioxide, methane, nitrous oxide and sulfur hexafluoride.                                                                                                                                                   |
 
 Choose **AI, ML & LLMs** for 35 UCI machine learning datasets and 10 language-model benchmarks. Try **GSM8K** for worked arithmetic problems or **Belebele** for 900 Yorùbá reading-comprehension examples. Choose **Cybersecurity** for 46 datasets. Four labeled UCI tables cover spam, phishing and firewall decisions. Another 18 tables contain IANA security protocol registrations and 24 contain Eurostat survey measures on defensive practices and incident outcomes. **Coverage** identifies a complete table, an evaluation split, a standards registry or the survey years. On a benchmark page, use **Next rows** to inspect more examples and **Download CSV** to get the entire listed table or split. [IANA protocol registries](https://www.iana.org/protocols) · [UCI Repository](https://archive.ics.uci.edu/) · [GSM8K](https://huggingface.co/datasets/openai/gsm8k) · [Belebele](https://huggingface.co/datasets/facebook/belebele) · [Eurostat ICT security](https://ec.europa.eu/eurostat/databrowser/view/isoc_cisce_ra/default/table?lang=en)

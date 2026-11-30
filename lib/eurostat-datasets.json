@@ -34,7 +34,7 @@
     "category": "Education",
     "unit": "%",
     "question": "Where are fewer young adults leaving education early?",
-    "description": "Study 18–24-year-olds with at most lower secondary education who are outside education and training, across all sexes.",
+    "description": "Study 18-24-year-olds with at most lower secondary education who are outside education and training, across all sexes.",
     "filters": {
       "freq": "A",
       "unit": "PC",
@@ -46,11 +46,11 @@
   {
     "file": "eurostat-tertiary-attainment.csv",
     "indicator": "sdg_04_20",
-    "title": "Tertiary attainment at ages 25–34",
+    "title": "Tertiary attainment at ages 25-34",
     "category": "Education",
     "unit": "%",
     "question": "How many young adults have completed tertiary education?",
-    "description": "Compare attainment at ISCED levels 5–8 among all people aged 25–34.",
+    "description": "Compare attainment at ISCED levels 5-8 among all people aged 25-34.",
     "filters": {
       "freq": "A",
       "sex": "T",
@@ -62,11 +62,11 @@
   {
     "file": "eurostat-employment-rate.csv",
     "indicator": "sdg_08_30",
-    "title": "Employment at ages 20–64",
+    "title": "Employment at ages 20-64",
     "category": "Employment",
     "unit": "%",
     "question": "How has employment changed for working-age residents?",
-    "description": "Follow the share of the resident population aged 20–64 in employment, across all sexes.",
+    "description": "Follow the share of the resident population aged 20-64 in employment, across all sexes.",
     "filters": {
       "freq": "A",
       "indic_em": "EMP_LFS",
@@ -211,7 +211,7 @@
     "category": "Education",
     "unit": "%",
     "question": "How many adults took part in learning in the previous four weeks?",
-    "description": "Compare people aged 25–64 who reported formal or non-formal education or training in the four weeks before the survey.",
+    "description": "Compare people aged 25-64 who reported formal or non-formal education or training in the four weeks before the survey.",
     "filters": {
       "freq": "A",
       "unit": "PC",
@@ -226,7 +226,7 @@
     "category": "Employment",
     "unit": "%",
     "question": "How many people in the labour force have been unemployed for at least a year?",
-    "description": "Compare unemployment lasting 12 months or more as a percentage of the labour force aged 15–74.",
+    "description": "Compare unemployment lasting 12 months or more as a percentage of the labour force aged 15-74.",
     "filters": {
       "freq": "A",
       "indic_em": "LTU",

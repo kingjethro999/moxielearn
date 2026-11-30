@@ -681,7 +681,7 @@
     "category": "Demography",
     "unit": "%",
     "question": "How much of the population is younger than 15?",
-    "description": "Trace the population aged 0–14 as a percentage of all residents."
+    "description": "Trace the population aged 0-14 as a percentage of all residents."
   },
   {
     "file": "wb-age-dependency-ratio.csv",
@@ -690,7 +690,7 @@
     "category": "Demography",
     "unit": "dependants per 100 working-age people",
     "question": "How does the age structure vary across economies?",
-    "description": "Compare the number of people under 15 or over 64 per 100 people aged 15–64."
+    "description": "Compare the number of people under 15 or over 64 per 100 people aged 15-64."
   },
   {
     "file": "wb-maternal-mortality.csv",
@@ -708,7 +708,7 @@
     "category": "Health",
     "unit": "%",
     "question": "What proportion of infants have received three doses of DPT vaccine?",
-    "description": "Compare diphtheria, pertussis and tetanus immunization coverage among children aged 12–23 months."
+    "description": "Compare diphtheria, pertussis and tetanus immunization coverage among children aged 12-23 months."
   },
   {
     "file": "wb-nurses-midwives.csv",
@@ -805,9 +805,9 @@
     "indicator": "AG.PRD.FOOD.XD",
     "title": "Food production index",
     "category": "Agriculture",
-    "unit": "index (2014–2016 = 100)",
-    "question": "How does food production compare with each country’s 2014–2016 level?",
-    "description": "Compare food production over time using the 2014–2016 average as the baseline."
+    "unit": "index (2014-2016 = 100)",
+    "question": "How does food production compare with each country’s 2014-2016 level?",
+    "description": "Compare food production over time using the 2014-2016 average as the baseline."
   },
   {
     "file": "wb-aquaculture-production.csv",
@@ -879,7 +879,7 @@
     "category": "Entrepreneurship",
     "unit": "registrations per 1,000 working-age people",
     "question": "Where are new limited-liability firms being registered most frequently?",
-    "description": "Compare newly registered limited-liability firms per 1,000 people aged 15–64."
+    "description": "Compare newly registered limited-liability firms per 1,000 people aged 15-64."
   },
   {
     "file": "wb-formal-workplace-training.csv",
@@ -947,7 +947,7 @@
   {
     "file": "wb-primary-pupil-teacher-ratio.csv",
     "indicator": "SE.PRM.ENRL.TC.ZS",
-    "title": "Primary school pupil–teacher ratio",
+    "title": "Primary school pupil-teacher ratio",
     "category": "Education",
     "unit": "pupils per teacher",
     "question": "How many pupils does each primary teacher serve on average?",

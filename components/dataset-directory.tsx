@@ -141,7 +141,7 @@ export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
         <div className="library-count">
           <output aria-live="polite" aria-atomic="true">
             {view.total
-              ? `${view.offset + 1}–${view.offset + view.rows.length} of ${count.format(view.total)} ${view.total === 1 ? "dataset" : "datasets"}`
+              ? `${view.offset + 1}-${view.offset + view.rows.length} of ${count.format(view.total)} ${view.total === 1 ? "dataset" : "datasets"}`
               : "0 datasets"}
           </output>
           {filtered && (
@@ -197,7 +197,7 @@ export function DatasetDirectory({ items }: { items: DirectoryEntry[] }) {
                     </Link>
                   </th>
                   <td className="library-type">{d.type}</td>
-                  <td>{d.coverage ?? d.firstYear + "–" + d.lastYear}</td>
+                  <td>{d.coverage ?? d.firstYear + "-" + d.lastYear}</td>
                   <td className="library-rows">{count.format(d.rows)}</td>
                   <td>
                     <a

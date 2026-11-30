@@ -21,7 +21,7 @@ async function savedTranscript(source: typeof workspaceSources.$inferSelect) {
         typeof noteId === "string"
           ? eq(workspaceNotes.id, noteId)
           : and(
-              eq(workspaceNotes.title, "Transcript — " + source.title),
+              eq(workspaceNotes.title, "Transcript: " + source.title),
               eq(workspaceNotes.content, source.content),
             ),
       ),
@@ -124,7 +124,7 @@ export async function POST(req: Request, { params }: Params) {
         RETURNING workspace_id, title, content
       )
       INSERT INTO ${workspaceNotes} (id, workspace_id, title, content, tags)
-      SELECT ${noteId}::uuid, workspace_id, 'Transcript — ' || title, content, '["transcript"]'::jsonb
+      SELECT ${noteId}::uuid, workspace_id, 'Transcript: ' || title, content, '["transcript"]'::jsonb
       FROM transcribed
     `);
     const [updated] = await db

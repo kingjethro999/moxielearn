@@ -14,8 +14,8 @@ export type DirectoryEntry = {
 
 export const pageSize = 15;
 export const sortOptions = [
-  { value: "name-asc", label: "Name (A–Z)" },
-  { value: "name-desc", label: "Name (Z–A)" },
+  { value: "name-asc", label: "Name (A-Z)" },
+  { value: "name-desc", label: "Name (Z-A)" },
   { value: "type", label: "Measurement type" },
   { value: "subject", label: "Subject" },
   { value: "publisher", label: "Publisher" },

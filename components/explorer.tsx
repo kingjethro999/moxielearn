@@ -171,7 +171,7 @@ function IndicatorExplorer({
                     (item.geography === "country"
                       ? " countries"
                       : " economies")}{" "}
-                · {data.firstYear}–{data.lastYear}
+                · {data.firstYear}-{data.lastYear}
               </span>
               {data.retrievedAt && (
                 <span>
@@ -247,7 +247,7 @@ function IndicatorExplorer({
               <span className="mono">
                 {points.length
                   ? points[0].year +
-                    " – " +
+                    "-" +
                     points.at(-1)!.year +
                     " · " +
                     item.unit
@@ -356,7 +356,7 @@ function IndicatorExplorer({
                             exact.format(row.values[metric]))}
                       </td>
                       {data.hasObservationStatus && (
-                        <td>{row.status ?? "—"}</td>
+                        <td>{row.status ?? ""}</td>
                       )}
                     </tr>
                   ))}

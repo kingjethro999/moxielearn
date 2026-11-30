@@ -64,13 +64,13 @@ export async function POST(req: Request, { params }: Params) {
     return NextResponse.json(
       {
         error:
-          "This workspace has no notes, sources, or conversation yet — add material first.",
+          "This workspace has no notes, sources, or conversation yet. Add material first.",
       },
       { status: 400 },
     );
   }
 
-  const prompt = `You are Moxie generating study material for the workspace "${ws.title}". Base everything ONLY on the material below — do not invent facts beyond it.
+  const prompt = `You are Moxie generating study material for the workspace "${ws.title}". Base everything ONLY on the material below. Do not invent facts beyond it.
 
 MATERIAL:
 ${context}

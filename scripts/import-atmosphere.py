@@ -51,7 +51,7 @@ def nasa(entry, profile):
             raise ValueError(f"Unexpected GISTEMP region in {code}")
         rows = csv.DictReader(source)
         if "J-D" not in rows.fieldnames or "Year" not in rows.fieldnames:
-            raise ValueError("Missing GISTEMP January–December column")
+            raise ValueError("Missing GISTEMP January-December column")
         points = annual_points(
             (row["Year"], row["J-D"].strip())
             for row in rows
@@ -63,7 +63,7 @@ def nasa(entry, profile):
     profile.update(
         dataUrl=urls["World"],
         entityDataUrls=urls,
-        sourceUnit="degrees Celsius relative to 1951–1980",
+        sourceUnit="degrees Celsius relative to 1951-1980",
         sourceOrganization="NASA GISS GISTEMP Team. See the GISTEMP v4 page for the recommended dataset and methods citations.",
         license="NASA data use and citation guidance",
         licenseUrl="https://www.earthdata.nasa.gov/engage/open-data-services-software-policies/data-use-guidance",

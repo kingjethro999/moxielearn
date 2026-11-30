@@ -5,8 +5,8 @@
     "title": "Surface temperature anomalies",
     "category": "Climate",
     "unit": "°C",
-    "question": "How have global and hemispheric annual temperatures changed relative to 1951–1980?",
-    "description": "Compare January–December land and ocean temperature anomalies for the world and each hemisphere against the 1951–1980 average.",
+    "question": "How have global and hemispheric annual temperatures changed relative to 1951-1980?",
+    "description": "Compare January-December land and ocean temperature anomalies for the world and each hemisphere against the 1951-1980 average.",
     "publisher": "NASA GISS",
     "sourceUrl": "https://data.giss.nasa.gov/gistemp/"
   },

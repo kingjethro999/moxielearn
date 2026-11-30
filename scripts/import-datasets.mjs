@@ -129,7 +129,7 @@ async function refresh() {
         : profile.entities.length +
           " location(s) · " +
           profile.firstYear +
-          "–" +
+          "-" +
           profile.lastYear;
     console.log(
       file +

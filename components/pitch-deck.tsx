@@ -26,6 +26,8 @@ const imageUrl: Record<Art, string> = {
   demoCode: demoCode.src,
   explorer: explorer.src,
   mark: "/icon.png",
+  teamJethro: "/team/kingjethrojerry.jpg",
+  teamHaku: "/team/hakuclement.jpeg",
 };
 const number = (n: number) => String(n).padStart(2, "0");
 const fragment = (index: number) => "#slide-" + slides[index].id;
@@ -153,6 +155,18 @@ function SlideText({ slide }: { slide: PitchSlide }) {
           </dl>
           {panel.date && <small>{panel.date}</small>}
         </>
+      )}
+      {panel.kind === "team" && (
+        <dl className="pitch-mobile-team">
+          {panel.members.map((m) => (
+            <div key={m.name}>
+              <dt>
+                {m.name} · {m.role}
+              </dt>
+              <dd>{m.bio.replaceAll("\n", " ")}</dd>
+            </div>
+          ))}
+        </dl>
       )}
       {panel.kind === "chart" && (
         <table>

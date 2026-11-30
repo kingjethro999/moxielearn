@@ -99,7 +99,7 @@ function CustomDataset({
                 {table.rows.map((row, i) => (
                   <tr key={i}>
                     {row.map((v, j) => (
-                      <td key={j}>{v || "—"}</td>
+                      <td key={j}>{v || ""}</td>
                     ))}
                   </tr>
                 ))}

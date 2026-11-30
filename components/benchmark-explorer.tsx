@@ -122,7 +122,7 @@ export function BenchmarkExplorer({
                             <p>{value}</p>
                           </details>
                         ) : (
-                          value || <span aria-label="Empty cell">—</span>
+                          value || <span aria-label="Empty cell"></span>
                         )}
                       </td>
                     ))}
@@ -135,7 +135,7 @@ export function BenchmarkExplorer({
             <output aria-live="polite">
               {pending
                 ? "Loading rows…"
-                : `Rows ${(data.offset + 1).toLocaleString()}–${(data.offset + data.rows.length).toLocaleString()} of ${data.total.toLocaleString()}`}
+                : `Rows ${(data.offset + 1).toLocaleString()}-${(data.offset + data.rows.length).toLocaleString()} of ${data.total.toLocaleString()}`}
             </output>
             <button
               className="icon-button"

@@ -8,10 +8,10 @@ import { finalAnswer } from "./assistant-output";
  * infrastructure to self-host it during the hackathon, so live inference routes
  * through the provisioned provider APIs with automatic fallback:
  *
- *   1. Groq        — GROQ_MODEL (openai/gpt-oss-120b): fast chat default
- *   2. Gemini      — GEMINI_MODEL (gemini-2.5-flash): long-context synthesis
- *   3. NVIDIA NIM  — NVIDIA_MODEL: deep reasoning fallback
- *   4. Neon AI GW  — OpenAI-compatible gateway fallback
+ *   1. Groq        - GROQ_MODEL (openai/gpt-oss-120b): fast chat default
+ *   2. Gemini      - GEMINI_MODEL (gemini-2.5-flash): long-context synthesis
+ *   3. NVIDIA NIM  - NVIDIA_MODEL: deep reasoning fallback
+ *   4. Neon AI GW  - OpenAI-compatible gateway fallback
  *
  * Set MOXIE_SELF_HOSTED_URL to an OpenAI-compatible endpoint (e.g. Ollama
  * serving the GGUF) to plug the real Moxie weights in with zero refactoring.
@@ -271,7 +271,7 @@ export async function completeMoxie(
     );
   for (const p of chain) {
     try {
-      // Reuse the streaming generator and concatenate — providers already
+      // Reuse the streaming generator and concatenate; providers already
       // validated, keeps a single code path.
       let text = "";
       for await (const t of p.stream(messages, opts)) text += t;
