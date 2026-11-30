@@ -3,16 +3,21 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   ChevronRight,
+  Compass,
   FileSpreadsheet,
+  FlaskConical,
   FolderOpen,
+  GraduationCap,
   LibraryBig,
   Pencil,
   Plus,
   Search,
   Trash2,
+  X,
 } from "lucide-react";
 import {
   categories,
@@ -27,6 +32,7 @@ import { SearchSelect } from "./search-select";
 import { notify } from "./feedback";
 import { ListSkeleton } from "./skeletons";
 import { Explorer } from "./explorer";
+import { DatasetPicker } from "./dataset-picker";
 import { watchProjects } from "@/lib/project-updates";
 import { Plate } from "./brand";
 
@@ -326,6 +332,11 @@ export function Dashboard() {
     </div>
   );
 }
+const pathIcons = {
+  study: GraduationCap,
+  learn: Compass,
+  research: FlaskConical,
+} as const;
 function ProjectForm({
   spec,
   onClose,
@@ -337,141 +348,331 @@ function ProjectForm({
 }) {
   const existing = spec.existing,
     starter = collectionFor(spec.file);
-  const [title, setTitle] = useState(existing?.title ?? starter?.field ?? ""),
+  const presetPath = spec.purpose ?? null;
+  const [path, setPath] = useState<ProjectPath | null>(presetPath);
+  const [step, setStep] = useState<"pick" | "form">(
+    !existing && !starter && !presetPath ? "pick" : "form",
+  );
+  const [dir, setDir] = useState<"fwd" | "back">("fwd");
+  const [title, setTitle] = useState(
+      existing?.title ??
+        starter?.field ??
+        (presetPath ? paths[presetPath].title : ""),
+    ),
     [description, setDescription] = useState(
       existing?.description ?? starter?.question ?? "",
     ),
     [category, setCategory] = useState(
       existing?.category ??
-        (spec.purpose
-          ? paths[spec.purpose].category
+        (presetPath
+          ? paths[presetPath].category
           : starter
             ? "Data analysis"
             : categories[0]),
     ),
     [file, setFile] = useState(existing?.activeDataset ?? starter?.file ?? "");
+  const [files, setFiles] = useState<string[]>(starter ? [starter.file] : []),
+    [pickerOpen, setPickerOpen] = useState(false);
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const observation =
-    spec.observation?.file === file ? spec.observation : undefined;
+    spec.observation &&
+    (existing
+      ? spec.observation.file === file
+      : files.includes(spec.observation.file))
+      ? spec.observation
+      : undefined;
+  function choosePath(next: ProjectPath | null) {
+    setDir("fwd");
+    setPath(next);
+    if (next) {
+      setTitle(paths[next].title);
+      setCategory(paths[next].category);
+    }
+    setStep("form");
+  }
+  function backToPick() {
+    setDir("back");
+    setStep("pick");
+  }
+  const stepClass = "sheet-step " + (dir === "back" ? "back" : "fwd");
   return (
     <Dialog
-      title={existing ? "Edit project" : "New project"}
+      title={
+        existing
+          ? "Edit project"
+          : step === "pick"
+            ? "Start a notebook"
+            : "New notebook"
+      }
       onClose={() => {
         if (!busy) onClose();
       }}
     >
-      <form
-        className="stack-form"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          if (!title.trim() || busy) return;
-          setBusy(true);
-          setError("");
-          try {
-            const result = await request<{ workspace: Workspace }>(
-              existing ? "/api/workspaces/" + existing.id : "/api/workspaces",
-              existing ? "PATCH" : "POST",
-              {
-                title: title.trim(),
-                description,
-                category,
-                ...(!existing || file !== existing.activeDataset
-                  ? { activeDataset: file || null }
-                  : {}),
-                observation,
-              },
-            );
-            notify(existing ? "Project updated." : "Project created.");
-            onDone(result.workspace, !existing);
-          } catch (e) {
-            setError(message(e));
-            notify(message(e), "error");
-            setBusy(false);
-          }
-        }}
-      >
-        <label>
-          Project title
-          <input
-            required
-            maxLength={200}
-            autoFocus
-            placeholder="e.g. School access in Nigeria"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-          />
-        </label>
-        <label>
-          What are you investigating? <small>Optional</small>
-          <textarea
-            aria-label="What are you investigating?"
-            rows={3}
-            maxLength={4000}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Write down the question you want to answer."
-          />
-        </label>
-        <div className="form-pair">
-          <SearchSelect
-            label="Project type"
-            value={category}
-            onChange={setCategory}
-            options={[...new Set([category, ...categories])].map((c) => ({
-              value: c,
-              label: c,
-            }))}
-          />
-          <SearchSelect
-            label="Dataset"
-            value={file}
-            onChange={setFile}
-            options={[
-              { value: "", label: "No dataset" },
-              ...(existing?.activeDataset?.startsWith("source:")
-                ? [
-                    {
-                      value: existing.activeDataset,
-                      label: "Current project dataset",
-                    },
-                  ]
-                : []),
-              ...collections.map((c) => ({
-                value: c.file,
-                label: c.title,
-                detail: c.field,
-              })),
-            ]}
-          />
-        </div>
-        {observation && (
-          <p className="form-observation">
-            Your first field note will record the {observation.year} value for “
-            {observation.indicator}” in {observation.entity}, with its source
-            CSV.
+      {step === "pick" ? (
+        <div className={stepClass} key="pick">
+          <p className="picker-intro">
+            Choose how you want to work, or start with a blank page.
           </p>
-        )}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-        <div className="dialog-actions">
+          <div className="path-cards">
+            {(Object.keys(paths) as ProjectPath[]).map((key) => {
+              const p = paths[key],
+                Icon = pathIcons[key];
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  className="path-card"
+                  onClick={() => choosePath(key)}
+                >
+                  <span className="path-card-icon">
+                    <Icon size={20} strokeWidth={1.6} />
+                  </span>
+                  <span className="path-card-copy">
+                    <strong>{p.name}</strong>
+                    <span>{p.task}</span>
+                  </span>
+                  <ArrowRight size={16} className="path-card-arrow" />
+                </button>
+              );
+            })}
+          </div>
           <button
             type="button"
-            className="action outline"
-            onClick={onClose}
-            disabled={busy}
+            className="link picker-blank"
+            onClick={() => choosePath(null)}
           >
-            Cancel
-          </button>
-          <button disabled={busy || !title.trim()} className="action primary">
-            {busy ? "Saving…" : existing ? "Save changes" : "Create project"}
-            <ArrowRight size={15} />
+            Start a blank notebook
           </button>
         </div>
-      </form>
+      ) : (
+        <div className={stepClass} key="form">
+          {!existing && !starter && !presetPath && (
+            <button
+              type="button"
+              className="link picker-back"
+              onClick={backToPick}
+            >
+              <ArrowLeft size={14} /> Choose a different path
+            </button>
+          )}
+          {path && (
+            <p className="form-path-hint">
+              <strong>{paths[path].name}</strong> — {paths[path].task}
+            </p>
+          )}
+          <form
+            className="stack-form"
+            onSubmit={async (e) => {
+              e.preventDefault();
+              if (!title.trim() || busy) return;
+              setBusy(true);
+              setError("");
+              try {
+                if (existing) {
+                  const result = await request<{ workspace: Workspace }>(
+                    "/api/workspaces/" + existing.id,
+                    "PATCH",
+                    {
+                      title: title.trim(),
+                      description,
+                      category,
+                      ...(file !== existing.activeDataset
+                        ? { activeDataset: file || null }
+                        : {}),
+                      observation,
+                    },
+                  );
+                  notify("Project updated.");
+                  onDone(result.workspace, false);
+                  return;
+                }
+                const result = await request<{ workspace: Workspace }>(
+                  "/api/workspaces",
+                  "POST",
+                  {
+                    title: title.trim(),
+                    description,
+                    category,
+                    activeDataset: null,
+                    observation,
+                  },
+                );
+                const failures: string[] = [];
+                // Post in reverse so the first picked dataset stays active.
+                for (const f of [...files].reverse()) {
+                  try {
+                    await request(
+                      "/api/workspaces/" + result.workspace.id + "/datasets",
+                      "POST",
+                      { file: f },
+                    );
+                  } catch {
+                    failures.push(collectionFor(f)?.title ?? f);
+                  }
+                }
+                if (failures.length)
+                  notify(
+                    "Notebook created, but " +
+                      failures.length +
+                      " dataset" +
+                      (failures.length > 1 ? "s" : "") +
+                      " could not be added: " +
+                      failures.join(", ") +
+                      ".",
+                    "error",
+                  );
+                else notify("Notebook created.");
+                onDone(result.workspace, true);
+              } catch (e) {
+                setError(message(e));
+                notify(message(e), "error");
+                setBusy(false);
+              }
+            }}
+          >
+            <label>
+              Project title
+              <input
+                required
+                maxLength={200}
+                autoFocus
+                placeholder="e.g. School access in Nigeria"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </label>
+            <label>
+              What are you investigating? <small>Optional</small>
+              <textarea
+                aria-label="What are you investigating?"
+                rows={3}
+                maxLength={4000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Write down the question you want to answer."
+              />
+            </label>
+            <div className={"form-pair" + (existing ? "" : " single")}>
+              <SearchSelect
+                label="Project type"
+                value={category}
+                onChange={setCategory}
+                options={[...new Set([category, ...categories])].map((c) => ({
+                  value: c,
+                  label: c,
+                }))}
+              />
+              {existing && (
+                <SearchSelect
+                  label="Dataset"
+                  value={file}
+                  onChange={setFile}
+                  options={[
+                    { value: "", label: "No dataset" },
+                    ...(existing.activeDataset?.startsWith("source:")
+                      ? [
+                          {
+                            value: existing.activeDataset,
+                            label: "Current project dataset",
+                          },
+                        ]
+                      : []),
+                    ...collections.map((c) => ({
+                      value: c.file,
+                      label: c.title,
+                      detail: c.field,
+                    })),
+                  ]}
+                />
+              )}
+            </div>
+            {!existing && (
+              <div className="form-datasets">
+                <div className="form-datasets-bar">
+                  <span className="form-datasets-label">
+                    Datasets <small>optional</small>
+                  </span>
+                  <button
+                    type="button"
+                    className="small-action"
+                    aria-expanded={pickerOpen}
+                    onClick={() => setPickerOpen((o) => !o)}
+                  >
+                    {pickerOpen
+                      ? "Done"
+                      : files.length
+                        ? "Edit selection"
+                        : "Add datasets"}
+                  </button>
+                </div>
+                {files.length > 0 && (
+                  <div className="dataset-chips">
+                    {files.slice(0, 6).map((f) => {
+                      const item = collectionFor(f);
+                      return (
+                        <span key={f} className="dataset-chip">
+                          {item?.title ?? f}
+                          <button
+                            type="button"
+                            aria-label={"Remove " + (item?.title ?? f)}
+                            onClick={() =>
+                              setFiles((list) => list.filter((x) => x !== f))
+                            }
+                          >
+                            <X size={12} />
+                          </button>
+                        </span>
+                      );
+                    })}
+                    {files.length > 6 && (
+                      <span className="dataset-chip-more">
+                        +{files.length - 6} more
+                      </span>
+                    )}
+                  </div>
+                )}
+                {pickerOpen && (
+                  <DatasetPicker selected={files} onChange={setFiles} />
+                )}
+              </div>
+            )}
+            {observation && (
+              <p className="form-observation">
+                Your first field note will record the {observation.year} value
+                for “{observation.indicator}” in {observation.entity}, with its
+                source CSV.
+              </p>
+            )}
+            {error && (
+              <p className="error" role="alert">
+                {error}
+              </p>
+            )}
+            <div className="dialog-actions">
+              <button
+                type="button"
+                className="action outline"
+                onClick={onClose}
+                disabled={busy}
+              >
+                Cancel
+              </button>
+              <button
+                disabled={busy || !title.trim()}
+                className="action primary"
+              >
+                {busy
+                  ? "Saving…"
+                  : existing
+                    ? "Save changes"
+                    : "Start notebook"}
+                <ArrowRight size={15} />
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
     </Dialog>
   );
 }
