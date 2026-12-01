@@ -1918,6 +1918,52 @@ summary {
 .model-page .specimen {
   min-height: clamp(290px, 36vw, 530px);
 }
+.model-list {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+.model-list li {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+.model-list-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.model-list-head strong {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.model-badge {
+  font: 500 11px/1 var(--font-geist-mono);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--secondary);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 4px 9px;
+}
+.model-stats {
+  margin-left: auto;
+  font: 400 12px/1 var(--font-geist-mono);
+  color: var(--secondary);
+}
+.model-list p {
+  margin: 10px 0 0;
+  color: var(--secondary);
+  max-width: 51ch;
+  font-size: 14px;
+}
+.model-file {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
 .model-file a {
   display: inline-flex;
   align-items: center;

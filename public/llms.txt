@@ -8,7 +8,7 @@ Moxie Learn is built for the 10alytics hackathon Education Track (SDG 12: making
 
 - [Home](https://moxielearn.vercel.app/): product overview, use cases, FAQ
 - [Public datasets](https://moxielearn.vercel.app/datasets): browsable catalog of public data with CSV downloads; filter by subject, category or `?file=<filename>`
-- [Research model](https://moxielearn.vercel.app/model): Moxie 0.1, an open GGUF model for research and development
+- [Research model](https://moxielearn.vercel.app/model): Moxie 0.2 (14B preview) and Moxie 0.1 (7B), open GGUF models for research and development
 - [Pitch deck](https://moxielearn.vercel.app/pitch-deck): Education Track pitch (web, PDF, PPTX)
 - [Privacy](https://moxielearn.vercel.app/privacy) / [Terms](https://moxielearn.vercel.app/terms)
 
