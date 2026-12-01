@@ -1,5 +1,30 @@
 # Moxie models
 
+| Model | Base | Status | Capability | Downloads / mo |
+| --- | --- | --- | --- | ---: |
+| [Moxie0.1](https://huggingface.co/KingJet999/Moxie0.1) | Qwen2.5-Coder-7B | Published | Text: software development and technical research | 42 |
+| [Moxie0.2 preview](https://huggingface.co/KingJet999/Moxie0.2-14B-T4-preview) | Qwen3-14B | Preview published; stable retrain in progress | Text: code, evidence research, SDGs, defensive security | 0 |
+| Moxie0.3-VL | Qwen3-VL-8B | **In training** | Vision + text: charts, tables, forms, documents | — |
+
+Download counts are Hugging Face monthly figures as of December 1, 2026.
+
+## Moxie0.3-VL (in training)
+
+Moxie0.3-VL fine-tunes **Qwen3-VL** — a vision-language model — on a free Colab T4 for reading charts, tables, forms and documents. Unlike 0.2, the curriculum needs no external dataset: a deterministic matplotlib renderer produces bar, line, scatter, pie, table and form figures with exact answers, plus identity and evidence text rows. [Training notebook](./Moxie_0.3.0_T4_Vision_QLoRA_Training.ipynb) · [Release notebook](./Moxie_0.3.0_Release.ipynb)
+
+| Training profile | Base | Training window | LoRA rank | Hardware |
+| ---------------- | ---- | --------------: | --------: | -------- |
+| `4B` (fallback)  | Qwen3-VL-4B  |           1,280 |        16 | Free T4  |
+| `8B` (default)   | Qwen3-VL-8B  |           1,280 |        16 | Free T4  |
+
+Set `FINETUNE_VISION = True` on a larger GPU to also adapt the vision encoder; the default trains language layers only. Export produces two files: the Q4_K_M language GGUF and an F16 `mmproj` projector. Ollama attaches the projector through a two-`FROM` Modelfile (`FROM` the GGUF, then `FROM` the mmproj). The release notebook evaluates 47 held-out cases — 36 unseen synthetic charts plus evidence, security, research and identity checks — against the same-size `unsloth/Qwen3-VL` Q4_K_M baseline, then publishes both files with dual checksums.
+
+```text
+MyDrive/Moxie/releases/moxie-0.3.0/8B/run-01/
+  Moxie0.3-VL-8B-Instruct-Visual-Research-and-Development-Q4_K_M.gguf
+  mmproj-Moxie0.3-VL-8B-F16.gguf
+```
+
 ## Start Moxie0.2 on a free Colab T4
 
 Upload the training notebook to Google Colab, choose the T4 GPU runtime, enable notebook access to the Colab secret `HF_TOKEN`, and run sections 1–8. Keep the profile and run name for the release notebook. [Training notebook](./Moxie_0.2.0_T4_QLoRA_Training.ipynb) · [Release notebook](./Moxie_0.2.0_Release.ipynb)
@@ -10,6 +35,8 @@ Upload the training notebook to Google Colab, choose the T4 GPU runtime, enable 
 | `14B-T4`         | Qwen3-14B |             768 |         8 | T4 capacity trial                  |
 | `14B`            | Qwen3-14B |           2,048 |        16 | Approximately 24 GiB GPU or larger |
 | `32B`            | Qwen3-32B |           2,048 |        16 | Approximately 48 GiB GPU or larger |
+
+The `14B-T4` profile produced the published preview `KingJet999/Moxie0.2-14B-T4-preview` (91/117 on the acceptance suite; `overall_correct`, `per_suite` and `critical_cases` gates open). The stable retrain uses the `14B` profile on a larger GPU. [Preview model card](https://huggingface.co/KingJet999/Moxie0.2-14B-T4-preview)
 
 Moxie0.1 starts from the 7.61B-parameter Qwen2.5-Coder instruction model. Qwen3-8B has 8.2B parameters and broader instruction and reasoning training. Moxie0.2 uses Qwen3’s non-thinking chat mode consistently for fine-tuning and release. Four-bit weights reduce the memory needed to load a model. Fine-tuning also needs activations, gradients and optimizer state. To try 14B, set `PROFILE = "14B-T4"` and run only sections **1–2** first. Section 2 measures full-window forward and backward passes plus an 8-bit optimizer update before downloading training data, then restores the original adapter weights. If the section 2 training probe runs out of GPU memory, restart and try `8B`. If training already finished, keep the original profile for export. [Qwen2.5-Coder-7B](https://huggingface.co/Qwen/Qwen2.5-Coder-7B-Instruct) · [Qwen3-8B](https://huggingface.co/Qwen/Qwen3-8B) · [Qwen3-14B](https://huggingface.co/Qwen/Qwen3-14B)
 

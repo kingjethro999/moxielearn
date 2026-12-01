@@ -124,11 +124,25 @@ Chat streams over SSE. It includes recent messages, the project plan, the active
 
 The installed environment can also contain Neon branch-management metadata and public asset-upload presets. The application needs the service bindings above. Credentials stay in the server environment. [Environment template](.env.example) · [Data handling](app/privacy/page.tsx)
 
-## Custom research model · Moxie 0.1
+## Custom research models
 
-King Jethro fine-tuned Qwen2.5-Coder-7B-Instruct using QLoRA and published a 4.36 GiB Q4_K_M GGUF. The published evaluation records 0/4 passes on its original strict response-format checks. Moxie 0.1 is a research preview. The 14B Moxie 0.2 is in development, with training and release notebooks under `model/`. Neither model requires hosting for this hackathon demo. [Hugging Face model and files](https://huggingface.co/KingJet999/Moxie0.1) · [Model notebooks](model/README.md)
+King Jethro trains and publishes open-weight GGUFs under `model/`. Three releases cover different capabilities:
 
-To run the published artifact on a suitable local machine with Ollama and the Hugging Face CLI installed:
+| Model | Base | Status | Capability | Downloads / mo |
+| --- | --- | --- | --- | ---: |
+| [Moxie 0.1](https://huggingface.co/KingJet999/Moxie0.1) | Qwen2.5-Coder-7B-Instruct | Published | Text: software development and technical research | 42 |
+| [Moxie 0.2 preview](https://huggingface.co/KingJet999/Moxie0.2-14B-T4-preview) | Qwen3-14B | Preview published, stable retrain in progress | Text: code, evidence-based research, SDGs, defensive security | 0 |
+| Moxie 0.3-VL | Qwen3-VL-8B-Instruct | In training | Vision + text: charts, tables, forms and document understanding | — |
+
+Download counts are Hugging Face monthly figures as of December 1, 2026.
+
+**Moxie 0.1** is a 4.36 GiB Q4_K_M GGUF. Its published evaluation records 0/4 passes on the original strict response-format checks, so it remains a research preview. [Hugging Face model and files](https://huggingface.co/KingJet999/Moxie0.1)
+
+**Moxie 0.2** published `KingJet999/Moxie0.2-14B-T4-preview`, a Q4_K_M GGUF trained on a free Colab T4. It scored 91/117 on the acceptance suite with `overall_correct`, `per_suite` and `critical_cases` gates still open, so it is labeled a preview. A stable 14B retrain on a larger GPU is planned. [Preview model card](https://huggingface.co/KingJet999/Moxie0.2-14B-T4-preview)
+
+**Moxie 0.3-VL** fine-tunes Qwen3-VL for visual research. The training curriculum is fully synthetic — deterministic matplotlib charts with exact answers — so no external dataset is required. Export produces a Q4_K_M language GGUF plus an F16 `mmproj` vision projector, which Ollama attaches through a two-`FROM` Modelfile. Training and release notebooks are in place; the model is still in training. None of these models requires hosting for this hackathon demo. [Model notebooks](model/README.md)
+
+To run the published Moxie 0.1 artifact on a suitable local machine with Ollama and the Hugging Face CLI installed:
 
 ```sh
 hf download KingJet999/Moxie0.1 Moxie0.1-7B-Instruct-Research-and-Development-Q4_K_M.gguf Modelfile SHA256SUMS --local-dir ./moxie-weights
@@ -163,6 +177,6 @@ Run `periderm scan --local` from the project root to review reliability, accessi
 
 ## Coming next
 
-The roadmap starts with evaluating and hosting the Qwen3-14B fine-tune. The next infrastructure step is an isolated CPU or GPU session a learner can launch from the browser, with quotas, progress, cancellation and saved code, inputs and outputs. A thesis student could then rerun an education analysis and trace each figure back to its job. Longer literature-review jobs and multi-dataset research are planned.
+The roadmap starts with evaluating and hosting the published Moxie 0.2 14B preview once its stable retrain lands, then the Moxie 0.3-VL vision model. The next infrastructure step is an isolated CPU or GPU session a learner can launch from the browser, with quotas, progress, cancellation and saved code, inputs and outputs. A thesis student could then rerun an education analysis and trace each figure back to its job. Longer literature-review jobs and multi-dataset research are planned.
 
 The current MVP supplies dataset inspection, provider-assisted reasoning and study generation. It measures no intervention impact and does not run student code on remote compute. [Design and image credits](DESIGN.md)
